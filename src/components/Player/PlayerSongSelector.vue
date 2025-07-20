@@ -8,7 +8,7 @@
 
 <script setup lang="ts">
 import './PlayerSongSelector.scss'
-import { ref, watch, onMounted, onBeforeUnmount } from 'vue'
+import { ref, watch, onMounted, onUnmounted } from 'vue'
 import { Player } from 'src/cores/player/init'
 import globalEvent from 'src/cores/global_events'
 
@@ -55,12 +55,12 @@ onMounted(() => {
     isVisible.value = true
   }
 
-  globalEvent.on('song_played', onSongPlayed)
+  globalEvent.on('player_song_played', onSongPlayed)
   globalEvent.on('player_song_stopped', onSongStopped)
 
-  onBeforeUnmount(() => {
+  onUnmounted(() => {
     window.removeEventListener('keydown', handleKeyDown)
-    globalEvent.off('song_played', onSongPlayed)
+    globalEvent.off('player_song_played', onSongPlayed)
     globalEvent.off('player_song_stopped', onSongStopped)
   })
 })

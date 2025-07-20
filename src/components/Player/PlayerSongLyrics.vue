@@ -174,7 +174,7 @@ export default defineComponent({
 
     onMounted(() => {
       animationFrameRef.value = requestAnimationFrame(updateLyrics);
-      globalEvent.on('song_played', handleSongPlay);
+      globalEvent.on('player_song_played', handleSongPlay);
       globalEvent.on('player_song_stopped', handleSongStopped);
     });
 
@@ -182,7 +182,7 @@ export default defineComponent({
       if (animationFrameRef.value) {
         cancelAnimationFrame(animationFrameRef.value);
       }
-      globalEvent.off('song_played', handleSongPlay);
+      globalEvent.off('player_song_played', handleSongPlay);
       globalEvent.off('player_song_stopped', handleSongStopped);
     });
 

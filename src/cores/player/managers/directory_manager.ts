@@ -30,7 +30,6 @@ export class DirectoryManager {
       await this.getCorrectPath("soundfonts")
     )
 
-    console.log(soundfontFiles)
     return soundfontFiles
   }
 

@@ -89,7 +89,7 @@ export default {
     };
 
     onMounted(() => {
-      globalEvent.on("song_played", onSongPlay);
+      globalEvent.on("player_song_played", onSongPlay);
       globalEvent.on("player_song_stopped", onSongStopped);
       globalEvent.on("song_queue_added", onSongAdded);
       globalEvent.on("song_queue_clear", onQueueClear);
@@ -105,7 +105,7 @@ export default {
     });
 
     onUnmounted(() => {
-      globalEvent.off("song_played", onSongPlay);
+      globalEvent.off("player_song_played", onSongPlay);
       globalEvent.off("player_song_stopped", onSongStopped);
       globalEvent.off("song_queue_added", onSongAdded);
       globalEvent.off("song_queue_clear", onQueueClear);

@@ -33,7 +33,6 @@ export class Player {
   }
 
   public async setup(): Promise<void> {
-    console.log("Setting up...");
     globalEvent.call("player_load_start");
     await this.loadSynth();
     await this.loadAllSongs();
@@ -178,7 +177,7 @@ export class Player {
 
       await this.currentProcessor?.processSong(song);
       this.currentProcessor?.start();
-      globalEvent.call("song_played", { song, queueSongs: this.queueSongs });
+      globalEvent.call("player_song_played", { song, queueSongs: this.queueSongs });
     } catch (error) {
       console.error("Error playing song:", error);
     }
@@ -270,7 +269,6 @@ export class Player {
     this.lyricFrames = [];
     this.synth = null;
     this.totalSongs = 0;
-    console.log("Cleaning up, please wait...");
   }
 
   public async getBackgroundsItems(): Promise<string[]> {

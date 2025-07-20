@@ -78,7 +78,7 @@ export default defineComponent({
 
     const loadSongLyrics = async () => {
       const song = player.getPlayingSong();
-      if (song && (!currentSong.value || currentSong.value.getId() !== song.getId())) {
+      if (song) {
         currentSong.value = song;
         lyrics.value = await parseLyrics(song);
       }

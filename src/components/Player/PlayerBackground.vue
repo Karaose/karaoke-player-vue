@@ -55,7 +55,7 @@ export default {
 
     onMounted(() => {
       loadBackgrounds();
-      globalEvent.on('song_played', loadSongBackground);
+      globalEvent.on('player_song_played', loadSongBackground);
       // globalEvent.on('player_song_stopped', loadBackgrounds);
     });
 
@@ -63,7 +63,7 @@ export default {
       if (videoRef.value) {
         videoRef.value.pause();
       }
-      globalEvent.off('song_played', loadSongBackground);
+      globalEvent.off('player_song_played', loadSongBackground);
       // globalEvent.off('player_song_stopped', loadBackgrounds);
     });
 

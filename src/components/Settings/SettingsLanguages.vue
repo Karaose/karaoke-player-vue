@@ -24,7 +24,6 @@ export default {
     const selectedLanguage = ref(languageOptions.find((option) => option.value === locale.value)?.label || "");
 
     const handleChangeLanguage = (newLanguage: { label: string; value: string }) => {
-      console.log("New language: ", newLanguage);
       locale.value = newLanguage.value;
       selectedLanguage.value = newLanguage.label;
 

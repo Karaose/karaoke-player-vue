@@ -38,7 +38,6 @@ export default {
     const selectedFont = ref(fontOptions.find((option) => option.value === savedFont) || fontOptions[0]);
 
     const handleChangeFont = (newFont: { label: string; value: string }) => {
-      console.log("New font selected: ", newFont);
       selectedFont.value = newFont;
       Store.setStore('settings.lyrics.font', newFont.value);
     };
