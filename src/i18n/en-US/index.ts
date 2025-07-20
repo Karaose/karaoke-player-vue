@@ -10,8 +10,13 @@ export default {
     general: {
       tab: 'General',
       empty: 'No settings available at the moment',
+    },
+    sounds: {
+      tab: 'Sounds',
+      empty: 'No settings available at the moment',
       homeMusic: 'Enable home music',
       waitingMusic: 'Enable waiting music',
+      soundfont: "Soundfont",
     },
     locales: 'Language',
     language: 'Select Language',

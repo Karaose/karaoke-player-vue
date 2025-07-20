@@ -2,6 +2,16 @@
   <router-view />
 </template>
 
-<script setup lang="ts">
+<script lang="ts">
 import './App.scss'
+import { DirectoryManager } from 'src/cores/player/managers/directory_manager'
+
+export default {
+  name: 'App',
+  setup() {
+    DirectoryManager.instance().createMissingFolders()
+
+  }
+}
 </script>
+

@@ -25,6 +25,15 @@ export class DirectoryManager {
     return path;
   }
 
+  public async getSoundfontFiles() {
+    const soundfontFiles = await window.electronAPI.openDirectory(
+      await this.getCorrectPath("soundfonts")
+    )
+
+    console.log(soundfontFiles)
+    return soundfontFiles
+  }
+
   public async getTitleFile() {
     let destinationPath: string = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3";
 
@@ -61,7 +70,7 @@ export class DirectoryManager {
     if (isPlatformPhone()) {
       await Filesystem.requestPermissions().catch(() => {});
       await Promise.all(
-        ["backgrounds", "songs", "se"].map((path) =>
+        ["backgrounds", "songs", "se", "soundfonts"].map((path) =>
           Filesystem.mkdir({
             path,
             directory: Directory.External,
@@ -72,7 +81,7 @@ export class DirectoryManager {
     } else if (isPlatformDesktop()) {
       const parentFolder = await window.electronAPI.getAppPath();
       await Promise.all(
-        ["backgrounds", "songs", "se"].map((path) =>
+        ["backgrounds", "songs", "se", "soundfonts"].map((path) =>
           window.electronAPI.createFolder(parentFolder + "/" + path)
         )
       );

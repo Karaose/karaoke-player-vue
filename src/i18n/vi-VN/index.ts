@@ -10,8 +10,12 @@ export default {
     general: {
       tab: 'Cài đặt chung',
       empty: 'Không có cài đặt nào',
+    },
+    sounds: {
+      tab: 'Âm thanh',
       homeMusic: 'Kích hoạt nhạc trên trang chủ',
       waitingMusic: 'Kích hoạt nhạc khi chờ',
+      soundfont: "Soundfont",
     },
     locales: 'Ngôn ngữ',
     language: 'Chọn ngôn ngữ',

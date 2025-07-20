@@ -32,7 +32,7 @@
                 <td>{{ song.getTitle() }}</td>
                 <td>{{ song.getArtist() }}</td>
                 <td class="action-cell">
-                  <button @click="handleAddToQueue(song)" class="btn-add">
+                  <button @click="handleAddToQueue(song as Song)" class="btn-add">
                     <span class="add-icon">+</span>
                   </button>
                 </td>

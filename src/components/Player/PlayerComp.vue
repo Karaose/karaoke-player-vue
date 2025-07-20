@@ -14,10 +14,9 @@
         <PlayerSongLyrics />
         <div></div>
       </div>
-
+      <PlayerLyricViewer v-if="showLyricViewer" @close="closeLyricViewer" />
       <ConfirmExit v-if="showExitDialog" @confirm="handleConfirm" @cancel="closeExitDialog" />
     </div>
-
   </div>
 </template>
 
@@ -32,6 +31,7 @@ import PlayerSongQueueBar from './PlayerSongQueueBar.vue';
 import { Player } from 'src/cores/player/init';
 import PlayerSongFinder from './PlayerSongFinder.vue';
 import PlayerSongLyrics from './PlayerSongLyrics.vue';
+import PlayerLyricViewer from './PlayerLyricViewer.vue';
 import PlayerLoading from './PlayerLoading.vue';
 import globalEvent from 'src/cores/global_events';
 import { AudioManager } from 'src/cores/player/managers/audio_manager';
@@ -39,6 +39,7 @@ import { AudioManager } from 'src/cores/player/managers/audio_manager';
 export default {
   name: 'PlayerComp',
   components: {
+    PlayerLyricViewer,
     PlayerBackground,
     PlayerSongQueueBar,
     PlayerSongSelector,
@@ -52,6 +53,7 @@ export default {
     const showExitDialog = ref(false);
     const showLoading = ref(false);
     const showSongFinder = ref(false);
+    const showLyricViewer = ref<boolean>(false);
 
     const openExitDialog = () => {
       showExitDialog.value = true;
@@ -82,6 +84,14 @@ export default {
       showLoading.value = false
     };
 
+    const closeLyricViewer = () => {
+      showLyricViewer.value = false
+    };
+
+    const toggleLyricViewer = () => {
+      showLyricViewer.value = !showLyricViewer.value
+    };
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         if (!showExitDialog.value) {
@@ -98,6 +108,8 @@ export default {
         Player.instance().getProcessor()?.setSpeed(speed == 1 ? 3 : 1);
       } else if (e.key === 'n' || e.key === 'N') {
         Player.instance().nextSong();
+      } else if (e.key === 'l' || e.key === 'L') {
+        toggleLyricViewer();
       }
     };
 
@@ -112,7 +124,6 @@ export default {
       window.removeEventListener('keydown', handleKeyDown);
       globalEvent.off('player_load_start', (e) => handleLoadStart());
       globalEvent.off('player_load_end', (e) => handleLoadEnd());
-
       AudioManager.instance().stopAllMusic();
       Player.instance().cleanup();
     });
@@ -121,6 +132,8 @@ export default {
       showLoading,
       showExitDialog,
       showSongFinder,
+      showLyricViewer,
+      closeLyricViewer,
       openExitDialog,
       closeExitDialog,
       closeSongFinder,

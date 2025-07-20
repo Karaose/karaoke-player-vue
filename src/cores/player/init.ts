@@ -35,7 +35,6 @@ export class Player {
   public async setup(): Promise<void> {
     console.log("Setting up...");
     globalEvent.call("player_load_start");
-    await DirectoryManager.instance().createMissingFolders();
     await this.loadSynth();
     await this.loadAllSongs();
     globalEvent.call("player_load_end");
@@ -223,6 +222,7 @@ export class Player {
       }
     } else {
       this.currentProcessor?.stop();
+      this.lyricFrames = [];
       this.playingSong = null;
       await AudioManager.instance().playWaitingMusic();
     }
@@ -255,6 +255,7 @@ export class Player {
 
   public nextSong() {
     this.currentProcessor?.stop();
+    this.lyricFrames = [];
   }
 
   public cleanup() {

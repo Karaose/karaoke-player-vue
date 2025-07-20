@@ -50,4 +50,13 @@ export class SettingsManager {
   public getSettingsWaitingMusicVolume(): number {
     return this.getSetting("settings.general.waitingMusicVolume") as number || 1;
   }
+
+
+  public setSettingsSoundfontPath(value: string) {
+    this.setSetting("settings.sounds.soundfontPath", value);
+  }
+
+  public getSettingsSoundfontPath(): string | null {
+    return this.getSetting("settings.sounds.soundfontPath") as string | null || null;
+  }
 }

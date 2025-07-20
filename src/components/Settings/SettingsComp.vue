@@ -13,6 +13,7 @@
       <div class="dialog-content">
         <q-tabs v-model="activeTab" vertical class="settings-tabs" active-color="white" indicator-color="white">
           <q-tab name="general" :label="$t('settings.general.tab')" class="settings-tab" />
+          <q-tab name="sounds" :label="$t('settings.sounds.tab')" class="settings-tab" />
           <q-tab name="locales" :label="$t('settings.locales')" class="settings-tab" />
           <q-tab name="lyrics" :label="$t('settings.lyrics.tab')" class="settings-tab" />
           <q-tab name="directories" :label="$t('settings.directories.tab')" class="settings-tab" />
@@ -22,6 +23,10 @@
           <q-tab-panels v-model="activeTab" animated>
             <q-tab-panel name="general">
               <SettingsGeneral />
+            </q-tab-panel>
+
+            <q-tab-panel name="sounds">
+              <SettingsSounds />
             </q-tab-panel>
 
             <q-tab-panel name="locales">
@@ -52,11 +57,13 @@ import SettingsDirectories from "../../components/Settings/SettingsDirectories.v
 import SettingsLanguages from "../Settings/SettingsLanguages.vue"
 import SettingsLyrics from "../../components/Settings/SettingsLyrics.vue";
 import SettingsGeneral from './SettingsGeneral.vue';
+import SettingsSounds from './SettingsSounds.vue';
 
 export default {
   name: 'SettingsPage',
   components: {
     SettingsGeneral,
+    SettingsSounds,
     SettingsDirectories,
     SettingsLanguages,
     SettingsLyrics

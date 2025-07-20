@@ -21,7 +21,7 @@
       <div class="lyric-top lyric-line">
         <template v-for="(node, index) in topLine" :key="`top-${index}-${node.s}`">
           <p class="lyric-letter" :class="{ whitespace: node.t === ' ' }" :style="{
-            backgroundImage: `linear-gradient(90deg, #ff2828 ${getFillPercentage(topLine, index)}%, #ffffff ${getFillPercentage(topLine, index)}%)`,
+            backgroundImage: `linear-gradient(90deg, #FF5656 ${getFillPercentage(topLine, index)}%, #ffffff ${getFillPercentage(topLine, index)}%)`,
             fontFamily: lyricFontStyle
           }">
             {{ node.t }}
@@ -31,7 +31,7 @@
       <div class="lyric-bottom lyric-line">
         <template v-for="(node, index) in bottomLine" :key="`bottom-${index}-${node.s}`">
           <p class="lyric-letter" :class="{ whitespace: node.t === ' ' }" :style="{
-            backgroundImage: `linear-gradient(90deg, #ff2828 ${getFillPercentage(bottomLine, index)}%, #ffffff ${getFillPercentage(bottomLine, index)}%)`,
+            backgroundImage: `linear-gradient(90deg, #FF5656 ${getFillPercentage(bottomLine, index)}%, #ffffff ${getFillPercentage(bottomLine, index)}%)`,
             fontFamily: lyricFontStyle
           }">
             {{ node.t }}
@@ -48,7 +48,7 @@ import { defineComponent, ref, onMounted, onUnmounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Player } from 'src/cores/player/init';
 import globalEvent from 'src/cores/global_events';
-import { LyricFrame, LyricParser } from 'src/cores/player/parsers/lyricParser';
+import { LyricFrame } from 'src/cores/player/parsers/lyricParser';
 import type { LyricNodeGroup, Song } from 'src/cores/player/obj/song';
 import { Store } from 'src/cores/store';
 
