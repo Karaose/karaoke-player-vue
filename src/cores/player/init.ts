@@ -234,6 +234,9 @@ export class Player {
   public getPlayingSong(): Song | null {
     return this.playingSong;
   }
+  public getQueueSongs(): Song[] {
+    return this.queueSongs;
+  }
   public getDuration() {
     return this.currentProcessor?.getTotalTime() || 0;
   }

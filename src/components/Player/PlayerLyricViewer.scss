@@ -52,6 +52,7 @@
       transition: background-color 0.2s;
       pointer-events: auto;
       z-index: 2;
+      background-color: #0e0e0e;
 
       &:hover {
         background-color: rgba(255, 255, 255, 0.1);
@@ -91,7 +92,7 @@
       line-height: 1.6;
       overflow-y: auto;
       flex-grow: 1;
-      padding: 0 16px;
+      padding: 15px 16px;
       margin: 0 -16px;
       background-color: #0e0e0e;
 

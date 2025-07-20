@@ -21,7 +21,7 @@
 </template>
 
 <script lang="ts">
-import { ref, onMounted, onBeforeUnmount, onBeforeMount, onUnmounted } from 'vue';
+import { ref, onMounted, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
 import PlayerBackground from './PlayerBackground.vue';
 import PlayerSongSelector from './PlayerSongSelector.vue';
@@ -93,16 +93,17 @@ export default {
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        if (!showExitDialog.value) {
-          openExitDialog();
-        } else {
+      if (showExitDialog.value || showSongFinder.value || showLyricViewer.value) {
+        if (e.key === 'Escape' && showExitDialog.value) {
           closeExitDialog();
         }
+        return;
+      }
+
+      if (e.key === 'Escape') {
+        openExitDialog();
       } else if (e.key === 'f' || e.key === 'F') {
-        if (!showSongFinder.value) {
-          openSongFinder();
-        }
+        openSongFinder();
       } else if (e.key === 'x' || e.key === 'X') {
         const speed = Player.instance().getProcessor()?.getSpeed();
         Player.instance().getProcessor()?.setSpeed(speed == 1 ? 3 : 1);
