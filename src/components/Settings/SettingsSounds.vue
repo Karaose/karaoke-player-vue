@@ -22,15 +22,8 @@
 
     <div class="setting-section">
       <p class="label">{{ $t('settings.sounds.soundfont') }}</p>
-      <q-select
-        v-model="selectedSoundfont"
-        :options="soundfontOptions"
-        option-value="path"
-        option-label="name"
-        outlined
-        class="soundfont-selector"
-        @update:model-value="handleChangeSoundfont"
-      />
+      <q-select v-model="selectedSoundfont" :options="soundfontOptions" option-label="name" outlined
+        class="soundfont-selector" @update:model-value="handleChangeSoundfont" />
     </div>
   </div>
 </template>
@@ -51,16 +44,18 @@ export default {
     const homeMusicVolume = ref(SettingsManager.instance().getSettingsHomeMusicVolume() ?? 0.5);
     const waitingMusicVolume = ref(SettingsManager.instance().getSettingsWaitingMusicVolume() ?? 0.5);
 
-    const soundfontOptions = ref<Array<{name: string, path: string}>>([]);
-    const selectedSoundfont = ref<{name: string, path: string} | null>(null);
+    const soundfontOptions = ref<{ name: string }[]>([{ name: "Default" }]);
+    const selectedSoundfont = ref<{ name: string }>({ name: "Default" });
 
     const loadSoundfonts = async () => {
       const soundfonts = await DirectoryManager.instance().getSoundfontFiles();
-      soundfontOptions.value = soundfonts;
+      soundfontOptions.value = [{ name: "Default" }, ...soundfonts.map((sf: any) => ({ name: sf.name }))];
 
-      const currentPath = SettingsManager.instance().getSettingsSoundfontPath();
-      if (currentPath) {
-        selectedSoundfont.value = soundfonts.find(sf => sf.path === currentPath) || null;
+      const currentName = SettingsManager.instance().getSettingsSoundfontFile();
+      if (currentName) {
+        selectedSoundfont.value = soundfonts.find((sf: any) => sf.name === currentName) || { name: "Default" };
+      } else {
+        selectedSoundfont.value = { name: "Default" };
       }
     };
 
@@ -84,10 +79,14 @@ export default {
       SettingsManager.instance().setSettingsWaitingMusicVolume(volume);
     };
 
-    const handleChangeSoundfont = (newSoundfont: {name: string, path: string} | null) => {
+    const handleChangeSoundfont = (newSoundfont: { name: string } | null) => {
       if (newSoundfont) {
         selectedSoundfont.value = newSoundfont;
-        SettingsManager.instance().setSettingsSoundfontPath(newSoundfont.path);
+        if (newSoundfont.name === "Default") {
+          SettingsManager.instance().setSettingsSoundfontFile(null);
+        } else {
+          SettingsManager.instance().setSettingsSoundfontFile(newSoundfont.name);
+        }
       }
     };
 

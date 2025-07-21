@@ -10,6 +10,7 @@
       <div class="button-container">
         <q-btn class="btn-option" :label="$t('title.play_songs')" to="/player" />
         <q-btn class="btn-option" :label="$t('title.edit_songs')" to="/editor" />
+        <q-btn class="btn-option" label="Pitch Detector" to="/pitch-detector" />
         <q-btn class="btn-option" :label="$t('title.settings')" to="/settings" />
         <q-btn class="btn-option" :label="$t('title.quit')" @click="quitApp" />
       </div>
@@ -27,9 +28,13 @@ import bg from '../../assets/bg.mp4';
 import { useQuasar } from 'quasar';
 import { App } from '@capacitor/app';
 import { AudioManager } from 'src/cores/player/managers/audio_manager';
+import PlayerPitchDetector from '../Player/PlayerPitchDetector.vue';
 
 export default defineComponent({
   name: 'HomeComp',
+  components: {
+    PlayerPitchDetector
+  },
   setup() {
     const $q = useQuasar()
 
@@ -55,7 +60,8 @@ export default defineComponent({
 
     return {
       bg,
-      quitApp
+      quitApp,
+      PlayerPitchDetector
     };
   }
 });

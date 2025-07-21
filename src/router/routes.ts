@@ -16,6 +16,11 @@ const routes: RouteRecordRaw[] = [
     component: () => import('pages/PlayerPage.vue'),
   },
 
+  {
+    path: '/pitch-detector',
+    component: () => import('pages/PitchDetectorPage.vue'),
+  },
+
   // Always leave this as last one,
   // but you can also remove it
   {

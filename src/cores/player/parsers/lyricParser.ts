@@ -94,7 +94,7 @@ export class LyricParser {
         return (
           lastGroup === undefined ||
           (lastGroup.length > 0 &&
-            g[0].s - lastGroup[lastGroup.length - 1]?.e > 6)
+            g[0].s - lastGroup[lastGroup.length - 1]?.e > 8)
         );
       })
       .map((g) => g[0]?.s || 0);
@@ -148,7 +148,7 @@ export class LyricParser {
       const timeDiff = currentGroupStartTime - prevGroupEndTime;
 
       // Handle cooldown between groups
-      if (timeDiff > 6) {
+      if (timeDiff > 8) {
         const cooldownStartTime = prevGroupEndTime + 3;
         const cooldownEndTime = currentGroupStartTime - 3;
 

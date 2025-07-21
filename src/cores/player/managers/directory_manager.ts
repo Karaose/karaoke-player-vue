@@ -25,6 +25,21 @@ export class DirectoryManager {
     return path;
   }
 
+  public async readFile(path: string, fullDirectory: boolean = false) {
+    try {
+      const finalPath = fullDirectory ? path : await this.getCorrectPath(path);
+      return await window.electronAPI.readFile(finalPath);
+    } catch (error) {
+      console.error("Error reading file:", error);
+      return null;
+    }
+  }
+
+  public async convertToURL(path: string): Promise<string> {
+    const uriResult = await window.electronAPI.getFileURL(path);
+    return uriResult.url
+  }
+
   public async getSoundfontFiles() {
     const soundfontFiles = await window.electronAPI.openDirectory(
       await this.getCorrectPath("soundfonts")

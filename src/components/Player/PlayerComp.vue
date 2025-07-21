@@ -11,7 +11,7 @@
         <div>
           <PlayerSongSelector />
         </div>
-        <PlayerSongLyrics />
+        <!-- <PlayerSongLyrics /> -->
         <div></div>
       </div>
       <PlayerLyricViewer v-if="showLyricViewer" @close="closeLyricViewer" />

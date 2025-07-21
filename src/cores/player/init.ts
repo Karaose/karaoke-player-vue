@@ -10,6 +10,7 @@ import { isPlatformPhone, isPlatformDesktop } from "../utils/util_platform";
 import { DirectoryManager } from "./managers/directory_manager";
 import { AudioManager } from "./managers/audio_manager";
 import { LyricParser } from "./parsers/lyricParser";
+import { SettingsManager } from "./managers/settings_manager";
 
 export class Player {
   private static _instance: Player;
@@ -109,12 +110,23 @@ export class Player {
 
   public async loadSynth() {
     try {
-      const sfont = await (await fetch("SGM.sf3")).arrayBuffer();
+      let sfontBuffer = null;
+      let soundfontPath: string =
+        SettingsManager.instance().getSettingsSoundfontFile() as string;
+      if (!soundfontPath) {
+        sfontBuffer = await (await fetch("SGM.sf3")).arrayBuffer();
+      } else {
+        let sfontFile = await DirectoryManager.instance().readFile("soundfonts/" + soundfontPath);
+        if (sfontFile) {
+          sfontBuffer = sfontFile.buffer;
+        }
+      }
+
       this.audioContext = new AudioContext();
       await this.audioContext.audioWorklet.addModule(
         "worklet_processor.min.js"
       );
-      this.synth = new Synthetizer(this.audioContext.destination, sfont);
+      this.synth = new Synthetizer(this.audioContext.destination, sfontBuffer);
     } catch (error) {
       console.error("Error loading synthesizer:", error);
     }
@@ -177,7 +189,10 @@ export class Player {
 
       await this.currentProcessor?.processSong(song);
       this.currentProcessor?.start();
-      globalEvent.call("player_song_played", { song, queueSongs: this.queueSongs });
+      globalEvent.call("player_song_played", {
+        song,
+        queueSongs: this.queueSongs,
+      });
     } catch (error) {
       console.error("Error playing song:", error);
     }
@@ -269,6 +284,7 @@ export class Player {
     this.lyricFrames = [];
     this.synth = null;
     this.totalSongs = 0;
+    this.audioContext = null
   }
 
   public async getBackgroundsItems(): Promise<string[]> {

@@ -11,7 +11,12 @@ export class SettingsManager {
     return SettingsManager._instance;
   }
 
-  private setSetting(key: string, value: string | number | boolean) {
+  private setSetting(key: string, value: string | number | boolean | null) {
+    if (value === null) {
+      Store.removeStore(key);
+      return;
+    }
+
     Store.setStore(key, value);
   }
 
@@ -52,11 +57,11 @@ export class SettingsManager {
   }
 
 
-  public setSettingsSoundfontPath(value: string) {
+  public setSettingsSoundfontFile(value: string | null) {
     this.setSetting("settings.sounds.soundfontPath", value);
   }
 
-  public getSettingsSoundfontPath(): string | null {
+  public getSettingsSoundfontFile(): string | null {
     return this.getSetting("settings.sounds.soundfontPath") as string | null || null;
   }
 }
