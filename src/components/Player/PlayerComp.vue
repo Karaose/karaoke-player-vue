@@ -5,14 +5,16 @@
     </div>
     <div class="content-container" v-if="!showLoading">
       <PlayerBackground />
+      <PlayerPitchDetector />
       <PlayerSongFinder v-if="showSongFinder" @close="closeSongFinder" />
       <div class="content">
         <PlayerSongQueueBar />
         <div>
           <PlayerSongSelector />
         </div>
-        <!-- <PlayerSongLyrics /> -->
-        <div></div>
+        <div>
+          <PlayerSongLyrics />
+        </div>
       </div>
       <PlayerLyricViewer v-if="showLyricViewer" @close="closeLyricViewer" />
       <ConfirmExit v-if="showExitDialog" @confirm="handleConfirm" @cancel="closeExitDialog" />
@@ -35,6 +37,7 @@ import PlayerLyricViewer from './PlayerLyricViewer.vue';
 import PlayerLoading from './PlayerLoading.vue';
 import globalEvent from 'src/cores/global_events';
 import { AudioManager } from 'src/cores/player/managers/audio_manager';
+import PlayerPitchDetector from './PlayerPitchDetector.vue';
 
 export default {
   name: 'PlayerComp',
@@ -46,6 +49,7 @@ export default {
     PlayerSongFinder,
     PlayerSongLyrics,
     PlayerLoading,
+    PlayerPitchDetector,
     ConfirmExit
   },
   setup() {
@@ -54,6 +58,7 @@ export default {
     const showLoading = ref(false);
     const showSongFinder = ref(false);
     const showLyricViewer = ref<boolean>(false);
+    const showJudgement = ref(false);
 
     const openExitDialog = () => {
       showExitDialog.value = true;
@@ -111,6 +116,9 @@ export default {
         Player.instance().nextSong();
       } else if (e.key === 'l' || e.key === 'L') {
         toggleLyricViewer();
+      } else if (e.key === 'j' || e.key === 'J') {
+        showJudgement.value = !showJudgement.value;
+        globalEvent.call('player_toggle_judgement', { show: showJudgement.value });
       }
     };
 

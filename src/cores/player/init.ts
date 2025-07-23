@@ -20,8 +20,9 @@ export class Player {
   private audioContext: AudioContext | null = null;
   private synth: Synthetizer | null = null;
   private currentProcessor: IKaraokePlayerProcessor | null = null;
+  private score: number = 0;
   private lyricFrames: {} = [];
-  private totalSongs = 0;
+  private totalSongs: number = 0;
 
   private constructor() {
     this.songs = [];
@@ -242,6 +243,11 @@ export class Player {
     }
   }
 
+  public setScore(score: number) {
+    this.score = score;
+    globalEvent.call("player_score_updated", { score });
+  }
+
   public getCurrentTime(): number {
     return this.currentProcessor?.getCurrentPlaybackTime() || 0;
   }
@@ -263,6 +269,10 @@ export class Player {
 
   public getLyricFrames() {
     return this.lyricFrames;
+  }
+
+  public getScore() {
+    return this.score;
   }
 
   public clearQueue() {
