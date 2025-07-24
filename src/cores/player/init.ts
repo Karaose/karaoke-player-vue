@@ -35,10 +35,10 @@ export class Player {
   }
 
   public async setup(): Promise<void> {
-    globalEvent.call("player_load_start");
+    globalEvent.emit("player_load_start");
     await this.loadSynth();
     await this.loadAllSongs();
-    globalEvent.call("player_load_end");
+    globalEvent.emit("player_load_end");
     await AudioManager.instance().playWaitingMusic();
   }
 
@@ -101,7 +101,8 @@ export class Player {
 
   public loadSong(song: Song) {
     this.songs.push(song);
-    globalEvent.call("player_load_update", {
+
+    globalEvent.emit("player_load_update", {
       song,
       title: "Loading songs ",
       subtitle: song.getTitle(),
@@ -117,7 +118,9 @@ export class Player {
       if (!soundfontPath) {
         sfontBuffer = await (await fetch("SGM.sf3")).arrayBuffer();
       } else {
-        let sfontFile = await DirectoryManager.instance().readFile("soundfonts/" + soundfontPath);
+        let sfontFile = await DirectoryManager.instance().readFile(
+          "soundfonts/" + soundfontPath
+        );
         if (sfontFile) {
           sfontBuffer = sfontFile.buffer;
         }
@@ -139,7 +142,7 @@ export class Player {
 
   public addSongToQueue(song: Song, playIfEmpty: boolean = false) {
     this.queueSongs.push(song);
-    globalEvent.call("song_queue_added", {
+    globalEvent.emit("song_queue_added", {
       song,
       queueSongs: this.queueSongs,
       length: this.queueSongs.length,
@@ -190,7 +193,7 @@ export class Player {
 
       await this.currentProcessor?.processSong(song);
       this.currentProcessor?.start();
-      globalEvent.call("player_song_played", {
+      globalEvent.emit("player_song_played", {
         song,
         queueSongs: this.queueSongs,
       });
@@ -224,19 +227,19 @@ export class Player {
       const song = this.queueSongs.shift();
       if (song) {
         this.playSong(song);
-        globalEvent.call("song_queue_play", {
+        globalEvent.emit("song_queue_played", {
           song,
           queueSongs: this.queueSongs,
           length: this.queueSongs.length,
         });
-        globalEvent.call("song_queue_updated", {
+        globalEvent.emit("song_queue_updated", {
           song,
           queueSongs: this.queueSongs,
           length: this.queueSongs.length,
         });
       }
     } else {
-      this.currentProcessor?.stop();
+      this.currentProcessor?.stop(false);
       this.lyricFrames = [];
       this.playingSong = null;
       await AudioManager.instance().playWaitingMusic();
@@ -245,7 +248,7 @@ export class Player {
 
   public setScore(score: number) {
     this.score = score;
-    globalEvent.call("player_score_updated", { score });
+    globalEvent.emit("player_score_updated", { score });
   }
 
   public getCurrentTime(): number {
@@ -277,12 +280,15 @@ export class Player {
 
   public clearQueue() {
     this.queueSongs = [];
-    globalEvent.call("song_queue_clear");
+    globalEvent.emit("song_queue_clear");
   }
 
-  public nextSong() {
-    this.currentProcessor?.stop();
+  public nextSong(interrupted: boolean = false) {
+    this.currentProcessor?.stop(interrupted);
     this.lyricFrames = [];
+    if (!interrupted) {
+      this.playSongInQueue();
+    }
   }
 
   public cleanup() {
@@ -294,7 +300,7 @@ export class Player {
     this.lyricFrames = [];
     this.synth = null;
     this.totalSongs = 0;
-    this.audioContext = null
+    this.audioContext = null;
   }
 
   public async getBackgroundsItems(): Promise<string[]> {

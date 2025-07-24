@@ -1,22 +1,66 @@
-type EventHandler = (...args: any[]) => void;
-type EventHandlerMap = {
-  [eventName: string]: EventHandler[];
-};
+import { Song } from "./player/obj/song";
 
-class GlobalEvent {
-  private handlers: EventHandlerMap = {};
-  private onceHandlers: EventHandlerMap = {};
+interface AppEvents {
+  player_load_start: void;
+  player_load_end: void;
+  player_load_update: {
+    song: Song;
+    title: string;
+    subtitle: string;
+    footer: string;
+  };
+
+  player_toggle_judgement: { show: boolean };
+
+  player_song_stopped: { song: Song | null; interrupted: boolean };
+  player_song_played: { song: Song | null; queueSongs: Song[] };
+  player_song_speed_changed: { speed: number };
+
+  song_queue_added: {
+    song: Song;
+    queueSongs: Song[];
+    length: number;
+  };
+  song_queue_played: {
+    song: Song;
+    queueSongs: Song[];
+    length: number;
+  };
+  song_queue_updated: {
+    song: Song;
+    queueSongs: Song[];
+    length: number;
+  };
+  song_queue_clear: void;
+
+  player_score_updated: { score: number };
+}
+
+type EventName = keyof AppEvents;
+type EventHandler<T> = (payload: T) => void;
+
+class TypedEventEmitter {
+  private handlers: {
+    [K in EventName]?: EventHandler<AppEvents[K]>[];
+  } = {};
+
+  private onceHandlers: {
+    [K in EventName]?: EventHandler<AppEvents[K]>[];
+  } = {};
 
   /**
    * Subscribe to an event
    * @param eventName Name of the event to subscribe to
    * @param handler Function to call when event is emitted
    */
-  on(eventName: string, handler: EventHandler): void {
+  on<K extends EventName>(
+    eventName: K,
+    handler: EventHandler<AppEvents[K]>
+  ): void {
     if (!this.handlers[eventName]) {
       this.handlers[eventName] = [];
     }
-    this.handlers[eventName].push(handler);
+    this.handlers[eventName]!.push(handler);
   }
 
   /**
@@ -24,11 +68,14 @@ class GlobalEvent {
    * @param eventName Name of the event to subscribe to
    * @param handler Function to call when event is emitted (only once)
    */
-  once(eventName: string, handler: EventHandler): void {
+  once<K extends EventName>(
+    eventName: K,
+    handler: EventHandler<AppEvents[K]>
+  ): void {
     if (!this.onceHandlers[eventName]) {
       this.onceHandlers[eventName] = [];
     }
-    this.onceHandlers[eventName].push(handler);
+    this.onceHandlers[eventName]!.push(handler);
   }
 
   /**
@@ -36,18 +83,21 @@ class GlobalEvent {
    * @param eventName Name of the event to unsubscribe from
    * @param handler Optional specific handler to remove. If not provided, all handlers for the event will be removed.
    */
-  off(eventName: string, handler?: EventHandler): void {
+  off<K extends EventName>(
+    eventName: K,
+    handler?: EventHandler<AppEvents[K]>
+  ): void {
     if (handler) {
       // Remove specific handler from regular handlers
       if (this.handlers[eventName]) {
-        this.handlers[eventName] = this.handlers[eventName].filter(
-          h => h !== handler
+        this.handlers[eventName] = this.handlers[eventName]!.filter(
+          (h) => h !== handler
         );
       }
       // Remove specific handler from once handlers
       if (this.onceHandlers[eventName]) {
-        this.onceHandlers[eventName] = this.onceHandlers[eventName].filter(
-          h => h !== handler
+        this.onceHandlers[eventName] = this.onceHandlers[eventName]!.filter(
+          (h) => h !== handler
         );
       }
     } else {
@@ -60,23 +110,32 @@ class GlobalEvent {
   /**
    * Emit an event
    * @param eventName Name of the event to emit
-   * @param args Arguments to pass to event handlers
+   * @param payload Payload to pass to event handlers (optional, depends on event type)
    */
-  call(eventName: string, ...args: any[]): void {
+  emit<K extends EventName>(
+    eventName: K,
+    ...args: AppEvents[K] extends void
+      ? [payload?: AppEvents[K]]
+      : [payload: AppEvents[K]]
+  ): void {
+    const payload = args[0] as AppEvents[K];
+
+    // Call regular handlers
     if (this.handlers[eventName]) {
-      this.handlers[eventName].forEach(handler => {
+      this.handlers[eventName]!.forEach((handler) => {
         try {
-          handler(...args);
+          handler(payload!);
         } catch (error) {
           console.error(`Error in event handler for ${eventName}:`, error);
         }
       });
     }
 
+    // Call once handlers and then clear them
     if (this.onceHandlers[eventName]) {
-      this.onceHandlers[eventName].forEach(handler => {
+      this.onceHandlers[eventName]!.forEach((handler) => {
         try {
-          handler(...args);
+          handler(payload!);
         } catch (error) {
           console.error(`Error in once event handler for ${eventName}:`, error);
         }
@@ -95,6 +154,6 @@ class GlobalEvent {
 }
 
 // Singleton instance for global use
-const globalEvent = new GlobalEvent();
+const eventBus = new TypedEventEmitter();
 
-export default globalEvent;
+export default eventBus;

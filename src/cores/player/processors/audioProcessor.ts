@@ -70,7 +70,7 @@ export class KaraokePlayerAudioProcessor implements IKaraokePlayerProcessor {
     this.howl.stop();
     this.isPlaying = false;
     this.isPaused = false;
-    globalEvent.call("player_song_stopped", { song: this.song });
+    globalEvent.emit("player_song_stopped", { song: this.song });
   }
 
   getSpeed(): number {
@@ -81,7 +81,7 @@ export class KaraokePlayerAudioProcessor implements IKaraokePlayerProcessor {
     if (!this.howl || speed <= 0) return;
     this.speed = speed;
     this.howl.rate(speed);
-    globalEvent.call("song_speed_changed", { speed });
+    globalEvent.emit("player_song_speed_changed", { speed });
   }
 
   getCurrentPlaybackTime(): number {

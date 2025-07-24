@@ -5,18 +5,23 @@
     </div>
     <div class="content-container" v-if="!showLoading">
       <PlayerBackground />
-      <PlayerPitchDetector />
-      <PlayerSongFinder v-if="showSongFinder" @close="closeSongFinder" />
-      <div class="content">
-        <PlayerSongQueueBar />
-        <div>
-          <PlayerSongSelector />
+      <div class="run-view">
+        <PlayerPitchDetector />
+        <PlayerSongFinder v-if="showSongFinder" @close="closeSongFinder" />
+        <div class="content">
+          <PlayerSongQueueBar />
+          <div>
+            <PlayerSongSelector />
+          </div>
+          <div>
+            <PlayerSongLyrics />
+          </div>
         </div>
-        <div>
-          <PlayerSongLyrics />
-        </div>
+        <PlayerLyricViewer v-if="showLyricViewer" @close="closeLyricViewer" />
       </div>
-      <PlayerLyricViewer v-if="showLyricViewer" @close="closeLyricViewer" />
+      <div class="score-view" v-if="showScoreView">
+        <PlayerScoreView :score="currentScore" />
+      </div>
       <ConfirmExit v-if="showExitDialog" @confirm="handleConfirm" @cancel="closeExitDialog" />
     </div>
   </div>
@@ -38,6 +43,8 @@ import PlayerLoading from './PlayerLoading.vue';
 import globalEvent from 'src/cores/global_events';
 import { AudioManager } from 'src/cores/player/managers/audio_manager';
 import PlayerPitchDetector from './PlayerPitchDetector.vue';
+import PlayerScoreView from './PlayerScoreView.vue';
+import { Song } from 'src/cores/player/obj/song';
 
 export default {
   name: 'PlayerComp',
@@ -50,6 +57,7 @@ export default {
     PlayerSongLyrics,
     PlayerLoading,
     PlayerPitchDetector,
+    PlayerScoreView,
     ConfirmExit
   },
   setup() {
@@ -59,6 +67,9 @@ export default {
     const showSongFinder = ref(false);
     const showLyricViewer = ref<boolean>(false);
     const showJudgement = ref(false);
+    const showScoreView = ref(false);
+    const currentScore = ref(0);
+    let scoreTimeout: string | number | NodeJS.Timeout | null | undefined = null;
 
     const openExitDialog = () => {
       showExitDialog.value = true;
@@ -97,7 +108,30 @@ export default {
       showLyricViewer.value = !showLyricViewer.value
     };
 
-    const handleKeyDown = (e: KeyboardEvent) => {
+    const handleSongStopped = ({ song, interrupted }: { song: Song, interrupted: boolean }) => {
+      if (!interrupted) {
+        currentScore.value = Player.instance().getScore();
+        showScoreView.value = true;
+
+        if (scoreTimeout) {
+          clearTimeout(scoreTimeout);
+        }
+
+        // Hide score after 10 seconds
+        scoreTimeout = setTimeout(() => {
+          showScoreView.value = false;
+        }, 10000);
+      } else {
+        showScoreView.value = false;
+        if (scoreTimeout) {
+          clearTimeout(scoreTimeout);
+          scoreTimeout = null;
+        }
+      }
+    };
+
+
+   const handleKeyDown = (e: KeyboardEvent) => {
       if (showExitDialog.value || showSongFinder.value || showLyricViewer.value) {
         if (e.key === 'Escape' && showExitDialog.value) {
           closeExitDialog();
@@ -113,26 +147,31 @@ export default {
         const speed = Player.instance().getProcessor()?.getSpeed();
         Player.instance().getProcessor()?.setSpeed(speed == 1 ? 3 : 1);
       } else if (e.key === 'n' || e.key === 'N') {
-        Player.instance().nextSong();
+        Player.instance().nextSong(true);
       } else if (e.key === 'l' || e.key === 'L') {
         toggleLyricViewer();
       } else if (e.key === 'j' || e.key === 'J') {
         showJudgement.value = !showJudgement.value;
-        globalEvent.call('player_toggle_judgement', { show: showJudgement.value });
+        globalEvent.emit('player_toggle_judgement', { show: showJudgement.value });
       }
     };
 
-    onMounted(() => {
+     onMounted(() => {
       window.addEventListener('keydown', handleKeyDown);
-      globalEvent.on('player_load_start', (e) => handleLoadStart());
-      globalEvent.on('player_load_end', (e) => handleLoadEnd());
+      globalEvent.on('player_load_start', handleLoadStart);
+      globalEvent.on('player_load_end', handleLoadEnd);
+      globalEvent.on('player_song_stopped', handleSongStopped);
       Player.instance().setup();
     });
 
     onUnmounted(() => {
       window.removeEventListener('keydown', handleKeyDown);
-      globalEvent.off('player_load_start', (e) => handleLoadStart());
-      globalEvent.off('player_load_end', (e) => handleLoadEnd());
+      globalEvent.off('player_load_start', handleLoadStart);
+      globalEvent.off('player_load_end', handleLoadEnd);
+      globalEvent.off('player_song_stopped', handleSongStopped);
+      if (scoreTimeout) {
+        clearTimeout(scoreTimeout);
+      }
       AudioManager.instance().stopAllMusic();
       Player.instance().cleanup();
     });
@@ -142,6 +181,8 @@ export default {
       showExitDialog,
       showSongFinder,
       showLyricViewer,
+      showScoreView,
+      currentScore,
       closeLyricViewer,
       openExitDialog,
       closeExitDialog,

@@ -5,7 +5,7 @@ export interface IKaraokePlayerProcessor {
   start(): void;
   pause(): void;
   resume(): void;
-  stop(): void;
+  stop(interrupted: boolean): void;
   getSpeed(): number;
   setSpeed(speed: number): void;
   getCurrentPlaybackTime(): number;

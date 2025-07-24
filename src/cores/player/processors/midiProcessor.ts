@@ -36,10 +36,14 @@ export class KaraokePlayerMidiProcessor implements IKaraokePlayerProcessor {
       throw new Error("Synthesizer not initialized");
     }
 
-    this.sequencer = new Sequencer([{ binary: song.getFileBuffer() }], this.synth, {
-      skipToFirstNoteOn: false,
-      autoPlay: false,
-    });
+    this.sequencer = new Sequencer(
+      [{ binary: song.getFileBuffer() }],
+      this.synth,
+      {
+        skipToFirstNoteOn: false,
+        autoPlay: false,
+      }
+    );
     this.sequencer.loop = false;
 
     const midi = await this.sequencer.getMIDI();
@@ -107,7 +111,7 @@ export class KaraokePlayerMidiProcessor implements IKaraokePlayerProcessor {
     this.startAnimationFrame();
   }
 
-  public stop() {
+  public stop(interrupted: boolean = false) {
     if (!this.isPlaying && !this.isPaused) return;
 
     this.isPlaying = false;
@@ -123,7 +127,10 @@ export class KaraokePlayerMidiProcessor implements IKaraokePlayerProcessor {
     this.accumulatedPausedTime = 0;
 
     this.sendAllNotesOff();
-    globalEvent.call("player_song_stopped", { song: this.song });
+    globalEvent.emit("player_song_stopped", {
+      song: this.song,
+      interrupted,
+    });
   }
 
   private sendAllNotesOff() {
@@ -193,7 +200,7 @@ export class KaraokePlayerMidiProcessor implements IKaraokePlayerProcessor {
     }
 
     this.speed = speed;
-    globalEvent.call("song_speed_changed", { speed });
+    globalEvent.emit("player_song_speed_changed", { speed });
   }
 
   public getSong(): Song | null {

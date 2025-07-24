@@ -41,7 +41,7 @@ import './PlayerPitchDetector.scss';
 export default {
   name: 'PlayerPitchDetector',
   setup() {
-    const minNote = 33;
+    const minNote = 40;
     const maxNote = 100;
     const railHeight = 3;
     const keyWidth = 40;

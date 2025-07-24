@@ -94,7 +94,7 @@ export default {
       globalEvent.on("song_queue_added", onSongAdded);
       globalEvent.on("song_queue_clear", onQueueClear);
       globalEvent.on("song_queue_updated", onSongUpdated);
-      globalEvent.on("song_speed_changed", onSpeedChanged);
+      globalEvent.on("player_song_speed_changed", onSpeedChanged);
 
       const currentSong = midiPlayer?.getPlayingSong();
       if (currentSong) {
@@ -110,7 +110,7 @@ export default {
       globalEvent.off("song_queue_added", onSongAdded);
       globalEvent.off("song_queue_clear", onQueueClear);
       globalEvent.off("song_queue_updated", onSongUpdated);
-      globalEvent.off("song_speed_changed", onSpeedChanged);
+      globalEvent.off("player_song_speed_changed", onSpeedChanged);
 
       if (animationRef.value) {
         cancelAnimationFrame(animationRef.value);
