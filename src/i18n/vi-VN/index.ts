@@ -2,6 +2,7 @@ export default {
   title: {
     play_songs: "Chơi bài hát",
     edit_songs: "Chỉnh sửa bài hát",
+    pitch_detector: "Phát hiện cao độ",
     settings: "Cài đặt",
     quit: "Thoát",
   },
@@ -69,5 +70,34 @@ export default {
     title: "Bạn sẽ làm gì?",
     back_to_menu: "Quay về menu",
     cancel: "Hủy",
+  },
+  pitch_detector: {
+    title: "Phát Hiện Cao Độ Giọng Nói",
+    buttons: {
+      back: "Quay lại",
+      start: "Bắt đầu",
+      stop: "Dừng",
+    },
+    display: {
+      current_note: "Nốt hiện tại:",
+      last_note: "Nốt cuối cùng:",
+      no_note: "Không phát hiện nốt",
+      octave: "Quãng tám:",
+      na: "N/A",
+      volume: "Âm lượng đầu vào:",
+    },
+    detune: {
+      sharp: "cao",
+      flat: "thấp",
+    },
+    instructions: {
+      start: 'Nhấn "Bắt đầu" để phân tích cao độ giọng nói của bạn.',
+      permission:
+        "Đảm bảo microphone đã được kết nối và bạn đã cấp quyền truy cập.",
+    },
+    errors: {
+      microphone_access:
+        "Không thể truy cập microphone. Vui lòng kiểm tra lại quyền truy cập.",
+    },
   },
 };

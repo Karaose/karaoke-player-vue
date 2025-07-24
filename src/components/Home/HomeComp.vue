@@ -10,7 +10,7 @@
       <div class="button-container">
         <q-btn class="btn-option" :label="$t('title.play_songs')" to="/player" />
         <q-btn class="btn-option" :label="$t('title.edit_songs')" to="/editor" />
-        <q-btn class="btn-option" label="Pitch Detector" to="/pitch-detector" />
+        <q-btn class="btn-option" :label="$t('title.pitch_detector')" to="/pitch-detector" />
         <q-btn class="btn-option" :label="$t('title.settings')" to="/settings" />
         <q-btn class="btn-option" :label="$t('title.quit')" @click="quitApp" />
       </div>

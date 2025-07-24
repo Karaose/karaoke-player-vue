@@ -2,6 +2,7 @@ export default {
   title: {
     play_songs: "Play songs",
     edit_songs: "Edit songs",
+    pitch_detector: "Pitch detector",
     settings: "Settings",
     quit: "Quit",
   },
@@ -71,5 +72,34 @@ export default {
     title: "What do you want to do?",
     back_to_menu: "Back to menu",
     cancel: "Cancel",
+  },
+  pitch_detector: {
+    title: "Voice Pitch Detector",
+    buttons: {
+      back: "Back",
+      start: "Start Detection",
+      stop: "Stop Detection",
+    },
+    display: {
+      current_note: "Current note:",
+      last_note: "Last detected note:",
+      no_note: "No note detected",
+      octave: "Octave:",
+      na: "N/A",
+      volume: "Input volume:",
+    },
+    detune: {
+      sharp: "sharp",
+      flat: "flat",
+    },
+    instructions: {
+      start: 'Click "Start Detection" to begin analyzing your voice pitch.',
+      permission:
+        "Make sure your microphone is connected and you've granted permission.",
+    },
+    errors: {
+      microphone_access:
+        "Could not access microphone. Please ensure you have granted permission.",
+    },
   },
 };

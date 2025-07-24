@@ -45,6 +45,7 @@ import { AudioManager } from 'src/cores/player/managers/audio_manager';
 import PlayerPitchDetector from './PlayerPitchDetector.vue';
 import PlayerScoreView from './PlayerScoreView.vue';
 import { Song } from 'src/cores/player/obj/song';
+import { showNotification } from 'src/cores/utils/util_notification';
 
 export default {
   name: 'PlayerComp',
@@ -70,6 +71,7 @@ export default {
     const showScoreView = ref(false);
     const currentScore = ref(0);
     let scoreTimeout: string | number | NodeJS.Timeout | null | undefined = null;
+    const SCORE_TIMER = 7000;
 
     const openExitDialog = () => {
       showExitDialog.value = true;
@@ -120,7 +122,7 @@ export default {
         // Hide score after 10 seconds
         scoreTimeout = setTimeout(() => {
           showScoreView.value = false;
-        }, 10000);
+        }, SCORE_TIMER);
       } else {
         showScoreView.value = false;
         if (scoreTimeout) {
@@ -131,7 +133,8 @@ export default {
     };
 
 
-   const handleKeyDown = (e: KeyboardEvent) => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // showNotification('Key Pressed: ' + e.key, 'info');
       if (showExitDialog.value || showSongFinder.value || showLyricViewer.value) {
         if (e.key === 'Escape' && showExitDialog.value) {
           closeExitDialog();
@@ -156,7 +159,7 @@ export default {
       }
     };
 
-     onMounted(() => {
+    onMounted(() => {
       window.addEventListener('keydown', handleKeyDown);
       globalEvent.on('player_load_start', handleLoadStart);
       globalEvent.on('player_load_end', handleLoadEnd);
