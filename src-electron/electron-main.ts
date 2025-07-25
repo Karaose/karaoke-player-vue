@@ -31,11 +31,12 @@ function setupCustomProtocol(session: any) {
         const resolvedPath = path.resolve(decodedPath);
         if (fs.existsSync(resolvedPath)) {
           const contentType = getContentType(resolvedPath);
-          callback({
+          const callbackResponse = {
             statusCode: 206,
             path: resolvedPath,
             mimeType: contentType,
-          });
+          };
+          callback(callbackResponse);
         } else {
           callback({ error: -6 });
         }

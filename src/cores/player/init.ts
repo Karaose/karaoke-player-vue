@@ -7,10 +7,10 @@ import { KaraokePlayerMidiProcessor } from "./processors/midiProcessor";
 import { KaraokePlayerAudioProcessor } from "./processors/audioProcessor";
 import { Buffer } from "buffer";
 import { isPlatformPhone, isPlatformDesktop } from "../utils/util_platform";
-import { DirectoryManager } from "./managers/directory_manager";
-import { AudioManager } from "./managers/audio_manager";
+import { DirectoryManager } from "../managers/directory_manager";
+import { AudioManager } from "../managers/audio_manager";
 import { LyricParser } from "./parsers/lyricParser";
-import { SettingsManager } from "./managers/settings_manager";
+import { SettingsManager } from "../managers/settings_manager";
 
 export class Player {
   private static _instance: Player;

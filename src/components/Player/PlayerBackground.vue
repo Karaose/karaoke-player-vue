@@ -28,6 +28,7 @@ export default {
         if (bgPaths.length > 0) {
           const bg = bgPaths[0];
           if (bg) {
+            console.log(bg)
             await loadVideo(bg);
           }
         }

@@ -30,6 +30,9 @@ export default {
     },
     lyrics: {
       tab: "Lyrics",
+      font_style: "Font style",
+      outlined_color: "Outlined color",
+      filled_color: "Filled color",
     },
   },
   player: {

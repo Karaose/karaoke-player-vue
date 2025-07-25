@@ -64,4 +64,20 @@ export class SettingsManager {
   public getSettingsSoundfontFile(): string | null {
     return this.getSetting("settings.sounds.soundfontPath") as string | null || null;
   }
+
+  public getLyricOutlineColor(): string {
+    return this.getSetting("settings.lyrics.outlineColor") as string || "#ffffff";
+  }
+
+  public setLyricOutlineColor(value: string) {
+    this.setSetting("settings.lyrics.outlineColor", value);
+  }
+
+  public getLyricFilledColor(): string {
+    return this.getSetting("settings.lyrics.filledColor") as string || "#000000";
+  }
+
+  public setLyricFilledColor(value: string) {
+    this.setSetting("settings.lyrics.filledColor", value);
+  }
 }

@@ -4,7 +4,7 @@
 
 <script lang="ts">
 import './App.scss'
-import { DirectoryManager } from 'src/cores/player/managers/directory_manager'
+import { DirectoryManager } from 'src/cores/managers/directory_manager'
 
 export default {
   name: 'App',

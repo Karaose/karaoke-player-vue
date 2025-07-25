@@ -21,7 +21,7 @@
       <div class="lyric-top lyric-line">
         <template v-for="(node, index) in topLine" :key="`top-${index}-${node.s}`">
           <p class="lyric-letter" :class="{ whitespace: node.t === ' ' }" :style="{
-            backgroundImage: `linear-gradient(90deg, #FF5656 ${getFillPercentage(topLine, index)}%, #ffffff ${getFillPercentage(topLine, index)}%)`,
+            backgroundImage: `linear-gradient(90deg, ${lyricFilledColor} ${getFillPercentage(topLine, index)}%, ${lyricOutlinedColor} ${getFillPercentage(topLine, index)}%)`,
             fontFamily: lyricFontStyle
           }">
             {{ node.t }}
@@ -31,7 +31,7 @@
       <div class="lyric-bottom lyric-line">
         <template v-for="(node, index) in bottomLine" :key="`bottom-${index}-${node.s}`">
           <p class="lyric-letter" :class="{ whitespace: node.t === ' ' }" :style="{
-            backgroundImage: `linear-gradient(90deg, #FF5656 ${getFillPercentage(bottomLine, index)}%, #ffffff ${getFillPercentage(bottomLine, index)}%)`,
+            backgroundImage: `linear-gradient(90deg, ${lyricFilledColor} ${getFillPercentage(bottomLine, index)}%, ${lyricOutlinedColor} ${getFillPercentage(bottomLine, index)}%)`,
             fontFamily: lyricFontStyle
           }">
             {{ node.t }}
@@ -51,6 +51,7 @@ import globalEvent from 'src/cores/global_events';
 import { LyricFrame } from 'src/cores/player/parsers/lyricParser';
 import type { LyricNodeGroup, Song } from 'src/cores/player/obj/song';
 import { Store } from 'src/cores/store';
+import { SettingsManager } from 'src/cores/managers/settings_manager';
 
 export default defineComponent({
   name: 'SongLyricDisplay',
@@ -70,6 +71,8 @@ export default defineComponent({
     const showTitle = ref<boolean>(false);
     const inCooldown = ref<boolean>(false);
     const lyricFontStyle = ref<string>(Store.getStore('settings.lyrics.font') as string || 'Arial, sans-serif');
+    const lyricOutlinedColor = ref<string>(SettingsManager.instance().getLyricOutlineColor() || '#ffffff');
+    const lyricFilledColor = ref<string>(SettingsManager.instance().getLyricFilledColor() || '#FF0000');
 
     const getFillPercentage = (group: LyricNodeGroup, index: number): number => {
       if (!group || index >= group.length) return 0;
@@ -195,6 +198,8 @@ export default defineComponent({
       showTitle,
       inCooldown,
       lyricFontStyle,
+      lyricOutlinedColor,
+      lyricFilledColor,
       getFillPercentage
     };
   }

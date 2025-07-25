@@ -29,6 +29,9 @@ export default {
     },
     lyrics: {
       tab: "Lời hát",
+      font_style: "Kiểu chữ",
+      outlined_color: "Màu viền",
+      filled_color: "Màu nền",
     },
   },
   player: {

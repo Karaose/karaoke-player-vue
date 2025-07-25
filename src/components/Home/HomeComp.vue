@@ -27,7 +27,7 @@ import { defineComponent, onMounted, onUnmounted } from 'vue';
 import bg from '../../assets/bg.mp4';
 import { useQuasar } from 'quasar';
 import { App } from '@capacitor/app';
-import { AudioManager } from 'src/cores/player/managers/audio_manager';
+import { AudioManager } from 'src/cores/managers/audio_manager';
 import PlayerPitchDetector from '../Player/PlayerPitchDetector.vue';
 
 export default defineComponent({

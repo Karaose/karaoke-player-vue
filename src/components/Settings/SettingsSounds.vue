@@ -31,8 +31,8 @@
 <script lang="ts">
 import { ref, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { SettingsManager } from 'src/cores/player/managers/settings_manager';
-import { DirectoryManager } from 'src/cores/player/managers/directory_manager';
+import { SettingsManager } from 'src/cores/managers/settings_manager';
+import { DirectoryManager } from 'src/cores/managers/directory_manager';
 
 export default {
   name: 'SettingsSounds',

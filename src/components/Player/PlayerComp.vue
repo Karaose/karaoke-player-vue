@@ -41,7 +41,7 @@ import PlayerSongLyrics from './PlayerSongLyrics.vue';
 import PlayerLyricViewer from './PlayerLyricViewer.vue';
 import PlayerLoading from './PlayerLoading.vue';
 import globalEvent from 'src/cores/global_events';
-import { AudioManager } from 'src/cores/player/managers/audio_manager';
+import { AudioManager } from 'src/cores/managers/audio_manager';
 import PlayerPitchDetector from './PlayerPitchDetector.vue';
 import PlayerScoreView from './PlayerScoreView.vue';
 import { Song } from 'src/cores/player/obj/song';
