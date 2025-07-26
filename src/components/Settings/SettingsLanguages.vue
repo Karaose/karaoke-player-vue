@@ -7,6 +7,7 @@
 </template>
 
 <script lang="ts">
+import './SettingsLanguages.scss'
 import { Store } from 'src/cores/store';
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';

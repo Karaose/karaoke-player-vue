@@ -45,7 +45,6 @@ import { AudioManager } from 'src/cores/managers/audio_manager';
 import PlayerPitchDetector from './PlayerPitchDetector.vue';
 import PlayerScoreView from './PlayerScoreView.vue';
 import { Song } from 'src/cores/player/obj/song';
-import { showNotification } from 'src/cores/utils/util_notification';
 
 export default {
   name: 'PlayerComp',
@@ -71,7 +70,7 @@ export default {
     const showScoreView = ref(false);
     const currentScore = ref(0);
     let scoreTimeout: string | number | NodeJS.Timeout | null | undefined = null;
-    const SCORE_TIMER = 7000;
+    const SCORE_TIMER = 7000; //Hide after 7 seconds
 
     const openExitDialog = () => {
       showExitDialog.value = true;
@@ -119,7 +118,6 @@ export default {
           clearTimeout(scoreTimeout);
         }
 
-        // Hide score after 10 seconds
         scoreTimeout = setTimeout(() => {
           showScoreView.value = false;
         }, SCORE_TIMER);

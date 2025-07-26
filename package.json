@@ -15,6 +15,8 @@
   "dependencies": {
     "@capacitor/app": "^7.0.1",
     "@capacitor/filesystem": "^7.1.2",
+    "@capacitor/splash-screen": "^7.0.1",
+    "@capacitor/status-bar": "^7.0.1",
     "@capawesome/capacitor-file-picker": "^7.2.0",
     "@quasar/extras": "^1.16.4",
     "@sindresorhus/transliterate": "^1.6.0",

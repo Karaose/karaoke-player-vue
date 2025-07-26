@@ -1,0 +1,13 @@
+{
+	"appId": "me.wickyplays.app.karaokeplayer",
+	"appName": "Karaoke Player",
+	"webDir": "www",
+	"loggingBehavior": "none",
+	"packageClassList": [
+		"AppPlugin",
+		"FilesystemPlugin",
+		"SplashScreenPlugin",
+		"StatusBarPlugin",
+		"FilePickerPlugin"
+	]
+}

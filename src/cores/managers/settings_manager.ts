@@ -74,7 +74,7 @@ export class SettingsManager {
   }
 
   public getLyricFilledColor(): string {
-    return this.getSetting("settings.lyrics.filledColor") as string || "#000000";
+    return this.getSetting("settings.lyrics.filledColor") as string || "#FF0000";
   }
 
   public setLyricFilledColor(value: string) {

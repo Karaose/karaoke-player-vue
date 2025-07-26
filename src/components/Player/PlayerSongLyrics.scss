@@ -28,7 +28,7 @@
     height: 100%;
     margin: 0;
     padding: 2px 0;
-    white-space: pre; 
+    white-space: pre;
   }
 
   .whitespace {
@@ -51,12 +51,14 @@
       margin-bottom: 30px;
       padding: 2px 25px;
       background-color: #0000009c;
+      color: #fff;
     }
 
     .song-meta {
       font-size: 25px;
       padding: 2px 25px;
       background-color: #0000009c;
+      color: #fff;
     }
   }
 
@@ -88,5 +90,6 @@
     transform: translate(25vw, -75px);
     background-color: #0000009c;
     padding: 1px 10px;
+    color: #fff;
   }
 }

@@ -44,17 +44,11 @@ export class Player {
 
   public async loadAllSongs() {
     try {
-      const parentFolder = await window.electronAPI.getAppPath();
-      const songFolders = isPlatformPhone()
-        ? (
-            await Filesystem.readdir({
-              path: "songs",
-              directory: Directory.External,
-            })
-          ).files
-        : await window.electronAPI.openDirectory(parentFolder + "/songs");
+      const songFolders = await DirectoryManager.getSongFolders();
 
       this.totalSongs = songFolders.length;
+
+      console.log(`Total songs to load: ${this.totalSongs}`);
 
       for (let songFolder of songFolders) {
         const path = isPlatformPhone()
@@ -305,12 +299,22 @@ export class Player {
 
   public async getBackgroundsItems(): Promise<string[]> {
     try {
-      // if (isPlatformPhone()) {
-      //   return Filesystem.readdir({
-      //     path: "backgrounds",
-      //     directory: Directory.External,
-      //   });
-      // }
+      if (isPlatformPhone()) {
+        const bgFiles = await Filesystem.readdir({
+          path: "backgrounds",
+          directory: Directory.External,
+        });
+
+        const bgPaths =  await Promise.all(
+          bgFiles.files.map(async (file) => {
+            return await DirectoryManager.convertFileSrc(
+              `${file.uri}`
+            );
+          })
+        );
+
+        return bgPaths;
+      }
 
       if (isPlatformDesktop()) {
         const parentFolder = await window.electronAPI.getAppPath();

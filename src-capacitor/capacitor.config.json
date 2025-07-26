@@ -1,5 +1,7 @@
 {
   "appId": "me.wickyplays.app.karaokeplayer",
   "appName": "Karaoke Player",
-  "webDir": "www"
+  "webDir": "www",
+  "loggingBehavior": "none",
+  "launchDuration": 0
 }

@@ -29,6 +29,7 @@
 </template>
 
 <script lang="ts">
+import './SettingsSounds.scss'
 import { ref, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { SettingsManager } from 'src/cores/managers/settings_manager';
@@ -111,38 +112,3 @@ export default {
   }
 };
 </script>
-
-<style scoped>
-.settings-sounds {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  overflow: hidden;
-
-  .q-slider {
-    padding: 0 16px;
-    box-sizing: border-box;
-  }
-}
-
-.setting-section {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.toggle-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.label {
-  margin: 0;
-  font-size: 16px;
-}
-
-.soundfont-selector {
-  width: 100%;
-}
-</style>

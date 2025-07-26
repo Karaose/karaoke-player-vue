@@ -1,4 +1,5 @@
 import { Directory } from "@capacitor/filesystem";
+import { Capacitor } from "@capacitor/core";
 import { Filesystem } from "@capacitor/filesystem";
 import {
   isPlatformDesktop,
@@ -37,25 +38,28 @@ export class DirectoryManager {
 
   public async convertToURL(path: string): Promise<string> {
     const uriResult = await window.electronAPI.getFileURL(path);
-    return uriResult.url
+    return uriResult.url;
   }
 
   public async getSoundfontFiles() {
     const soundfontFiles = await window.electronAPI.openDirectory(
       await this.getCorrectPath("soundfonts")
-    )
+    );
 
-    return soundfontFiles
+    return soundfontFiles;
   }
 
   public async getTitleFile() {
-    let destinationPath: string = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3";
+    let destinationPath: string =
+      "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3";
 
     try {
-      const title = await window.electronAPI.readFile(await this.getCorrectPath("se\\title.mp3"));
+      const title = await window.electronAPI.readFile(
+        await this.getCorrectPath("se\\title.mp3")
+      );
       if (title) {
         const uriResult = await window.electronAPI.getFileURL(title.path);
-        destinationPath = uriResult.url
+        destinationPath = uriResult.url;
       }
     } catch (error) {
       console.error("Error getting title file:", error);
@@ -68,16 +72,38 @@ export class DirectoryManager {
     let destinationPath: string = "";
 
     try {
-      const waitingMusic = await window.electronAPI.readFile(await this.getCorrectPath("se\\waiting.mp3"));
+      const waitingMusic = await window.electronAPI.readFile(
+        await this.getCorrectPath("se\\waiting.mp3")
+      );
       if (waitingMusic) {
-        const uriResult = await window.electronAPI.getFileURL(waitingMusic.path);
-        destinationPath = uriResult.url
+        const uriResult = await window.electronAPI.getFileURL(
+          waitingMusic.path
+        );
+        destinationPath = uriResult.url;
       }
     } catch (error) {
       console.error("Error getting waiting music file:", error);
     }
 
     return destinationPath;
+  }
+
+  public static async getSongFolders(): Promise<any> {
+    let songFolders = [];
+    if (isPlatformPhone()) {
+      const result = await Filesystem.readdir({
+        path: "songs",
+        directory: Directory.External,
+      });
+      songFolders = result.files;
+    } else if (isPlatformDesktop()) {
+      const parentFolder = await window.electronAPI.getAppPath();
+
+      songFolders = await window.electronAPI.openDirectory(
+        parentFolder + "/songs"
+      );
+    }
+    return songFolders;
   }
 
   public async createMissingFolders() {
@@ -100,5 +126,15 @@ export class DirectoryManager {
         )
       );
     }
+  }
+
+  public static async convertFileSrc(src: string): Promise<string> {
+    if (isPlatformPhone()) {
+      return Capacitor.convertFileSrc(src);
+    } else if (isPlatformDesktop()) {
+      const uriResult = await window.electronAPI.getFileURL(src);
+      return uriResult.url;
+    }
+    return src;
   }
 }

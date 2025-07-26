@@ -1,4 +1,11 @@
+import {
+  isPlatformDesktop,
+  isPlatformPhone,
+} from "src/cores/utils/util_platform";
 import { Song } from "../obj/song";
+import { Filesystem } from "@capacitor/filesystem";
+import { Directory } from "@capacitor/filesystem";
+import { Encoding } from "@capacitor/filesystem";
 
 export interface LyricNode {
   t: string;
@@ -35,16 +42,31 @@ export class LyricParser {
     lyricGroups: LyricNodeGroup[];
     frames: LyricFrame[];
   }> {
-    const file = await window.electronAPI.readTextFile(
-      song.getParentFolder() + "\\" + song.getLyricPath()
-    );
+    let fileContent: string | null = null;
+    if (isPlatformPhone()) {
+      let lfile = await Filesystem.readFile({
+        path: song.getParentFolder() + "/" + song.getLyricPath() as string,
+        directory: Directory.External,
+        encoding: Encoding.UTF8,
+      });
+      console.log(lfile)
+      fileContent = lfile.data as string;
+    } else if (isPlatformDesktop()) {
+      const file = await window.electronAPI.readTextFile(
+        song.getParentFolder() + "\\" + song.getLyricPath()
+      );
 
-    if (!file) {
+      if (file) {
+        fileContent = file.content as string;
+      }
+    }
+
+    if (!fileContent) {
       return { lyricGroups: [], frames: [] };
     }
 
     try {
-      const lyricGroups: LyricNodeGroup[] = JSON.parse(file.content);
+      const lyricGroups: LyricNodeGroup[] = JSON.parse(fileContent);
       const frames = this.createLyricFrames(song, lyricGroups);
 
       return { lyricGroups, frames };
