@@ -1,4 +1,4 @@
-# Karaoke Player (karaoke-player)
+# Karaoke Player
 
 An open-source karaoke player delivered straight to your house
 
