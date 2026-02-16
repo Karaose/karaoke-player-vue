@@ -3,6 +3,8 @@
     <div class="background">
       <video :src="bg" autoplay loop muted playsinline />
     </div>
+    <div class="background-cover">
+    </div>
     <div class="content">
       <div class="title-container">
         <h1>Karaoke Player</h1>

@@ -57,6 +57,8 @@ export class DirectoryManager {
       const title = await window.electronAPI.readFile(
         await this.getCorrectPath("se\\title.mp3")
       );
+
+      console.log(this.getCorrectPath("se\\title.mp3"))
       if (title) {
         const uriResult = await window.electronAPI.getFileURL(title.path);
         destinationPath = uriResult.url;
