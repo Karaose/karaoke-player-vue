@@ -5,6 +5,7 @@ export default {
     pitch_detector: "Phát hiện cao độ",
     settings: "Cài đặt",
     quit: "Thoát",
+    credits: "Lập trình & phát triển bởi Từ Thiên Bảo (Wicky)"
   },
   settings: {
     title: "Cài đặt",

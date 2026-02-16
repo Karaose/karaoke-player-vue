@@ -22,7 +22,7 @@
         />
       </div>
       <div class="footer">
-        <p>Made with ❤️ by Wicky</p>
+        <p>{{$t('title.credits')}}</p>
       </div>
     </div>
   </div>

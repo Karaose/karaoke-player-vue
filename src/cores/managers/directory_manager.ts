@@ -98,7 +98,7 @@ export class DirectoryManager {
       songFolders = result.files;
     } else if (isPlatformDesktop()) {
       const parentFolder = await window.electronAPI.getAppPath();
-
+      console.log(parentFolder)
       songFolders = await window.electronAPI.openDirectory(
         parentFolder + "/songs"
       );

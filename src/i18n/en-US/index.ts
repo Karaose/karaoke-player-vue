@@ -5,6 +5,7 @@ export default {
     pitch_detector: "Pitch detector",
     settings: "Settings",
     quit: "Quit",
+    credits: "Made with care by Tu Thien Bao (Wicky)"
   },
   settings: {
     title: "Settings",
