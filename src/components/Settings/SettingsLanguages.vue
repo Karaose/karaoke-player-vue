@@ -1,8 +1,9 @@
 <template>
   <div class="settings-languages setting-row">
     <p class="label">{{ $t("settings.language") }}</p>
-    <q-select
+    <SettingsSelect
       v-model="selectedLanguage"
+      :aria-label="t('settings.language')"
       :options="languageOptions"
       option-value="value"
       option-label="label"
@@ -16,12 +17,14 @@
 </template>
 
 <script lang="ts">
+import SettingsSelect from "./SettingsSelect.vue";
 import "./SettingsLanguages.scss";
 import { Store } from "src/cores/store";
 import { ref } from "vue";
 import { useI18n } from "vue-i18n";
 
 export default {
+  components: { SettingsSelect },
   name: "SettingsLanguages",
   setup() {
     const { locale, t } = useI18n({ useScope: "global" });

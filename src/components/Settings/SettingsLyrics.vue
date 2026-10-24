@@ -2,8 +2,9 @@
   <div class="settings-lyrics">
     <div class="setting-row">
       <p class="label">{{ t("settings.lyrics.font_style") }}</p>
-      <q-select
+      <SettingsSelect
         v-model="selectedFont"
+        :aria-label="t('settings.lyrics.font_style')"
         :options="fontOptions"
         option-value="value"
         option-label="label"
@@ -16,58 +17,24 @@
     </div>
 
     <div class="color-selection-container">
-      <div class="setting-row">
-        <p class="label">{{ t("settings.lyrics.outlined_color") }}</p>
-        <q-btn
-          flat
-          no-caps
-          class="color-choice"
-          :label="outlinedColor"
-          :aria-label="t('settings.lyrics.outlined_color')"
-        >
-          <span class="color-preview" :style="{ backgroundColor: outlinedColor }"></span>
-          <q-popup-proxy>
-            <q-color
-              dark
-              :model-value="outlinedColor"
-              format-model="hex"
-              @update:model-value="handleChangeOutlinedColor($event || outlinedColor)"
-            />
-          </q-popup-proxy>
-        </q-btn>
-      </div>
-
-      <div class="setting-row">
-        <p class="label">{{ t("settings.lyrics.filled_color") }}</p>
-        <q-btn
-          flat
-          no-caps
-          class="color-choice"
-          :label="filledColor"
-          :aria-label="t('settings.lyrics.filled_color')"
-        >
-          <span class="color-preview" :style="{ backgroundColor: filledColor }"></span>
-          <q-popup-proxy>
-            <q-color
-              dark
-              :model-value="filledColor"
-              format-model="hex"
-              @update:model-value="handleChangeFilledColor($event || filledColor)"
-            />
-          </q-popup-proxy>
-        </q-btn>
-      </div>
+      <SettingsColorPicker :model-value="outlinedColor" :label="t('settings.lyrics.outlined_color')"
+        @update:model-value="handleChangeOutlinedColor" />
+      <SettingsColorPicker :model-value="filledColor" :label="t('settings.lyrics.filled_color')"
+        @update:model-value="handleChangeFilledColor" />
     </div>
   </div>
 </template>
 
 <script lang="ts">
+import SettingsColorPicker from "./SettingsColorPicker.vue";
+import SettingsSelect from "./SettingsSelect.vue";
 import { SettingsManager } from "src/cores/managers/settings_manager";
 import { Store } from "src/cores/store";
 import { ref } from "vue";
 import { useI18n } from "vue-i18n";
 
 export default {
+  components: { SettingsSelect, SettingsColorPicker },
   name: "SettingsLyrics",
   setup() {
     const { t } = useI18n();

@@ -3,51 +3,44 @@
     <div class="setting-section">
       <div class="setting-row">
         <p class="label">{{ $t("settings.sounds.homeMusic") }}</p>
-        <q-toggle
+        <SettingsOnOff
           v-model="homeMusicEnabled"
-          color="light-green-4"
+          :label="t('settings.sounds.homeMusic')"
           @update:model-value="handleToggleHomeMusic"
         />
       </div>
-      <q-slider
+      <SettingsNumber
         v-if="homeMusicEnabled"
-        v-model="homeMusicVolume"
-        :min="0"
-        :max="1"
-        :step="0.1"
-        @update:model-value="handleHomeVolumeChange"
-        color="light-green-4"
-        label
-        :label-value="Math.round(homeMusicVolume * 100) + '%'"
+        :model-value="Math.round(homeMusicVolume * 100)"
+        :label="t('settings.sounds.homeMusic')"
+        suffix="%"
+        @update:model-value="handleHomeVolumeChange($event / 100)"
       />
     </div>
 
     <div class="setting-section">
       <div class="setting-row">
         <p class="label">{{ $t("settings.sounds.waitingMusic") }}</p>
-        <q-toggle
+        <SettingsOnOff
           v-model="waitingMusicEnabled"
-          color="light-green-4"
+          :label="t('settings.sounds.waitingMusic')"
           @update:model-value="handleToggleWaitingMusic"
         />
       </div>
-      <q-slider
+      <SettingsNumber
         v-if="waitingMusicEnabled"
-        v-model="waitingMusicVolume"
-        :min="0"
-        :max="1"
-        :step="0.1"
-        @update:model-value="handleWaitingVolumeChange"
-        color="light-green-4"
-        label
-        :label-value="Math.round(waitingMusicVolume * 100) + '%'"
+        :model-value="Math.round(waitingMusicVolume * 100)"
+        :label="t('settings.sounds.waitingMusic')"
+        suffix="%"
+        @update:model-value="handleWaitingVolumeChange($event / 100)"
       />
     </div>
 
     <div class="setting-section setting-row">
       <p class="label">{{ $t("settings.sounds.soundfont") }}</p>
-      <q-select
+      <SettingsSelect
         v-model="selectedSoundfont"
+        :aria-label="t('settings.sounds.soundfont')"
         :options="soundfontOptions"
         option-label="name"
         outlined
@@ -61,6 +54,9 @@
 </template>
 
 <script lang="ts">
+import SettingsNumber from "./SettingsNumber.vue";
+import SettingsOnOff from "./SettingsOnOff.vue";
+import SettingsSelect from "./SettingsSelect.vue";
 import "./SettingsSounds.scss";
 import { ref, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
@@ -68,6 +64,7 @@ import { SettingsManager } from "src/cores/managers/settings_manager";
 import { DirectoryManager } from "src/cores/managers/directory_manager";
 
 export default {
+  components: { SettingsSelect, SettingsNumber, SettingsOnOff },
   name: "SettingsSounds",
   setup() {
     const { t } = useI18n({ useScope: "global" });

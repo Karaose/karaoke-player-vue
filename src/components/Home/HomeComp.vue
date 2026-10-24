@@ -160,14 +160,6 @@ export default defineComponent({
           if (event.repeat) return;
           btnObj[selectedIndex.value].action();
           break;
-        case "Tab":
-          nextTick(() => {
-            const focusedIndex = buttons.value.findIndex((btn) => btn === document.activeElement);
-            if (focusedIndex !== -1) {
-              selectedIndex.value = focusedIndex;
-            }
-          });
-          break;
       }
     };
 

@@ -12,6 +12,13 @@ export default {
     close: "Đóng",
   },
   settings: {
+    on: "BẬT",
+    off: "TẮT",
+    remote: {
+      navigate: "Di chuyển / điều chỉnh",
+      select: "Chọn / thay đổi",
+      back: "Quay lại",
+    },
     close: "Đóng cài đặt",
     title: "Cài đặt",
     general: {
@@ -34,6 +41,14 @@ export default {
       select_folder: "Chọn thư mục",
     },
     lyrics: {
+      red: "Đỏ",
+      color_mode: "Kiểu nhập màu",
+      custom_hex: "Mã hex tùy chỉnh",
+      apply: "Áp dụng",
+      hex_hint: "Trái/phải: chọn ký tự · Lên/xuống: đổi ký tự · Enter: áp dụng",
+      invalid_hex: "Nhập mã màu hex gồm 3 hoặc 6 ký tự, ví dụ #ffffff.",
+      green: "Xanh lá",
+      blue: "Xanh dương",
       tab: "Lời hát",
       font_style: "Kiểu chữ",
       outlined_color: "Màu viền",

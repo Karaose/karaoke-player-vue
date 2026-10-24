@@ -12,6 +12,13 @@ export default {
     close: "Close",
   },
   settings: {
+    on: "ON",
+    off: "OFF",
+    remote: {
+      navigate: "Navigate / adjust",
+      select: "Select / change",
+      back: "Back",
+    },
     close: "Close settings",
     title: "Settings",
     general: {
@@ -35,6 +42,14 @@ export default {
       select_folder: "Select folder",
     },
     lyrics: {
+      red: "Red",
+      color_mode: "Color input mode",
+      custom_hex: "Custom hex",
+      apply: "Apply",
+      hex_hint: "Left/right: choose digit · Up/down: change digit · Enter: apply",
+      invalid_hex: "Enter a 3- or 6-digit hex color, e.g. #ffffff.",
+      green: "Green",
+      blue: "Blue",
       tab: "Lyrics",
       font_style: "Font style",
       outlined_color: "Outlined color",
