@@ -7,6 +7,10 @@ export default {
     quit: "Quit",
     credits: "Made with care by Tu Thien Bao (Wicky)"
   },
+  edit_songs_dialog: {
+    message: "Please visit the website to access the song editor.",
+    close: "Close",
+  },
   settings: {
     close: "Close settings",
     title: "Settings",

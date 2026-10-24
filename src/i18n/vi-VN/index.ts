@@ -7,6 +7,10 @@ export default {
     quit: "Thoát",
     credits: "Lập trình & phát triển bởi Từ Thiên Bảo (Wicky)"
   },
+  edit_songs_dialog: {
+    message: "Vui lòng truy cập trang web để sử dụng tính năng chỉnh sửa bài hát.",
+    close: "Đóng",
+  },
   settings: {
     close: "Đóng cài đặt",
     title: "Cài đặt",

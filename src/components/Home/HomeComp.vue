@@ -28,6 +28,27 @@
       </div>
     </div>
     <SettingsComp v-model="showSettings" @closed="focusButton" />
+    <q-dialog v-model="showEditSongs" @hide="focusButton">
+      <q-card
+        dark
+        style="width: 480px; max-width: 90vw"
+        aria-labelledby="edit-songs-title"
+        @keydown.enter.stop.prevent="closeEditSongs"
+      >
+        <q-card-section>
+          <div id="edit-songs-title" class="text-h6">{{ $t("title.edit_songs") }}</div>
+        </q-card-section>
+        <q-card-section>{{ $t("edit_songs_dialog.message") }}</q-card-section>
+        <q-card-actions align="right">
+          <KeyboardLabel
+            autofocus
+            icon="keyboard_return"
+            :label="$t('edit_songs_dialog.close')"
+            @click="showEditSongs = false"
+          />
+        </q-card-actions>
+      </q-card>
+    </q-dialog>
   </div>
 </template>
 
@@ -40,10 +61,12 @@ import PlayerPitchDetector from "../Player/PlayerPitchDetector.vue";
 import { AppManager } from "src/cores/managers/app_manager";
 import { useRoute, useRouter } from "vue-router";
 import SettingsComp from "../Settings/SettingsComp.vue";
+import KeyboardLabel from "src/commons/KeyboardLabel.vue";
 
 export default defineComponent({
   name: "HomeComp",
   components: {
+    KeyboardLabel,
     SettingsComp,
     PlayerPitchDetector,
   },
@@ -51,6 +74,12 @@ export default defineComponent({
     const router = useRouter();
     const route = useRoute();
     const showSettings = ref(false);
+    const showEditSongs = ref(false);
+    const closeEditSongs = (event: KeyboardEvent) => {
+      if (!event.repeat) {
+        showEditSongs.value = false;
+      }
+    };
 
     watch(
       () => {
@@ -82,8 +111,10 @@ export default defineComponent({
       },
       {
         label: "edit_songs",
-        action: () => router.push("/editor"),
-        to: "/editor",
+        action: () => {
+          showEditSongs.value = true;
+        },
+        to: undefined,
       },
       {
         label: "pitch_detector",
@@ -109,7 +140,7 @@ export default defineComponent({
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (showSettings.value) {
+      if (showSettings.value || showEditSongs.value) {
         return;
       }
 
@@ -126,6 +157,7 @@ export default defineComponent({
           break;
         case "Enter":
           event.preventDefault();
+          if (event.repeat) return;
           btnObj[selectedIndex.value].action();
           break;
         case "Tab":
@@ -140,7 +172,7 @@ export default defineComponent({
     };
 
     const handleMouseOver = (index: number) => {
-      if (showSettings.value) {
+      if (showSettings.value || showEditSongs.value) {
         return;
       }
 
@@ -175,6 +207,8 @@ export default defineComponent({
     return {
       bg,
       showSettings,
+      showEditSongs,
+      closeEditSongs,
       focusButton,
       quitApp,
       PlayerPitchDetector,

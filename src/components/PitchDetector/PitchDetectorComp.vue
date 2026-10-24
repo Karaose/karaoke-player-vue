@@ -79,9 +79,9 @@
     </div>
 
     <footer class="remote-hints">
-      <span><kbd><q-icon name="drag_pan" /></kbd> {{ t("pitch_detector.remote.navigate") }}</span>
-      <span><kbd>OK</kbd> {{ t("pitch_detector.remote.select") }}</span>
-      <span><kbd><q-icon name="arrow_back" /></kbd> {{ t("pitch_detector.buttons.back") }}</span>
+      <KeyboardLabel icon="drag_pan" :label="t('pitch_detector.remote.navigate')" />
+      <KeyboardLabel key-label="OK" :label="t('pitch_detector.remote.select')" />
+      <KeyboardLabel icon="arrow_back" :label="t('pitch_detector.buttons.back')" />
     </footer>
   </main>
 </template>
@@ -91,6 +91,7 @@ import { computed, nextTick, onMounted, onBeforeUnmount, ref } from "vue";
 import { useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { PitchDetectorCore } from "src/cores/pitch_detector/init";
+import KeyboardLabel from "src/commons/KeyboardLabel.vue";
 
 interface DetectedPitch {
   noteText: string;
