@@ -8,6 +8,7 @@ export default {
     credits: "Lập trình & phát triển bởi Từ Thiên Bảo (Wicky)"
   },
   settings: {
+    close: "Đóng cài đặt",
     title: "Cài đặt",
     general: {
       tab: "Cài đặt chung",

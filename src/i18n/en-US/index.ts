@@ -8,6 +8,7 @@ export default {
     credits: "Made with care by Tu Thien Bao (Wicky)"
   },
   settings: {
+    close: "Close settings",
     title: "Settings",
     general: {
       tab: "General",

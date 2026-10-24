@@ -1,31 +1,31 @@
-import type { RouteRecordRaw } from 'vue-router';
+import type { RouteRecordRaw } from "vue-router";
 
 const routes: RouteRecordRaw[] = [
   {
-    path: '/',
-    component: () => import('pages/HomePage.vue'),
+    path: "/",
+    component: () => import("pages/HomePage.vue"),
   },
 
   {
-    path: '/settings',
-    component: () => import('pages/SettingsPage.vue'),
+    path: "/settings",
+    redirect: { path: "/", query: { settings: "open" } },
   },
 
   {
-    path: '/player',
-    component: () => import('pages/PlayerPage.vue'),
+    path: "/player",
+    component: () => import("pages/PlayerPage.vue"),
   },
 
   {
-    path: '/pitch-detector',
-    component: () => import('pages/PitchDetectorPage.vue'),
+    path: "/pitch-detector",
+    component: () => import("pages/PitchDetectorPage.vue"),
   },
 
   // Always leave this as last one,
   // but you can also remove it
   {
-    path: '/:catchAll(.*)*',
-    component: () => import('pages/ErrorNotFound.vue'),
+    path: "/:catchAll(.*)*",
+    component: () => import("pages/ErrorNotFound.vue"),
   },
 ];
 

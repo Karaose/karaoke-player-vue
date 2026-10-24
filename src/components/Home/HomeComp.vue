@@ -3,10 +3,10 @@
     <div class="background">
       <video :src="bg" autoplay loop muted playsinline />
     </div>
-    <div class="background-cover">
-    </div>
+    <div class="background-cover"></div>
     <div class="content">
       <div class="title-container">
+        <img src="/icons/favicon-96x96.png" alt="Karaoke Player Logo" class="logo" />
         <h1>Karaoke Player</h1>
       </div>
       <div class="button-container">
@@ -14,7 +14,7 @@
           v-for="(btn, index) in btnObj"
           :key="index"
           class="btn-option"
-          :class="{ 'selected': selectedIndex === index }"
+          :class="{ selected: selectedIndex === index }"
           :label="$t(`title.${btn.label.toLowerCase().replace(' ', '_')}`)"
           :to="btn.to"
           @click="btn.action"
@@ -24,28 +24,48 @@
         />
       </div>
       <div class="footer">
-        <p>{{$t('title.credits')}}</p>
+        <p>{{ $t("title.credits") }}</p>
       </div>
     </div>
+    <SettingsComp v-model="showSettings" @closed="focusButton" />
   </div>
 </template>
 
 <script lang="ts">
-import './HomeComp.scss';
-import { defineComponent, onMounted, onUnmounted, ref, nextTick } from 'vue';
-import bg from '../../assets/bg.mp4';
-import { AudioManager } from 'src/cores/managers/audio_manager';
-import PlayerPitchDetector from '../Player/PlayerPitchDetector.vue';
-import { AppManager } from 'src/cores/managers/app_manager';
-import { useRouter } from 'vue-router';
+import "./HomeComp.scss";
+import { defineComponent, onMounted, onUnmounted, ref, nextTick, watch } from "vue";
+import bg from "../../assets/bg.mp4";
+import { AudioManager } from "src/cores/managers/audio_manager";
+import PlayerPitchDetector from "../Player/PlayerPitchDetector.vue";
+import { AppManager } from "src/cores/managers/app_manager";
+import { useRoute, useRouter } from "vue-router";
+import SettingsComp from "../Settings/SettingsComp.vue";
 
 export default defineComponent({
-  name: 'HomeComp',
+  name: "HomeComp",
   components: {
-    PlayerPitchDetector
+    SettingsComp,
+    PlayerPitchDetector,
   },
   setup() {
     const router = useRouter();
+    const route = useRoute();
+    const showSettings = ref(false);
+
+    watch(
+      () => {
+        return route.query.settings;
+      },
+      (value) => {
+        if (value === "open") {
+          showSettings.value = true;
+          const query = { ...route.query };
+          delete query.settings;
+          void router.replace({ query });
+        }
+      },
+      { immediate: true },
+    );
     const selectedIndex = ref(0);
     const buttons = ref<HTMLElement[]>([]);
     const homeComp = ref<HTMLElement | null>(null);
@@ -56,30 +76,32 @@ export default defineComponent({
 
     const btnObj = [
       {
-        label: 'play_songs',
-        action: () => router.push('/player'),
-        to: '/player'
+        label: "play_songs",
+        action: () => router.push("/player"),
+        to: "/player",
       },
       {
-        label: 'edit_songs',
-        action: () => router.push('/editor'),
-        to: '/editor'
+        label: "edit_songs",
+        action: () => router.push("/editor"),
+        to: "/editor",
       },
       {
-        label: 'pitch_detector',
-        action: () => router.push('/pitch-detector'),
-        to: '/pitch-detector'
+        label: "pitch_detector",
+        action: () => router.push("/pitch-detector"),
+        to: "/pitch-detector",
       },
       {
-        label: 'settings',
-        action: () => router.push('/settings'),
-        to: '/settings'
+        label: "settings",
+        action: () => {
+          showSettings.value = true;
+        },
+        to: undefined,
       },
       {
-        label: 'quit',
+        label: "quit",
         action: quitApp,
-        to: undefined
-      }
+        to: undefined,
+      },
     ];
 
     const playTitleMusic = () => {
@@ -87,24 +109,28 @@ export default defineComponent({
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      switch(event.key) {
-        case 'ArrowUp':
+      if (showSettings.value) {
+        return;
+      }
+
+      switch (event.key) {
+        case "ArrowUp":
           event.preventDefault();
           selectedIndex.value = Math.max(0, selectedIndex.value - 1);
           focusButton();
           break;
-        case 'ArrowDown':
+        case "ArrowDown":
           event.preventDefault();
           selectedIndex.value = Math.min(btnObj.length - 1, selectedIndex.value + 1);
           focusButton();
           break;
-        case 'Enter':
+        case "Enter":
           event.preventDefault();
           btnObj[selectedIndex.value].action();
           break;
-        case 'Tab':
+        case "Tab":
           nextTick(() => {
-            const focusedIndex = buttons.value.findIndex(btn => btn === document.activeElement);
+            const focusedIndex = buttons.value.findIndex((btn) => btn === document.activeElement);
             if (focusedIndex !== -1) {
               selectedIndex.value = focusedIndex;
             }
@@ -114,6 +140,10 @@ export default defineComponent({
     };
 
     const handleMouseOver = (index: number) => {
+      if (showSettings.value) {
+        return;
+      }
+
       selectedIndex.value = index;
       focusButton();
     };
@@ -128,11 +158,11 @@ export default defineComponent({
 
     onMounted(() => {
       playTitleMusic();
-      if (homeComp.value) {
+      if (homeComp.value && !showSettings.value) {
         homeComp.value.focus();
       }
       nextTick(() => {
-        if (buttons.value.length > 0) {
+        if (buttons.value.length > 0 && !showSettings.value) {
           (buttons.value[0] as HTMLElement).focus();
         }
       });
@@ -144,6 +174,8 @@ export default defineComponent({
 
     return {
       bg,
+      showSettings,
+      focusButton,
       quitApp,
       PlayerPitchDetector,
       selectedIndex,
@@ -151,8 +183,8 @@ export default defineComponent({
       buttons,
       homeComp,
       handleKeyDown,
-      handleMouseOver
+      handleMouseOver,
     };
-  }
+  },
 });
 </script>

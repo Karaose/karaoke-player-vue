@@ -1,88 +1,78 @@
 <template>
-  <div class="settings-comp">
-    <div class="background">
-      <video :src="bg" autoplay loop muted playsinline />
-    </div>
+  <q-dialog v-model="open" @hide="emit('closed')">
+    <div class="settings-comp" style="width: 720px; max-width: 95vw">
+      <q-card dark class="settings-dialog" role="region" :aria-label="t('settings.title')">
+        <q-card-section class="settings-heading">
+          <h2>{{ t("settings.title") }}</h2>
+          <q-btn
+            flat
+            round
+            dense
+            icon="close"
+            :aria-label="t('settings.close')"
+            @click="open = false"
+          />
+        </q-card-section>
 
-    <div class="settings-dialog">
-      <div class="dialog-header">
-        <q-btn flat round dense icon="arrow_back" class="back-button" @click="handleBack" />
-        <h2 class="dialog-title">{{ $t('settings.title') }}</h2>
-      </div>
+        <q-separator dark />
 
-      <div class="dialog-content">
-        <q-tabs v-model="activeTab" vertical class="settings-tabs" active-color="white" indicator-color="white">
-          <q-tab name="general" :label="$t('settings.general.tab')" class="settings-tab" />
-          <q-tab name="sounds" :label="$t('settings.sounds.tab')" class="settings-tab" />
-          <q-tab name="locales" :label="$t('settings.locales')" class="settings-tab" />
-          <q-tab name="lyrics" :label="$t('settings.lyrics.tab')" class="settings-tab" />
-          <q-tab name="directories" :label="$t('settings.directories.tab')" class="settings-tab" />
-        </q-tabs>
+        <div class="settings-body">
+          <q-tabs v-model="activeTab" vertical class="settings-tabs" active-color="light-green-4">
+            <q-tab name="general" icon="tune" :label="t('settings.general.tab')" no-caps />
+            <q-tab name="sounds" icon="volume_up" :label="t('settings.sounds.tab')" no-caps />
+            <q-tab name="locales" icon="translate" :label="t('settings.locales')" no-caps />
+            <q-tab name="lyrics" icon="lyrics" :label="t('settings.lyrics.tab')" no-caps />
+            <q-tab
+              name="directories"
+              icon="folder_open"
+              :label="t('settings.directories.tab')"
+              no-caps
+            />
+          </q-tabs>
 
-        <div class="settings-panel">
-          <q-tab-panels v-model="activeTab" animated>
+          <q-separator dark vertical />
+
+          <q-tab-panels v-model="activeTab" class="settings-panel">
             <q-tab-panel name="general">
+              <h6>{{ t("settings.general.tab") }}</h6>
               <SettingsGeneral />
             </q-tab-panel>
-
             <q-tab-panel name="sounds">
+              <h6>{{ t("settings.sounds.tab") }}</h6>
               <SettingsSounds />
             </q-tab-panel>
-
             <q-tab-panel name="locales">
+              <h6>{{ t("settings.locales") }}</h6>
               <SettingsLanguages />
             </q-tab-panel>
-
             <q-tab-panel name="lyrics">
+              <h6>{{ t("settings.lyrics.tab") }}</h6>
               <SettingsLyrics />
             </q-tab-panel>
-
             <q-tab-panel name="directories">
+              <h6>{{ t("settings.directories.tab") }}</h6>
               <SettingsDirectories />
             </q-tab-panel>
           </q-tab-panels>
         </div>
-      </div>
+      </q-card>
     </div>
-  </div>
+  </q-dialog>
 </template>
 
-<script lang="ts">
-import { ref } from 'vue';
-import { useRouter } from 'vue-router';
-import { useI18n } from 'vue-i18n';
-import './SettingsComp.scss';
-import bg from "../../assets/bg.mp4";
-import SettingsDirectories from "../../components/Settings/SettingsDirectories.vue";
-import SettingsLanguages from "../Settings/SettingsLanguages.vue"
-import SettingsLyrics from "../../components/Settings/SettingsLyrics.vue";
-import SettingsGeneral from './SettingsGeneral.vue';
-import SettingsSounds from './SettingsSounds.vue';
+<script setup lang="ts">
+import { ref } from "vue";
+import { useI18n } from "vue-i18n";
+import SettingsDirectories from "./SettingsDirectories.vue";
+import SettingsLanguages from "./SettingsLanguages.vue";
+import SettingsLyrics from "./SettingsLyrics.vue";
+import SettingsGeneral from "./SettingsGeneral.vue";
+import SettingsSounds from "./SettingsSounds.vue";
 
-export default {
-  name: 'SettingsPage',
-  components: {
-    SettingsGeneral,
-    SettingsSounds,
-    SettingsDirectories,
-    SettingsLanguages,
-    SettingsLyrics
-  },
-  setup() {
-    const router = useRouter();
-    const { t } = useI18n();
-    const activeTab = ref('general');
-
-    const handleBack = () => {
-      router.push('/').catch(() => { });
-    };
-
-    return {
-      bg,
-      activeTab,
-      handleBack,
-      t
-    };
-  }
-};
+const open = defineModel<boolean>({ required: true });
+const emit = defineEmits<{ closed: [] }>();
+const { t } = useI18n();
+const activeTab = ref("general");
 </script>
+
+<style lang="scss" src="./SettingsComp.scss"></style>
