@@ -2,7 +2,7 @@
   <div class="player-lyric-viewer">
     <div class="dialog-backdrop" @click="close"></div>
     <div class="lyric-dialog">
-      <button class="close-button" @click="close">×</button>
+      <button class="close-button" @click="close">x</button>
 
       <div class="song-info">
         <h2 class="song-title">{{ currentSong?.getTitle() || 'No song selected' }}</h2>

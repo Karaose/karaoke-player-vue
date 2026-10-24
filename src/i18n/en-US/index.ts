@@ -63,6 +63,17 @@ export default {
     },
   },
   player: {
+    shortcuts: {
+      controls: "Player keyboard shortcuts",
+      song_number: "Song number",
+      queue_song: "Queue song",
+      find_song: "Find song",
+      speed: "Speed 1x / 3x",
+      next_song: "Next song",
+      lyrics: "View lyrics",
+      judgement: "Pitch guide",
+      exit: "Exit",
+    },
     loading: "Loading...",
     select_song: "Select song",
     current_song: "Current song",

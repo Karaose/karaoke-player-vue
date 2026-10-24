@@ -62,6 +62,17 @@ export default {
     },
   },
   player: {
+    shortcuts: {
+      controls: "Phím tắt trình phát",
+      song_number: "Mã bài hát",
+      queue_song: "Thêm bài hát",
+      find_song: "Tìm bài hát",
+      speed: "Tốc độ 1x / 3x",
+      next_song: "Bài tiếp theo",
+      lyrics: "Xem lời hát",
+      judgement: "Hướng dẫn cao độ",
+      exit: "Thoát",
+    },
     loading: "Đang tạo...",
     select_song: "Chọn bài hát",
     current_song: "Đang phát",

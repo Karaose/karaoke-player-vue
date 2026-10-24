@@ -23,32 +23,54 @@
         <PlayerScoreView :score="currentScore" />
       </div>
       <ConfirmExit v-if="showExitDialog" @confirm="handleConfirm" @cancel="closeExitDialog" />
+      <footer
+        v-if="
+          showKeyboardHints &&
+          !showExitDialog &&
+          !showSongFinder &&
+          !showLyricViewer &&
+          !showScoreView
+        "
+        class="player-keyboard-hints"
+        :aria-label="$t('player.shortcuts.controls')"
+      >
+        <KeyboardLabel key-label="0–9" :label="$t('player.shortcuts.song_number')" />
+        <KeyboardLabel icon="keyboard_return" :label="$t('player.shortcuts.queue_song')" />
+        <KeyboardLabel key-label="F" :label="$t('player.shortcuts.find_song')" />
+        <KeyboardLabel key-label="X" :label="$t('player.shortcuts.speed')" />
+        <KeyboardLabel key-label="N" :label="$t('player.shortcuts.next_song')" />
+        <KeyboardLabel key-label="L" :label="$t('player.shortcuts.lyrics')" />
+        <KeyboardLabel key-label="J" :label="$t('player.shortcuts.judgement')" />
+        <KeyboardLabel key-label="Esc" :label="$t('player.shortcuts.exit')" />
+      </footer>
     </div>
   </div>
 </template>
 
 <script lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue';
-import { useRouter } from 'vue-router';
-import PlayerBackground from './PlayerBackground.vue';
-import PlayerSongSelector from './PlayerSongSelector.vue';
-import ConfirmExit from '../ConfirmExit/ConfirmExit.vue';
-import './PlayerComp.scss'
-import PlayerSongQueueBar from './PlayerSongQueueBar.vue';
-import { Player } from 'src/cores/player/init';
-import PlayerSongFinder from './PlayerSongFinder.vue';
-import PlayerSongLyrics from './PlayerSongLyrics.vue';
-import PlayerLyricViewer from './PlayerLyricViewer.vue';
-import PlayerLoading from './PlayerLoading.vue';
-import globalEvent from 'src/cores/global_events';
-import { AudioManager } from 'src/cores/managers/audio_manager';
-import PlayerPitchDetector from './PlayerPitchDetector.vue';
-import PlayerScoreView from './PlayerScoreView.vue';
-import { Song } from 'src/cores/player/obj/song';
+import { ref, onMounted, onUnmounted } from "vue";
+import { useRouter } from "vue-router";
+import PlayerBackground from "./PlayerBackground.vue";
+import PlayerSongSelector from "./PlayerSongSelector.vue";
+import ConfirmExit from "../ConfirmExit/ConfirmExit.vue";
+import "./PlayerComp.scss";
+import PlayerSongQueueBar from "./PlayerSongQueueBar.vue";
+import { Player } from "src/cores/player/init";
+import PlayerSongFinder from "./PlayerSongFinder.vue";
+import PlayerSongLyrics from "./PlayerSongLyrics.vue";
+import PlayerLyricViewer from "./PlayerLyricViewer.vue";
+import PlayerLoading from "./PlayerLoading.vue";
+import globalEvent from "src/cores/global_events";
+import { AudioManager } from "src/cores/managers/audio_manager";
+import PlayerPitchDetector from "./PlayerPitchDetector.vue";
+import PlayerScoreView from "./PlayerScoreView.vue";
+import { Song } from "src/cores/player/obj/song";
+import KeyboardLabel from "src/commons/KeyboardLabel.vue";
 
 export default {
-  name: 'PlayerComp',
+  name: "PlayerComp",
   components: {
+    KeyboardLabel,
     PlayerLyricViewer,
     PlayerBackground,
     PlayerSongQueueBar,
@@ -58,7 +80,7 @@ export default {
     PlayerLoading,
     PlayerPitchDetector,
     PlayerScoreView,
-    ConfirmExit
+    ConfirmExit,
   },
   setup() {
     const router = useRouter();
@@ -69,6 +91,19 @@ export default {
     const showJudgement = ref(false);
     const showScoreView = ref(false);
     const currentScore = ref(0);
+
+    const showKeyboardHints = ref(false);
+    let hintsTimeout: number | undefined;
+
+    const refreshKeyboardHints = () => {
+      showKeyboardHints.value = true;
+      window.clearTimeout(hintsTimeout);
+      hintsTimeout = window.setTimeout(() => {
+        showKeyboardHints.value = false;
+        hintsTimeout = undefined;
+      }, 3000);
+    };
+
     let scoreTimeout: string | number | NodeJS.Timeout | null | undefined = null;
     const SCORE_TIMER = 7000; //Hide after 7 seconds
 
@@ -90,26 +125,26 @@ export default {
 
     const handleConfirm = () => {
       Player.instance().cleanup();
-      router.push({ path: '/' })
+      router.push({ path: "/" });
     };
 
     const handleLoadStart = () => {
-      showLoading.value = true
+      showLoading.value = true;
     };
 
     const handleLoadEnd = () => {
-      showLoading.value = false
+      showLoading.value = false;
     };
 
     const closeLyricViewer = () => {
-      showLyricViewer.value = false
+      showLyricViewer.value = false;
     };
 
     const toggleLyricViewer = () => {
-      showLyricViewer.value = !showLyricViewer.value
+      showLyricViewer.value = !showLyricViewer.value;
     };
 
-    const handleSongStopped = ({ song, interrupted }: { song: Song, interrupted: boolean }) => {
+    const handleSongStopped = ({ song, interrupted }: { song: Song; interrupted: boolean }) => {
       if (!interrupted) {
         currentScore.value = Player.instance().getScore();
         showScoreView.value = true;
@@ -130,46 +165,50 @@ export default {
       }
     };
 
-
     const handleKeyDown = (e: KeyboardEvent) => {
       // showNotification('Key Pressed: ' + e.key, 'info');
       if (showExitDialog.value || showSongFinder.value || showLyricViewer.value) {
-        if (e.key === 'Escape' && showExitDialog.value) {
+        if (e.key === "Escape" && showExitDialog.value) {
           closeExitDialog();
         }
         return;
       }
 
-      if (e.key === 'Escape') {
+      if (e.key === "Escape") {
         openExitDialog();
-      } else if (e.key === 'f' || e.key === 'F') {
+      } else if (e.key === "f" || e.key === "F") {
         openSongFinder();
-      } else if (e.key === 'x' || e.key === 'X') {
+      } else if (e.key === "x" || e.key === "X") {
         const speed = Player.instance().getProcessor()?.getSpeed();
-        Player.instance().getProcessor()?.setSpeed(speed == 1 ? 3 : 1);
-      } else if (e.key === 'n' || e.key === 'N') {
+        Player.instance()
+          .getProcessor()
+          ?.setSpeed(speed == 1 ? 3 : 1);
+      } else if (e.key === "n" || e.key === "N") {
         Player.instance().nextSong(true);
-      } else if (e.key === 'l' || e.key === 'L') {
+      } else if (e.key === "l" || e.key === "L") {
         toggleLyricViewer();
-      } else if (e.key === 'j' || e.key === 'J') {
+      } else if (e.key === "j" || e.key === "J") {
         showJudgement.value = !showJudgement.value;
-        globalEvent.emit('player_toggle_judgement', { show: showJudgement.value });
+        globalEvent.emit("player_toggle_judgement", { show: showJudgement.value });
       }
     };
 
     onMounted(() => {
-      window.addEventListener('keydown', handleKeyDown);
-      globalEvent.on('player_load_start', handleLoadStart);
-      globalEvent.on('player_load_end', handleLoadEnd);
-      globalEvent.on('player_song_stopped', handleSongStopped);
+      window.addEventListener("keydown", refreshKeyboardHints, true);
+      window.addEventListener("keydown", handleKeyDown);
+      globalEvent.on("player_load_start", handleLoadStart);
+      globalEvent.on("player_load_end", handleLoadEnd);
+      globalEvent.on("player_song_stopped", handleSongStopped);
       Player.instance().setup();
     });
 
     onUnmounted(() => {
-      window.removeEventListener('keydown', handleKeyDown);
-      globalEvent.off('player_load_start', handleLoadStart);
-      globalEvent.off('player_load_end', handleLoadEnd);
-      globalEvent.off('player_song_stopped', handleSongStopped);
+      window.removeEventListener("keydown", refreshKeyboardHints, true);
+      window.clearTimeout(hintsTimeout);
+      window.removeEventListener("keydown", handleKeyDown);
+      globalEvent.off("player_load_start", handleLoadStart);
+      globalEvent.off("player_load_end", handleLoadEnd);
+      globalEvent.off("player_song_stopped", handleSongStopped);
       if (scoreTimeout) {
         clearTimeout(scoreTimeout);
       }
@@ -178,6 +217,7 @@ export default {
     });
 
     return {
+      showKeyboardHints,
       showLoading,
       showExitDialog,
       showSongFinder,
@@ -188,8 +228,8 @@ export default {
       openExitDialog,
       closeExitDialog,
       closeSongFinder,
-      handleConfirm
+      handleConfirm,
     };
-  }
-}
+  },
+};
 </script>
