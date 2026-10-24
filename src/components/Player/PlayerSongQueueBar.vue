@@ -25,6 +25,7 @@
         </div>
         <p v-if="speed > 1" class="speed">{{ speed }}x</p>
       </div>
+      <div id="player-song-selection" class="song-selection-slot"></div>
     </div>
   </div>
 </template>

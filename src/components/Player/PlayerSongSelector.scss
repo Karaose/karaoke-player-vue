@@ -29,6 +29,46 @@
     background-color: #727272;
     padding: 15px 20px;
     border-radius: 10px;
-    color: #FFF;
+    color: #fff;
+  }
+
+  &.player-song-selector--compact {
+    width: fit-content;
+    max-width: 100%;
+    margin: 0;
+    padding: 6px 3rem;
+    box-sizing: border-box;
+    min-width: 0;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 6px 10px;
+    border-radius: 6px;
+    background: #000a;
+
+    .label,
+    .number,
+    .title {
+      margin: 0;
+      padding: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+
+    .label {
+      color: #ccc;
+      font-size: 15px;
+    }
+    .number {
+      color: #FFD502;
+      font-size: 25px;
+      font-variant-numeric: tabular-nums;
+    }
+    .title {
+      color: #fff;
+      font-size: 18px;
+      overflow-wrap: anywhere;
+    }
   }
 }

@@ -11,7 +11,7 @@
         <div class="content">
           <PlayerSongQueueBar />
           <div>
-            <PlayerSongSelector />
+            <PlayerSongSelector :disabled="showExitDialog || showSongFinder || showLyricViewer || showScoreView" />
           </div>
           <div>
             <PlayerSongLyrics />

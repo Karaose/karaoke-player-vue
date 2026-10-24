@@ -3,6 +3,13 @@
   padding: 0 3rem;
   box-sizing: border-box;
 
+  .song-selection-slot {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    margin-top: 8px;
+  }
+
   .container {
     background: #000000a3;
     padding: 10px 20px;

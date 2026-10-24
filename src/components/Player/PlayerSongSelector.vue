@@ -1,67 +1,95 @@
 <template>
-  <div v-if="isVisible" class="player-song-selector">
-    <p class="label">{{ $t('player.select_song') }}</p>
-    <p class="number">{{ digits.join('') }}</p>
-    <p v-if="title" class="title">{{ title }}</p>
-  </div>
+  <Teleport to="#player-song-selection" :disabled="!isPlaying">
+    <div
+      v-if="!isPlaying || hasInput"
+      class="player-song-selector"
+      :class="{ 'player-song-selector--compact': isPlaying }"
+      aria-live="polite"
+    >
+      <p class="label">{{ $t("player.select_song") }}:</p>
+      <p class="number">{{ digits.join("") }}</p>
+      <p v-if="title" class="title">{{ title }}</p>
+    </div>
+  </Teleport>
 </template>
 
 <script setup lang="ts">
-import './PlayerSongSelector.scss'
-import { ref, watch, onMounted, onUnmounted } from 'vue'
-import { Player } from 'src/cores/player/init'
-import globalEvent from 'src/cores/global_events'
+import "./PlayerSongSelector.scss";
+import { computed, ref, onMounted, onUnmounted } from "vue";
+import { Player } from "src/cores/player/init";
+import globalEvent from "src/cores/global_events";
+import type { Song } from "src/cores/player/obj/song";
 
-const player = Player.instance()
-const digits = ref(Array(6).fill('0'))
-const title = ref('')
-const isVisible = ref(true)
+const props = withDefaults(defineProps<{ disabled?: boolean }>(), { disabled: false });
+const player = Player.instance();
+const digits = ref<string[]>(Array(6).fill("0"));
+const hasInput = ref(false);
+const isPlaying = ref(player.getPlayingSong() !== null);
+const title = computed(() => player.getSongByNumber(digits.value.join(""))?.getTitle() ?? "");
+let inactivityTimeout: number | undefined;
 
-watch(digits, (newDigits) => {
-  const song = player.getSongByNumber(newDigits.join(''))
-  title.value = song ? song.getTitle() : ''
-}, { deep: true })
+const resetSelection = () => {
+  window.clearTimeout(inactivityTimeout);
+  inactivityTimeout = undefined;
+  digits.value = Array(6).fill("0");
+  hasInput.value = false;
+};
 
-const handleKeyDown = (e: KeyboardEvent) => {
-  if (e.key >= '0' && e.key <= '9') {
-    isVisible.value = true
-
-    digits.value = [...digits.value.slice(1), e.key]
+const refreshInactivity = () => {
+  window.clearTimeout(inactivityTimeout);
+  if (isPlaying.value && hasInput.value) {
+    inactivityTimeout = window.setTimeout(resetSelection, 10000);
   }
+};
 
-  if (e.key == 'Enter') {
-    const currentNumber = digits.value.join('')
+const handleKeyDown = (event: KeyboardEvent) => {
+  const target = event.target as HTMLElement | null;
+  if (
+    props.disabled ||
+    event.defaultPrevented ||
+    event.ctrlKey ||
+    event.altKey ||
+    event.metaKey ||
+    target?.closest('input, textarea, select, [contenteditable="true"], [role="dialog"]')
+  )
+    return;
 
-    player.addSongByNumber(currentNumber)
+  refreshInactivity();
 
-    if (
-      player.getPlayingSong() == null &&
-      player.getQueueSongs().length == 1
-    ) {
-      player.playSongInQueue()
-    }
-    digits.value = Array(6).fill('0')
+  if (/^[0-9]$/.test(event.key)) {
+    hasInput.value = true;
+    digits.value = [...digits.value.slice(1), event.key];
+    refreshInactivity();
+  } else if (event.key === "Enter" && hasInput.value && !event.repeat) {
+    const number = digits.value.join("");
+    if (!player.getSongByNumber(number)) return;
+    event.preventDefault();
+    // addSongByNumber already starts playback when adding to an idle queue.
+    player.addSongByNumber(number);
+    resetSelection();
   }
-}
+};
+
+const onSongPlayed = (event: { song: Song | null }) => {
+  isPlaying.value = event.song !== null;
+  refreshInactivity();
+};
+const onSongStopped = () => {
+  isPlaying.value = false;
+  window.clearTimeout(inactivityTimeout);
+  inactivityTimeout = undefined;
+};
 
 onMounted(() => {
-  window.addEventListener('keydown', handleKeyDown)
+  window.addEventListener("keydown", handleKeyDown);
+  globalEvent.on("player_song_played", onSongPlayed);
+  globalEvent.on("player_song_stopped", onSongStopped);
+});
 
-  const onSongPlayed = () => {
-    isVisible.value = false
-  }
-
-  const onSongStopped = () => {
-    isVisible.value = true
-  }
-
-  globalEvent.on('player_song_played', onSongPlayed)
-  globalEvent.on('player_song_stopped', onSongStopped)
-
-  onUnmounted(() => {
-    window.removeEventListener('keydown', handleKeyDown)
-    globalEvent.off('player_song_played', onSongPlayed)
-    globalEvent.off('player_song_stopped', onSongStopped)
-  })
-})
+onUnmounted(() => {
+  window.clearTimeout(inactivityTimeout);
+  window.removeEventListener("keydown", handleKeyDown);
+  globalEvent.off("player_song_played", onSongPlayed);
+  globalEvent.off("player_song_stopped", onSongStopped);
+});
 </script>
