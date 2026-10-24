@@ -5,7 +5,7 @@ export default {
     pitch_detector: "Pitch detector",
     settings: "Settings",
     quit: "Quit",
-    credits: "Made with care by Tu Thien Bao (Wicky)"
+    credits: "Made with care by Tu Thien Bao (Wicky)",
   },
   edit_songs_dialog: {
     message: "Please visit the website to access the song editor.",
@@ -39,6 +39,12 @@ export default {
       tab: "Directories",
       backgrounds_path: "Background path",
       songs_path: "Song path",
+      songs_hint:
+        "Choose your songs folder, or a content folder containing a songs subfolder. Leave blank for the default songs folder. Changes apply the next time you open the player. On mobile, use a path relative to external app storage.",
+      save: "Save",
+      reset: "Use default",
+      saved: "Song folder saved. Open the player to load songs from this location.",
+      path_error: "Could not access this folder. Check the path and permissions.",
       select_folder: "Select folder",
     },
     lyrics: {
@@ -124,12 +130,10 @@ export default {
     },
     instructions: {
       start: 'Select "Start Detection" and press OK to begin analyzing your voice pitch.',
-      permission:
-        "Make sure your microphone is connected and you've granted permission.",
+      permission: "Make sure your microphone is connected and you've granted permission.",
     },
     errors: {
-      microphone_access:
-        "Could not access microphone. Please ensure you have granted permission.",
+      microphone_access: "Could not access microphone. Please ensure you have granted permission.",
     },
   },
 };

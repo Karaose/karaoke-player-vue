@@ -45,47 +45,51 @@ export class Player {
   public async loadAllSongs() {
     try {
       const songFolders = await DirectoryManager.getSongFolders();
+      const songsPath = await DirectoryManager.getSongsPath();
 
       this.totalSongs = songFolders.length;
 
       console.log(`Total songs to load: ${this.totalSongs}`);
 
       for (let songFolder of songFolders) {
-        const path = isPlatformPhone()
-          ? `songs/${songFolder.name}/config.json`
-          : `${songFolder.path}\\config.json`;
+        try {
+          const path = isPlatformPhone()
+            ? `${songsPath}/${songFolder.name}/config.json`
+            : `${songFolder.path}\\config.json`;
 
-        const songFile = isPlatformPhone()
-          ? await Filesystem.readFile({
-              path,
-              directory: Directory.External,
-              encoding: Encoding.UTF8,
-            })
-          : await window.electronAPI.readTextFile(path);
+          const songFile = isPlatformPhone()
+            ? await Filesystem.readFile({
+                path,
+                directory: Directory.External,
+                encoding: Encoding.UTF8,
+              })
+            : await window.electronAPI.readTextFile(path);
 
-        if (songFile) {
-          const songJson = JSON.parse(
-            isPlatformPhone() ? (songFile.data as string) : songFile.content
-          );
-          const song = new Song();
-          song.setNumber(songJson.number);
-          song.setParentFolder(
-            isPlatformPhone() ? `songs/${songFolder.name}` : songFolder.path
-          );
-          song.setTitle(songJson.title);
-          song.setTitleTranslit(songJson.title_translit);
-          song.setArtist(songJson.artist);
-          song.setSongPath(songJson?.song_path);
-          song.setLyricPath(songJson?.lyric_path);
-          song.setBgPath(songJson?.bg_path);
-          song.setJudgementPath(songJson?.judgement_path);
-          song.setSongType(
-            songJson?.song_path?.endsWith(".mid") ||
-              songJson?.song_path?.endsWith(".kar")
-              ? SongType.MIDI
-              : SongType.AUDIO
-          );
-          this.loadSong(song);
+          if (songFile) {
+            const songJson = JSON.parse(
+              isPlatformPhone() ? (songFile.data as string) : songFile.content,
+            );
+            const song = new Song();
+            song.setNumber(songJson.number);
+            song.setParentFolder(
+              isPlatformPhone() ? `${songsPath}/${songFolder.name}` : songFolder.path,
+            );
+            song.setTitle(songJson.title);
+            song.setTitleTranslit(songJson.title_translit);
+            song.setArtist(songJson.artist);
+            song.setSongPath(songJson?.song_path);
+            song.setLyricPath(songJson?.lyric_path);
+            song.setBgPath(songJson?.bg_path);
+            song.setJudgementPath(songJson?.judgement_path);
+            song.setSongType(
+              songJson?.song_path?.endsWith(".mid") || songJson?.song_path?.endsWith(".kar")
+                ? SongType.MIDI
+                : SongType.AUDIO,
+            );
+            this.loadSong(song);
+          }
+        } catch (error) {
+          console.error(`Error loading song folder: ${songFolder.path ?? songFolder.name}`, error);
         }
       }
     } catch (error) {
@@ -107,23 +111,18 @@ export class Player {
   public async loadSynth() {
     try {
       let sfontBuffer = null;
-      let soundfontPath: string =
-        SettingsManager.instance().getSettingsSoundfontFile() as string;
+      let soundfontPath: string = SettingsManager.instance().getSettingsSoundfontFile() as string;
       if (!soundfontPath) {
         sfontBuffer = await (await fetch("SGM.sf3")).arrayBuffer();
       } else {
-        let sfontFile = await DirectoryManager.instance().readFile(
-          "soundfonts/" + soundfontPath
-        );
+        let sfontFile = await DirectoryManager.instance().readFile("soundfonts/" + soundfontPath);
         if (sfontFile) {
           sfontBuffer = sfontFile.buffer;
         }
       }
 
       this.audioContext = new AudioContext();
-      await this.audioContext.audioWorklet.addModule(
-        "worklet_processor.min.js"
-      );
+      await this.audioContext.audioWorklet.addModule("worklet_processor.min.js");
       this.synth = new Synthetizer(this.audioContext.destination, sfontBuffer);
     } catch (error) {
       console.error("Error loading synthesizer:", error);
@@ -141,8 +140,7 @@ export class Player {
       queueSongs: this.queueSongs,
       length: this.queueSongs.length,
     });
-    if (playIfEmpty && !this.playingSong && this.queueSongs.length === 1)
-      this.playSongInQueue();
+    if (playIfEmpty && !this.playingSong && this.queueSongs.length === 1) this.playSongInQueue();
   }
 
   public getSongByNumber(number: string): Song | undefined {
@@ -172,9 +170,9 @@ export class Player {
                   path: songPath,
                   directory: Directory.External,
                 })
-              ).data
+              ).data,
             ),
-            "base64"
+            "base64",
           )
         : (await window.electronAPI.readFile(songPath)).buffer;
 
@@ -201,7 +199,7 @@ export class Player {
       const song: Song | null = this.playingSong;
       if (song) {
         const bg = await window.electronAPI.readFile(
-          song.getParentFolder() + "\\" + song.getBgPath()
+          song.getParentFolder() + "\\" + song.getBgPath(),
         );
         if (bg) {
           const uri = await window.electronAPI.getFileURL(bg.path);
@@ -305,12 +303,10 @@ export class Player {
           directory: Directory.External,
         });
 
-        const bgPaths =  await Promise.all(
+        const bgPaths = await Promise.all(
           bgFiles.files.map(async (file) => {
-            return await DirectoryManager.convertFileSrc(
-              `${file.uri}`
-            );
-          })
+            return await DirectoryManager.convertFileSrc(`${file.uri}`);
+          }),
         );
 
         return bgPaths;
@@ -318,15 +314,13 @@ export class Player {
 
       if (isPlatformDesktop()) {
         const parentFolder = await window.electronAPI.getAppPath();
-        const files = await window.electronAPI.openDirectory(
-          parentFolder + "/backgrounds"
-        );
+        const files = await window.electronAPI.openDirectory(parentFolder + "/backgrounds");
 
         const urls = await Promise.all(
           files.map(async (f: any) => {
             const uri = await window.electronAPI.getFileURL(f.path);
             return uri.url;
-          })
+          }),
         );
 
         return urls;
@@ -340,7 +334,10 @@ export class Player {
 
   public async getSongsItems() {
     return isPlatformPhone()
-      ? Filesystem.readdir({ path: "songs", directory: Directory.External })
+      ? Filesystem.readdir({
+          path: await DirectoryManager.getSongsPath(),
+          directory: Directory.External,
+        })
       : [];
   }
 }

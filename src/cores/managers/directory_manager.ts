@@ -1,10 +1,8 @@
 import { Directory } from "@capacitor/filesystem";
 import { Capacitor } from "@capacitor/core";
 import { Filesystem } from "@capacitor/filesystem";
-import {
-  isPlatformDesktop,
-  isPlatformPhone,
-} from "src/cores/utils/util_platform";
+import { SettingsManager } from "./settings_manager";
+import { isPlatformDesktop, isPlatformPhone } from "src/cores/utils/util_platform";
 
 export class DirectoryManager {
   private static _instance: DirectoryManager;
@@ -43,22 +41,19 @@ export class DirectoryManager {
 
   public async getSoundfontFiles() {
     const soundfontFiles = await window.electronAPI.openDirectory(
-      await this.getCorrectPath("soundfonts")
+      await this.getCorrectPath("soundfonts"),
     );
 
     return soundfontFiles;
   }
 
   public async getTitleFile() {
-    let destinationPath: string =
-      "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3";
+    let destinationPath: string = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3";
 
     try {
-      const title = await window.electronAPI.readFile(
-        await this.getCorrectPath("se\\title.mp3")
-      );
+      const title = await window.electronAPI.readFile(await this.getCorrectPath("se\\title.mp3"));
 
-      console.log(this.getCorrectPath("se\\title.mp3"))
+      console.log(this.getCorrectPath("se\\title.mp3"));
       if (title) {
         const uriResult = await window.electronAPI.getFileURL(title.path);
         destinationPath = uriResult.url;
@@ -75,12 +70,10 @@ export class DirectoryManager {
 
     try {
       const waitingMusic = await window.electronAPI.readFile(
-        await this.getCorrectPath("se\\waiting.mp3")
+        await this.getCorrectPath("se\\waiting.mp3"),
       );
       if (waitingMusic) {
-        const uriResult = await window.electronAPI.getFileURL(
-          waitingMusic.path
-        );
+        const uriResult = await window.electronAPI.getFileURL(waitingMusic.path);
         destinationPath = uriResult.url;
       }
     } catch (error) {
@@ -90,20 +83,43 @@ export class DirectoryManager {
     return destinationPath;
   }
 
+  public static async getSongsPath(
+    path = SettingsManager.instance().getSongsPath(),
+  ): Promise<string> {
+    const configured = path.trim();
+    let folder = configured || "songs";
+    if (isPlatformDesktop() && !/^(?:[a-z]:[\\/]|[\\/])/i.test(folder)) {
+      const parentFolder = await window.electronAPI.getAppPath();
+      folder = `${parentFolder}/${folder}`;
+    }
+    // Accept a songs directory or a content root containing one.
+    if (configured && isPlatformDesktop()) {
+      const entries = await window.electronAPI.openDirectory(folder);
+      const songs = entries.find((entry: { name: string; isDirectory: boolean }) =>
+        entry.isDirectory && entry.name.toLowerCase() === "songs",
+      );
+      if (songs) return songs.path;
+    } else if (configured && isPlatformPhone()) {
+      const entries = await Filesystem.readdir({ path: folder, directory: Directory.External });
+      const songs = entries.files.find(entry => entry.type === "directory" && entry.name === "songs");
+      if (songs) return `${folder.replace(/[\\/]+$/, "")}/${songs.name}`;
+    }
+    return folder;
+  }
+
   public static async getSongFolders(): Promise<any> {
     let songFolders = [];
+    const path = await DirectoryManager.getSongsPath();
+
     if (isPlatformPhone()) {
       const result = await Filesystem.readdir({
-        path: "songs",
+        path,
         directory: Directory.External,
       });
-      songFolders = result.files;
+      songFolders = result.files.filter((file) => file.type === "directory");
     } else if (isPlatformDesktop()) {
-      const parentFolder = await window.electronAPI.getAppPath();
-      console.log(parentFolder)
-      songFolders = await window.electronAPI.openDirectory(
-        parentFolder + "/songs"
-      );
+      const entries = await window.electronAPI.openDirectory(path);
+      songFolders = entries.filter((entry: { isDirectory: boolean }) => entry.isDirectory);
     }
     return songFolders;
   }
@@ -117,15 +133,15 @@ export class DirectoryManager {
             path,
             directory: Directory.External,
             recursive: true,
-          }).catch(console.error)
-        )
+          }).catch(console.error),
+        ),
       );
     } else if (isPlatformDesktop()) {
       const parentFolder = await window.electronAPI.getAppPath();
       await Promise.all(
         ["backgrounds", "songs", "se", "soundfonts"].map((path) =>
-          window.electronAPI.createFolder(parentFolder + "/" + path)
-        )
+          window.electronAPI.createFolder(parentFolder + "/" + path),
+        ),
       );
     }
   }

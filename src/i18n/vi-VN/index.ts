@@ -5,7 +5,7 @@ export default {
     pitch_detector: "Phát hiện cao độ",
     settings: "Cài đặt",
     quit: "Thoát",
-    credits: "Lập trình & phát triển bởi Từ Thiên Bảo (Wicky)"
+    credits: "Lập trình & phát triển bởi Từ Thiên Bảo (Wicky)",
   },
   edit_songs_dialog: {
     message: "Vui lòng truy cập trang web để sử dụng tính năng chỉnh sửa bài hát.",
@@ -39,6 +39,12 @@ export default {
       backgrounds_path: "Đường dẫn background",
       songs_path: "Đường dẫn bài hát",
       select_folder: "Chọn thư mục",
+      songs_hint:
+        "Chọn thư mục bài hát hoặc thư mục nội dung chứa thư mục con songs. Để trống để dùng thư mục songs mặc định. Thay đổi có hiệu lực khi mở lại trình phát. Trên điện thoại, dùng đường dẫn tương đối trong bộ nhớ ngoài của ứng dụng.",
+      save: "Lưu",
+      reset: "Dùng mặc định",
+      saved: "Đã lưu thư mục bài hát. Mở trình phát để tải bài hát từ thư mục này.",
+      path_error: "Không thể truy cập thư mục. Hãy kiểm tra đường dẫn và quyền truy cập.",
     },
     lyrics: {
       red: "Đỏ",
@@ -122,12 +128,10 @@ export default {
     },
     instructions: {
       start: 'Chọn "Bắt đầu" và nhấn OK để phân tích cao độ giọng nói của bạn.',
-      permission:
-        "Đảm bảo microphone đã được kết nối và bạn đã cấp quyền truy cập.",
+      permission: "Đảm bảo microphone đã được kết nối và bạn đã cấp quyền truy cập.",
     },
     errors: {
-      microphone_access:
-        "Không thể truy cập microphone. Vui lòng kiểm tra lại quyền truy cập.",
+      microphone_access: "Không thể truy cập microphone. Vui lòng kiểm tra lại quyền truy cập.",
     },
   },
 };

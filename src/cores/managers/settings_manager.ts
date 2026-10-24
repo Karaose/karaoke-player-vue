@@ -1,7 +1,6 @@
 import { Store } from "src/cores/store";
 
 export class SettingsManager {
-
   private static _instance: SettingsManager;
 
   public static instance(): SettingsManager {
@@ -25,7 +24,7 @@ export class SettingsManager {
   }
 
   public getSettingsHomeMusic(): boolean {
-    return this.getSetting("settings.general.homeMusic") as boolean || false;
+    return (this.getSetting("settings.general.homeMusic") as boolean) || false;
   }
 
   public setSettingsHomeMusic(value: boolean) {
@@ -37,11 +36,11 @@ export class SettingsManager {
   }
 
   public getSettingsHomeMusicVolume(): number {
-    return this.getSetting("settings.general.homeMusicVolume") as number || 1;
+    return (this.getSetting("settings.general.homeMusicVolume") as number) || 1;
   }
 
   public getSettingsWaitingMusic(): boolean {
-    return this.getSetting("settings.general.waitingMusic") as boolean || false;
+    return (this.getSetting("settings.general.waitingMusic") as boolean) || false;
   }
 
   public setSettingsWaitingMusic(value: boolean) {
@@ -53,20 +52,27 @@ export class SettingsManager {
   }
 
   public getSettingsWaitingMusicVolume(): number {
-    return this.getSetting("settings.general.waitingMusicVolume") as number || 1;
+    return (this.getSetting("settings.general.waitingMusicVolume") as number) || 1;
   }
-
 
   public setSettingsSoundfontFile(value: string | null) {
     this.setSetting("settings.sounds.soundfontPath", value);
   }
 
   public getSettingsSoundfontFile(): string | null {
-    return this.getSetting("settings.sounds.soundfontPath") as string | null || null;
+    return (this.getSetting("settings.sounds.soundfontPath") as string | null) || null;
   }
 
   public getLyricOutlineColor(): string {
-    return this.getSetting("settings.lyrics.outlineColor") as string || "#ffffff";
+    return (this.getSetting("settings.lyrics.outlineColor") as string) || "#ffffff";
+  }
+
+  public getSongsPath(): string {
+    return (this.getSetting("settings.directories.songsPath") as string) || "";
+  }
+
+  public setSongsPath(value: string) {
+    this.setSetting("settings.directories.songsPath", value.trim() || null);
   }
 
   public setLyricOutlineColor(value: string) {
@@ -74,7 +80,7 @@ export class SettingsManager {
   }
 
   public getLyricFilledColor(): string {
-    return this.getSetting("settings.lyrics.filledColor") as string || "#FF0000";
+    return (this.getSetting("settings.lyrics.filledColor") as string) || "#FF0000";
   }
 
   public setLyricFilledColor(value: string) {
