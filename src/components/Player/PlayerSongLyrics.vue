@@ -1,207 +1,304 @@
 <template>
-  <div class="song-lyric-display">
-    <div v-if="showTitle" class="title-container">
-      <p class="song-title">{{ playingSong?.getTitle() || $t('player.title.unknown_title') }}</p>
-      <p class="song-meta">{{ $t('player.title.artist') }}: {{ playingSong?.getArtist() ||
-        $t('player.title.unknown_artist') }}</p>
-      <p class="song-meta">{{ $t('player.title.charter') }}: {{ playingSong?.getCharter() ||
-        $t('player.title.unknown_charter') }}</p>
-      <p class="song-meta">{{ $t('player.title.lyricist') }}: {{ playingSong?.getLyricist() ||
-        $t('player.title.unknown_lyricist') }}
-      </p>
-    </div>
-
-    <div v-if="inCooldown" class="middle-container">
-      <p>{{ $t('player.cooldown') }}</p>
-    </div>
-
-    <p v-if="countdownValue !== null && countdownValue > 0" class="cooldown-time">{{ countdownValue }}</p>
-
-    <div v-if="!inCooldown" class="lyric-container">
-      <div class="lyric-top lyric-line">
-        <template v-for="(node, index) in topLine" :key="`top-${index}-${node.s}`">
-          <p class="lyric-letter" :class="{ whitespace: node.t === ' ' }" :style="{
-            backgroundImage: `linear-gradient(90deg, ${lyricFilledColor} ${getFillPercentage(topLine, index)}%, ${lyricOutlinedColor} ${getFillPercentage(topLine, index)}%)`,
-            fontFamily: lyricFontStyle
-          }">
-            {{ node.t }}
-          </p>
-        </template>
-      </div>
-      <div class="lyric-bottom lyric-line">
-        <template v-for="(node, index) in bottomLine" :key="`bottom-${index}-${node.s}`">
-          <p class="lyric-letter" :class="{ whitespace: node.t === ' ' }" :style="{
-            backgroundImage: `linear-gradient(90deg, ${lyricFilledColor} ${getFillPercentage(bottomLine, index)}%, ${lyricOutlinedColor} ${getFillPercentage(bottomLine, index)}%)`,
-            fontFamily: lyricFontStyle
-          }">
-            {{ node.t }}
-          </p>
-        </template>
-      </div>
-    </div>
-  </div>
+  <div ref="canvasHost" class="song-lyric-display" role="img" :aria-label="accessibleLyrics"></div>
 </template>
 
-<script lang="ts">
-import './PlayerSongLyrics.scss'
-import { defineComponent, ref, onMounted, onUnmounted } from 'vue';
-import { useI18n } from 'vue-i18n';
-import { Player } from 'src/cores/player/init';
-import globalEvent from 'src/cores/global_events';
-import { LyricFrame } from 'src/cores/player/parsers/lyricParser';
-import type { LyricNodeGroup, Song } from 'src/cores/player/obj/song';
-import { Store } from 'src/cores/store';
-import { SettingsManager } from 'src/cores/managers/settings_manager';
+<script setup lang="ts">
+import "./PlayerSongLyrics.scss";
+import { onMounted, onBeforeUnmount, ref, watch } from "vue";
+import { useI18n } from "vue-i18n";
+import Konva from "konva";
+import { Player } from "src/cores/player/init";
+import globalEvent from "src/cores/global_events";
+import type { LyricFrame } from "src/cores/player/parsers/lyricParser";
+import type { LyricNodeGroup, Song } from "src/cores/player/obj/song";
+import { Store } from "src/cores/store";
+import { SettingsManager } from "src/cores/managers/settings_manager";
 
-export default defineComponent({
-  name: 'SongLyricDisplay',
-  setup() {
-    const { t } = useI18n();
-    const midiPlayer = Player.instance();
-    const animationFrameRef = ref<number>(0);
-    const currentTime = ref<number>(0);
-    const framesRef = ref<LyricFrame[]>([]);
-    const lyricGroupsRef = ref<LyricNodeGroup[]>([]);
-    const processedFramesRef = ref<Set<number>>(new Set());
+const { t, locale } = useI18n();
+const player = Player.instance();
+const canvasHost = ref<HTMLDivElement>();
+const accessibleLyrics = ref("");
+let stage: Konva.Stage | undefined;
+let layer: Konva.Layer | undefined;
+let resizeObserver: ResizeObserver | undefined;
+let animationFrame = 0;
+let mounted = false;
+let song: Song | null = null;
+let frames: LyricFrame[] = [];
+let lyricGroups: LyricNodeGroup[] = [];
+let frameIndex = 0;
+let lastTime = -Infinity;
+let showTitle = false;
+let inCooldown = false;
+let countdown: number | null = null;
+let topLine: LyricNodeGroup = [];
+let bottomLine: LyricNodeGroup = [];
+let fontFamily = "Arial, sans-serif";
+let unfilledColor = "#ffffff";
+let filledColor = "#ff0000";
+let renderedNodes: { text: Konva.Text; node: LyricNodeGroup[number]; progress: number }[] = [];
 
-    const playingSong = ref<Song | null>(null);
-    const countdownValue = ref<number | null>(null);
-    const topLine = ref<LyricNodeGroup>([]);
-    const bottomLine = ref<LyricNodeGroup>([]);
-    const showTitle = ref<boolean>(false);
-    const inCooldown = ref<boolean>(false);
-    const lyricFontStyle = ref<string>(Store.getStore('settings.lyrics.font') as string || 'Arial, sans-serif');
-    const lyricOutlinedColor = ref<string>(SettingsManager.instance().getLyricOutlineColor() || '#ffffff');
-    const lyricFilledColor = ref<string>(SettingsManager.instance().getLyricFilledColor() || '#FF0000');
+function resetTimeline() {
+  frameIndex = 0;
+  lastTime = -Infinity;
+  showTitle = false;
+  inCooldown = false;
+  countdown = null;
+  topLine = [];
+  bottomLine = [];
+}
 
-    const getFillPercentage = (group: LyricNodeGroup, index: number): number => {
-      if (!group || index >= group.length) return 0;
-      const node = group[index];
-      if (!node) return 0;
-
-      if (currentTime.value >= node.e) {
-        return 100;
-      } else if (currentTime.value >= node.s) {
-        const duration = node.e - node.s;
-        const elapsed = currentTime.value - node.s;
-        return Math.min((elapsed / duration) * 100, 100);
-      }
-      return 0;
-    };
-
-    const updateLyrics = () => {
-      const newTime = midiPlayer.getProcessor()?.getCurrentPlaybackTime() || 0;
-      currentTime.value = newTime;
-      const frames = framesRef.value;
-      const lyricGroups = lyricGroupsRef.value;
-
-      if (!frames || frames.length === 0 || lyricGroups.length === 0) {
-        animationFrameRef.value = requestAnimationFrame(updateLyrics);
-        return;
-      }
-
-      frames.forEach((frame, index) => {
-        if (newTime >= frame.time && frame.available && !processedFramesRef.value.has(index)) {
-          processedFramesRef.value.add(index);
-
-          switch (frame.type) {
-            case 'title_show':
-              showTitle.value = true;
-              break;
-            case 'title_hide':
-              showTitle.value = false;
-              break;
-            case 'countdown':
-              countdownValue.value = frame.countdownFrom ?? null;
-              break;
-            case 'lyric_top':
-              topLine.value = frame.lineIndex !== undefined ? lyricGroups[frame.lineIndex] ?? [] : [];
-              break;
-            case 'lyric_bottom':
-              bottomLine.value = frame.lineIndex !== undefined ? lyricGroups[frame.lineIndex] ?? [] : [];
-              break;
-            case 'cooldown_start':
-              inCooldown.value = true;
-              break;
-            case 'cooldown_end':
-              inCooldown.value = false;
-              break;
-          }
-
-          framesRef.value = frames.map((f, i) =>
-            i === index ? { ...f, available: false } : f
-          );
-        }
-      });
-
-      animationFrameRef.value = requestAnimationFrame(updateLyrics);
-    };
-
-    const initializeSong = async (song: Song) => {
-      const { lyricGroups, frames } = Player.instance().getLyricFrames()
-
-      framesRef.value = frames;
-      lyricGroupsRef.value = lyricGroups;
-      processedFramesRef.value = new Set();
-
-      playingSong.value = song;
-      countdownValue.value = null;
-      topLine.value = [];
-      bottomLine.value = [];
-      showTitle.value = false;
-      inCooldown.value = false;
-
-      animationFrameRef.value = requestAnimationFrame(updateLyrics);
-    };
-
-    const handleSongPlay = (event: { song: Song }) => {
-      if (event?.song) {
-        initializeSong(event.song);
-      }
-    };
-
-    const handleSongStopped = () => {
-      if (animationFrameRef.value) {
-        cancelAnimationFrame(animationFrameRef.value);
-      }
-      framesRef.value = [];
-      lyricGroupsRef.value = [];
-      processedFramesRef.value = new Set();
-      playingSong.value = null;
-      countdownValue.value = null;
-      topLine.value = [];
-      bottomLine.value = [];
-      showTitle.value = false;
-      inCooldown.value = false;
-    };
-
-    onMounted(() => {
-      animationFrameRef.value = requestAnimationFrame(updateLyrics);
-      globalEvent.on('player_song_played', handleSongPlay);
-      globalEvent.on('player_song_stopped', handleSongStopped);
-    });
-
-    onUnmounted(() => {
-      if (animationFrameRef.value) {
-        cancelAnimationFrame(animationFrameRef.value);
-      }
-      globalEvent.off('player_song_played', handleSongPlay);
-      globalEvent.off('player_song_stopped', handleSongStopped);
-    });
-
-    return {
-      t,
-      playingSong,
-      countdownValue,
-      topLine,
-      bottomLine,
-      showTitle,
-      inCooldown,
-      lyricFontStyle,
-      lyricOutlinedColor,
-      lyricFilledColor,
-      getFillPercentage
-    };
+function drawLine(nodes: LyricNodeGroup, y: number) {
+  if (!layer || !stage || nodes.length === 0) {
+    return;
   }
+
+  const group = new Konva.Group({ listening: false });
+  const fontSize = Math.min(55, Math.max(24, stage.width() * 0.045));
+  let x = 15;
+
+  for (const node of nodes) {
+    const text = new Konva.Text({
+      x,
+      y: 2,
+      text: node.t,
+      fontSize,
+      fontFamily,
+      fontStyle: "bold",
+      fill: unfilledColor,
+      lineHeight: 1.25,
+      wrap: "none",
+      listening: false,
+    });
+
+    group.add(text);
+    const width = node.t === " " ? 10 : text.width();
+    text.fillLinearGradientStartPoint({ x: 0, y: 0 });
+    text.fillLinearGradientEndPoint({ x: Math.max(1, width), y: 0 });
+    renderedNodes.push({ text, node, progress: -1 });
+    x += width + 1;
+  }
+
+  const width = x + 14;
+  const height = fontSize * 1.25 + 4;
+  group.add(new Konva.Rect({ width, height, fill: "#0000009c", listening: false }));
+  group.getChildren()[group.getChildren().length - 1]?.moveToBottom();
+  const scale = Math.min(1, Math.max(1, stage.width() - 24) / width);
+  group.scale({ x: scale, y: scale });
+  group.position({ x: (stage.width() - width * scale) / 2, y });
+  layer.add(group);
+}
+
+function drawCaption(text: string, y: number, fontSize: number, fill = "#ffffff", bold = false) {
+  if (!layer || !stage) return 0;
+  const caption = new Konva.Text({
+    text,
+    fontSize,
+    fontFamily,
+    fontStyle: bold ? "bold" : "normal",
+    fill,
+    padding: 8,
+    align: "center",
+    lineHeight: 1.2,
+    listening: false,
+  });
+  caption.width(Math.min(caption.width(), Math.max(1, stage.width() - 32)));
+  const group = new Konva.Group({ x: (stage.width() - caption.width()) / 2, y, listening: false });
+  group.add(
+    new Konva.Rect({
+      width: caption.width(),
+      height: caption.height(),
+      fill: "#0000009c",
+      listening: false,
+    }),
+  );
+  group.add(caption);
+  layer.add(group);
+  return caption.height();
+}
+
+function rebuildScene() {
+  if (!stage || !layer) return;
+  layer.destroyChildren();
+  renderedNodes = [];
+  const lyricY = stage.height() * 0.7;
+
+  if (!inCooldown) {
+    drawLine(topLine, lyricY);
+    const lineHeight = Math.min(55, Math.max(24, stage.width() * 0.045)) * 1.25 + 19;
+    drawLine(bottomLine, lyricY + lineHeight);
+  } else {
+    drawCaption(t("player.cooldown"), lyricY + 70, 40, "#ffdd00", true);
+  }
+
+  if (countdown !== null && countdown > 0) {
+    drawCaption(String(countdown), lyricY - 75, 40, "#ffffff", true);
+  }
+
+  if (showTitle && song) {
+    let y = Math.max(10, stage.height() * 0.35);
+
+    const details = [
+      song.getTitle() || t("player.title.unknown_title"),
+      `${t("player.title.artist")}: ${song.getArtist() || t("player.title.unknown_artist")}`,
+      `${t("player.title.charter")}: ${song.getCharter() || t("player.title.unknown_charter")}`,
+      `${t("player.title.lyricist")}: ${song.getLyricist() || t("player.title.unknown_lyricist")}`,
+    ];
+
+    details.forEach((detail, index) => {
+      y += drawCaption(detail, y, index === 0 ? 45 : 25, "#ffffff", index === 0) + 10;
+    });
+  }
+
+  accessibleLyrics.value = inCooldown
+    ? t("player.cooldown")
+    : [topLine, bottomLine]
+        .map((line) => line.map((node) => node.t).join(""))
+        .filter(Boolean)
+        .join("\n");
+
+  updateFill(Number.isFinite(lastTime) ? lastTime : 0);
+  layer.batchDraw();
+}
+
+function updateFill(time: number) {
+  for (const entry of renderedNodes) {
+    const { node, text } = entry;
+    const progress =
+      time >= node.e
+        ? 1
+        : time <= node.s
+          ? 0
+          : Math.max(0, Math.min(1, (time - node.s) / (node.e - node.s)));
+    if (progress === entry.progress) continue;
+    entry.progress = progress;
+    if (progress === 0 || progress === 1) {
+      text.fillPriority("color");
+      text.fill(progress === 1 ? filledColor : unfilledColor);
+    } else {
+      text.fillPriority("linear-gradient");
+      text.fillLinearGradientColorStops([
+        0,
+        filledColor,
+        progress,
+        filledColor,
+        progress,
+        unfilledColor,
+        1,
+        unfilledColor,
+      ]);
+    }
+  }
+}
+
+function renderTime(time: number) {
+  let changed = false;
+  if (time < lastTime) {
+    resetTimeline();
+    changed = true;
+  }
+  lastTime = time;
+  while (frameIndex < frames.length && frames[frameIndex]!.time <= time) {
+    const frame = frames[frameIndex++]!;
+    if (!frame.available) continue;
+    changed = true;
+    switch (frame.type) {
+      case "title_show":
+        showTitle = true;
+        break;
+      case "title_hide":
+        showTitle = false;
+        break;
+      case "countdown":
+        countdown = frame.countdownFrom ?? null;
+        break;
+      case "lyric_top":
+        topLine = lyricGroups[frame.lineIndex ?? -1] ?? [];
+        break;
+      case "lyric_bottom":
+        bottomLine = lyricGroups[frame.lineIndex ?? -1] ?? [];
+        break;
+      case "cooldown_start":
+        inCooldown = true;
+        break;
+      case "cooldown_end":
+        inCooldown = false;
+        break;
+    }
+  }
+  if (changed) rebuildScene();
+  else updateFill(time);
+}
+
+function animate() {
+  if (!mounted || !song) return;
+  renderTime(player.getProcessor()?.getCurrentPlaybackTime() ?? 0);
+  animationFrame = requestAnimationFrame(animate);
+}
+
+function initializeSong(nextSong: Song) {
+  cancelAnimationFrame(animationFrame);
+  song = nextSong;
+  const data = player.getLyricFrames() as { frames?: LyricFrame[]; lyricGroups?: LyricNodeGroup[] };
+  frames = [...(data?.frames ?? [])].sort((a, b) => a.time - b.time);
+  lyricGroups = data?.lyricGroups ?? [];
+  fontFamily = (Store.getStore("settings.lyrics.font") as string) || "Arial, sans-serif";
+  unfilledColor = SettingsManager.instance().getLyricOutlineColor();
+  filledColor = SettingsManager.instance().getLyricFilledColor();
+  resetTimeline();
+  rebuildScene();
+  animate();
+}
+
+function handleSongPlay(event: { song: Song | null }) {
+  if (event.song) initializeSong(event.song);
+}
+
+function handleSongStopped() {
+  cancelAnimationFrame(animationFrame);
+  animationFrame = 0;
+  song = null;
+  frames = [];
+  lyricGroups = [];
+  resetTimeline();
+  rebuildScene();
+}
+
+function resizeCanvas() {
+  if (!canvasHost.value || !stage) return;
+  const { width, height } = canvasHost.value.getBoundingClientRect();
+  stage.size({ width: Math.max(1, width), height: Math.max(1, height) });
+  rebuildScene();
+}
+
+watch(locale, rebuildScene);
+
+onMounted(() => {
+  if (!canvasHost.value) return;
+  mounted = true;
+  stage = new Konva.Stage({ container: canvasHost.value, width: 1, height: 1, listening: false });
+  layer = new Konva.Layer({ listening: false });
+  stage.add(layer);
+  resizeObserver = new ResizeObserver(resizeCanvas);
+  resizeObserver.observe(canvasHost.value);
+  resizeCanvas();
+  globalEvent.on("player_song_played", handleSongPlay);
+  globalEvent.on("player_song_stopped", handleSongStopped);
+  const current = player.getPlayingSong();
+  if (current) initializeSong(current);
+  void document.fonts.ready.then(() => {
+    if (mounted) rebuildScene();
+  });
+});
+
+onBeforeUnmount(() => {
+  mounted = false;
+  cancelAnimationFrame(animationFrame);
+  resizeObserver?.disconnect();
+  globalEvent.off("player_song_played", handleSongPlay);
+  globalEvent.off("player_song_stopped", handleSongStopped);
+  stage?.destroy();
+  stage = undefined;
+  layer = undefined;
 });
 </script>
