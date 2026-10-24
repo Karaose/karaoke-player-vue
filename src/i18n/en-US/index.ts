@@ -80,7 +80,13 @@ export default {
   },
   pitch_detector: {
     title: "Voice Pitch Detector",
+    remote: {
+      controls: "Pitch detector controls",
+      navigate: "Move between controls",
+      select: "Select / start / stop",
+    },
     buttons: {
+      starting: "Starting microphone…",
       back: "Back",
       start: "Start Detection",
       stop: "Stop Detection",
@@ -98,7 +104,7 @@ export default {
       flat: "flat",
     },
     instructions: {
-      start: 'Click "Start Detection" to begin analyzing your voice pitch.',
+      start: 'Select "Start Detection" and press OK to begin analyzing your voice pitch.',
       permission:
         "Make sure your microphone is connected and you've granted permission.",
     },

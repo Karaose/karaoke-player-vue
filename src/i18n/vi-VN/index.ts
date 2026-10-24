@@ -78,7 +78,13 @@ export default {
   },
   pitch_detector: {
     title: "Phát Hiện Cao Độ Giọng Nói",
+    remote: {
+      controls: "Điều khiển phát hiện cao độ",
+      navigate: "Di chuyển giữa các nút",
+      select: "Chọn / bắt đầu / dừng",
+    },
     buttons: {
+      starting: "Đang khởi động microphone…",
       back: "Quay lại",
       start: "Bắt đầu",
       stop: "Dừng",
@@ -96,7 +102,7 @@ export default {
       flat: "thấp",
     },
     instructions: {
-      start: 'Nhấn "Bắt đầu" để phân tích cao độ giọng nói của bạn.',
+      start: 'Chọn "Bắt đầu" và nhấn OK để phân tích cao độ giọng nói của bạn.',
       permission:
         "Đảm bảo microphone đã được kết nối và bạn đã cấp quyền truy cập.",
     },

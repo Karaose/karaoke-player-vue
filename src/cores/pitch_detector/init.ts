@@ -4,39 +4,23 @@ export class PitchDetectorCore {
   private mediaStreamSource: MediaStreamAudioSourceNode | null = null;
   private rafID: number | null = null;
   private stream: MediaStream | null = null;
+  private generation = 0;
   private readonly buflen = 2048;
   private readonly buf = new Float32Array(this.buflen);
-  private readonly noteStrings = [
-    "C",
-    "C#",
-    "D",
-    "D#",
-    "E",
-    "F",
-    "F#",
-    "G",
-    "G#",
-    "A",
-    "A#",
-    "B",
-  ];
+  private readonly noteStrings = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 
   public currentNote: any = null;
   public lastNote: any = null;
   public volumePercent = 0;
 
-  constructor(
-    private onUpdate: (
-      currentNote: any,
-      lastNote: any,
-      volumePercent: number
-    ) => void
-  ) {}
+  constructor(private onUpdate: (currentNote: any, lastNote: any, volumePercent: number) => void) {}
 
   public async startDetection(): Promise<void> {
+    this.stopDetection();
+    const generation = ++this.generation;
+
     try {
-      window.AudioContext =
-        window.AudioContext || (window as any).webkitAudioContext;
+      window.AudioContext = window.AudioContext || (window as any).webkitAudioContext;
       this.audioContext = new AudioContext();
 
       const constraints = {
@@ -49,14 +33,27 @@ export class PitchDetectorCore {
       };
 
       const stream = await navigator.mediaDevices.getUserMedia(constraints);
+
+      if (generation !== this.generation || !this.audioContext) {
+        stream.getTracks().forEach((track) => {
+          track.stop();
+        });
+        return;
+      }
+
       this.gotStream(stream);
     } catch (error) {
+      if (generation !== this.generation) {
+        return;
+      }
+
+      this.stopDetection();
       this.handleError(error as Error);
-      throw error;
     }
   }
 
   public stopDetection(): void {
+    this.generation++;
     if (this.rafID) {
       cancelAnimationFrame(this.rafID);
       this.rafID = null;
@@ -169,8 +166,7 @@ export class PitchDetectorCore {
 
     const c = new Array(bufferSize).fill(0);
     for (let i = 0; i < bufferSize; i++)
-      for (let j = 0; j < bufferSize - i; j++)
-        c[i] = c[i] + newBuf[j] * newBuf[j + i];
+      for (let j = 0; j < bufferSize - i; j++) c[i] = c[i] + newBuf[j] * newBuf[j + i];
 
     let d = 0;
     while (c[d] > c[d + 1]) {
@@ -208,8 +204,7 @@ export class PitchDetectorCore {
 
   private centsOffFromPitch(frequency: number, note: number): number {
     return Math.floor(
-      (1200 * Math.log(frequency / this.frequencyFromNoteNumber(note))) /
-        Math.log(2)
+      (1200 * Math.log(frequency / this.frequencyFromNoteNumber(note))) / Math.log(2),
     );
   }
 }
