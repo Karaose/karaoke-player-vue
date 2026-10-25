@@ -122,6 +122,14 @@ export default {
     },
   },
   player: {
+    finder: {
+      "search": "Tìm bài hát...",
+      "browse": "Duyệt bài hát / nút",
+      "pages": "Trang trước / sau (trong danh sách)",
+      "select": "Chọn / tìm / thêm bài",
+      "queue": "Thêm {title}",
+      "queued": "Đã thêm: {title}"
+},
     shortcuts: {
       controls: "Phím tắt trình phát",
       song_number: "Mã bài hát",

@@ -123,6 +123,14 @@ export default {
     },
   },
   player: {
+    finder: {
+      "search": "Search songs...",
+      "browse": "Browse songs / controls",
+      "pages": "Previous / next page (in list)",
+      "select": "Select / search / queue",
+      "queue": "Queue {title}",
+      "queued": "Queued: {title}"
+},
     shortcuts: {
       controls: "Player keyboard shortcuts",
       song_number: "Song number",
