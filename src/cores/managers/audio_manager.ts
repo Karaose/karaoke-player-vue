@@ -21,6 +21,10 @@ export class AudioManager {
     }
 
     const fileURL: string = await DirectoryManager.instance().getTitleFile();
+    if (!fileURL) {
+      return;
+    }
+
     const volume: number =
       SettingsManager.instance().getSettingsHomeMusicVolume();
     this.homeAudio = new Audio(fileURL);
@@ -46,6 +50,7 @@ export class AudioManager {
 
     const fileURL: string =
       await DirectoryManager.instance().getWaitingMusicFile();
+    if (!fileURL) return;
     const volume: number =
       SettingsManager.instance().getSettingsWaitingMusicVolume();
 

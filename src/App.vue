@@ -43,6 +43,7 @@ export default {
         await StatusBar.hide();
       }
       await DirectoryManager.instance().createMissingFolders();
+      await DirectoryManager.instance().loadProjectAssets().catch(console.error);
     }
     init();
   },

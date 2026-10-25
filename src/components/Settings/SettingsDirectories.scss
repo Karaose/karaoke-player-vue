@@ -26,8 +26,22 @@
     flex-wrap: wrap;
     gap: 8px;
   }
-  
+
   .directory-error {
     color: #ffb6bd;
+  }
+}
+
+.directory-assets {
+  h6 {
+    margin: 8px 0;
+    font-size: 14px;
+  }
+
+  ul {
+    margin: 8px 0;
+    padding-left: 20px;
+    font-size: 12px;
+    overflow-wrap: anywhere;
   }
 }

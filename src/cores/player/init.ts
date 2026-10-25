@@ -115,9 +115,9 @@ export class Player {
       if (!soundfontPath) {
         sfontBuffer = await (await fetch("SGM.sf3")).arrayBuffer();
       } else {
-        let sfontFile = await DirectoryManager.instance().readFile("soundfonts/" + soundfontPath);
-        if (sfontFile) {
-          sfontBuffer = sfontFile.buffer;
+        sfontBuffer = await DirectoryManager.instance().readSoundfont(soundfontPath);
+        if (!sfontBuffer) {
+          sfontBuffer = await (await fetch("SGM.sf3")).arrayBuffer();
         }
       }
 
@@ -296,40 +296,8 @@ export class Player {
   }
 
   public async getBackgroundsItems(): Promise<string[]> {
-    try {
-      if (isPlatformPhone()) {
-        const bgFiles = await Filesystem.readdir({
-          path: "backgrounds",
-          directory: Directory.External,
-        });
-
-        const bgPaths = await Promise.all(
-          bgFiles.files.map(async (file) => {
-            return await DirectoryManager.convertFileSrc(`${file.uri}`);
-          }),
-        );
-
-        return bgPaths;
-      }
-
-      if (isPlatformDesktop()) {
-        const parentFolder = await window.electronAPI.getAppPath();
-        const files = await window.electronAPI.openDirectory(parentFolder + "/backgrounds");
-
-        const urls = await Promise.all(
-          files.map(async (f: any) => {
-            const uri = await window.electronAPI.getFileURL(f.path);
-            return uri.url;
-          }),
-        );
-
-        return urls;
-      }
-    } catch (e) {
-      return [];
-    }
-
-    return [];
+    const url = await DirectoryManager.instance().getAssetURL("bg", SettingsManager.instance().getProjectAsset("bg"));
+    return url ? [url] : [];
   }
 
   public async getSongsItems() {

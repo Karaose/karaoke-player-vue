@@ -67,6 +67,14 @@ export class SettingsManager {
     return (this.getSetting("settings.lyrics.outlineColor") as string) || "#ffffff";
   }
 
+  public getProjectAsset(kind: "bg" | "title" | "waiting"): string | null {
+    return this.getSetting("settings.directories." + kind) as string | null;
+  }
+
+  public setProjectAsset(kind: "bg" | "title" | "waiting", value: string | null) {
+    this.setSetting("settings.directories." + kind, value || null);
+  }
+
   public getSongsPath(): string {
     return (this.getSetting("settings.directories.songsPath") as string) || "";
   }

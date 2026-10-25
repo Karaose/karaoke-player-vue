@@ -89,15 +89,19 @@ export default {
     language: "Chọn ngôn ngữ",
     "general.empty": "Hiện không có cài đặt nào",
     directories: {
+      reload: "Tải lại",
+      automatic: "Tự động / Mặc định",
+      no_files: "Không tìm thấy tệp được hỗ trợ.",
+      background_files: "Nền trình phát (bg)",
       tab: "Thư mục",
       backgrounds_path: "Đường dẫn background",
       songs_path: "Đường dẫn bài hát",
       select_folder: "Chọn thư mục",
       songs_hint:
-        "Chọn thư mục bài hát hoặc thư mục nội dung chứa thư mục con songs. Để trống để dùng thư mục songs mặc định. Thay đổi có hiệu lực khi mở lại trình phát. Trên điện thoại, dùng đường dẫn tương đối trong bộ nhớ ngoài của ứng dụng.",
+        "Chọn thư mục bài hát hoặc thư mục nội dung chứa thư mục con songs. Để trống để dùng thư mục songs mặc định. Các thư mục bg, se và soundfonts được tải từ dự án này. Lưu rồi chọn Tải lại để áp dụng. Trên điện thoại, dùng đường dẫn tương đối trong bộ nhớ ngoài của ứng dụng.",
       save: "Lưu",
       reset: "Dùng mặc định",
-      saved: "Đã lưu thư mục bài hát. Mở trình phát để tải bài hát từ thư mục này.",
+      saved: "Đã lưu thư mục dự án. Chọn Tải lại để tải dự án mới.",
       path_error: "Không thể truy cập thư mục. Hãy kiểm tra đường dẫn và quyền truy cập.",
     },
     lyrics: {
