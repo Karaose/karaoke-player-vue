@@ -40,7 +40,9 @@ import './PlayerPitchDetector.scss';
 
 export default {
   name: 'PlayerPitchDetector',
-  setup() {
+  emits: ['microphone-change'],
+
+  setup(_props, { emit }) {
     const minNote = 40;
     const maxNote = 100;
     const railHeight = 3;
@@ -66,7 +68,7 @@ export default {
           currentDetectedNote.value = null;
           currentBaseNote.value = null;
         }
-      });
+      }, active => emit('microphone-change', active));
     };
 
     // Get all octave equivalents of a note

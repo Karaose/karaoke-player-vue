@@ -123,6 +123,8 @@ export default {
     },
   },
   player: {
+    microphone_active: "Microphone active",
+    microphone_inactive: "Microphone unavailable or inactive",
     finder: {
       "search": "Search songs...",
       "browse": "Browse songs / controls",

@@ -1,31 +1,75 @@
 <template>
   <div class="song-queue-bar">
-    <div class="content" :style="{
-      display: !playingSong && songs.length === 0 ? 'none' : 'block',
-    }">
+    <div
+      class="content"
+      :style="{
+        display:
+          !playingSong && songs.length === 0
+            ? 'none'
+            : 'block',
+      }"
+    >
       <div class="container">
         <div class="queue-list">
-          <div v-if="playingSong" class="queue-item queue-play">
+          <div
+            v-if="playingSong"
+            class="queue-item queue-play"
+          >
             {{ playingSong.getNumber() }}
           </div>
 
-          <div v-for="(song, index) in songs" :key="index" class="queue-item">
-            <p :class="{ 'queue-next': index == 0 }">{{ song.getNumber() }}</p>
+          <div
+            v-for="(song, index) in songs"
+            :key="index"
+            class="queue-item"
+          >
+            <p :class="{ 'queue-next': index == 0 }">
+              {{ song.getNumber() }}
+            </p>
           </div>
         </div>
       </div>
       <div class="meta-container">
         <div class="current-song">
           <p v-if="playingSong">
-            {{ $t('player.current_song') }}: {{ playingSong.getTitle() }}
-            ({{ formatTime(currentTime) }} /
+            {{ $t("player.current_song") }}
+            <q-icon
+              class="microphone-status"
+              :name="microphoneActive ? 'mic' : 'mic_off'"
+              role="img"
+              :aria-label="
+                $t(
+                  microphoneActive
+                    ? 'player.microphone_active'
+                    : 'player.microphone_inactive',
+                )
+              "
+              :title="
+                $t(
+                  microphoneActive
+                    ? 'player.microphone_active'
+                    : 'player.microphone_inactive',
+                )
+              "
+            />: {{ playingSong.getTitle() }} ({{
+              formatTime(currentTime)
+            }}
+            /
             {{ formatTime(midiPlayer.getDuration() || 0) }})
           </p>
           <p v-else>None</p>
         </div>
-        <p v-if="speed > 1" class="speed">{{ speed }}x</p>
+        <p
+          v-if="speed > 1"
+          class="speed"
+        >
+          {{ speed }}x
+        </p>
       </div>
-      <div id="player-song-selection" class="song-selection-slot"></div>
+      <div
+        id="player-song-selection"
+        class="song-selection-slot"
+      ></div>
     </div>
   </div>
 </template>
@@ -33,18 +77,21 @@
 <script>
 import { ref, onMounted, onUnmounted } from "vue";
 import { Player } from "src/cores/player/init";
-import './PlayerSongQueueBar.scss'
+import "./PlayerSongQueueBar.scss";
 import globalEvent from "src/cores/global_events";
 
 export default {
   name: "SongQueueBar",
+  props: {
+    microphoneActive: { type: Boolean, default: false },
+  },
   setup() {
     const playingSong = ref(null);
     const songs = ref([]);
     const currentTime = ref(0);
     const speed = ref(1);
     const animationRef = ref(null);
-    const midiPlayer = Player.instance()
+    const midiPlayer = Player.instance();
 
     // Format seconds to MM:ss
     const formatTime = (seconds) => {
@@ -58,13 +105,17 @@ export default {
     const updateTime = () => {
       const processor = midiPlayer?.getProcessor();
       if (processor) {
-        currentTime.value = processor.getCurrentPlaybackTime();
+        currentTime.value =
+          processor.getCurrentPlaybackTime();
       }
-      animationRef.value = requestAnimationFrame(updateTime);
+      animationRef.value =
+        requestAnimationFrame(updateTime);
     };
 
     const onSongAdded = (event) => {
-      songs.value = Array.isArray(event.queueSongs) ? [...event.queueSongs] : [];
+      songs.value = Array.isArray(event.queueSongs)
+        ? [...event.queueSongs]
+        : [];
     };
 
     const onQueueClear = () => {
@@ -95,14 +146,18 @@ export default {
       globalEvent.on("song_queue_added", onSongAdded);
       globalEvent.on("song_queue_clear", onQueueClear);
       globalEvent.on("song_queue_updated", onSongUpdated);
-      globalEvent.on("player_song_speed_changed", onSpeedChanged);
+      globalEvent.on(
+        "player_song_speed_changed",
+        onSpeedChanged,
+      );
 
       const currentSong = midiPlayer?.getPlayingSong();
       if (currentSong) {
         playingSong.value = currentSong;
       }
 
-      animationRef.value = requestAnimationFrame(updateTime);
+      animationRef.value =
+        requestAnimationFrame(updateTime);
     });
 
     onUnmounted(() => {
@@ -111,7 +166,10 @@ export default {
       globalEvent.off("song_queue_added", onSongAdded);
       globalEvent.off("song_queue_clear", onQueueClear);
       globalEvent.off("song_queue_updated", onSongUpdated);
-      globalEvent.off("player_song_speed_changed", onSpeedChanged);
+      globalEvent.off(
+        "player_song_speed_changed",
+        onSpeedChanged,
+      );
 
       if (animationRef.value) {
         cancelAnimationFrame(animationRef.value);
@@ -119,7 +177,6 @@ export default {
 
       playingSong.value = null;
       songs.value = [];
-
     });
 
     return {

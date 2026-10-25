@@ -65,6 +65,16 @@
     .current-song {
       font-size: 20px;
       font-weight: 600;
+
+      .microphone-status {
+        color: theme.$white-color;
+        background: theme.$surface-raised-color;
+        padding: 3px;
+        border-radius: 4px;
+        margin-left: 6px;
+        font-size: 20px;
+        vertical-align: middle;
+      }
     }
   }
 }

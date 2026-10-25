@@ -122,6 +122,8 @@ export default {
     },
   },
   player: {
+    microphone_active: "Micro đang hoạt động",
+    microphone_inactive: "Micro không khả dụng hoặc chưa hoạt động",
     finder: {
       "search": "Tìm bài hát...",
       "browse": "Duyệt bài hát / nút",

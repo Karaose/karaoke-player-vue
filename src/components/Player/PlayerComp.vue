@@ -12,13 +12,17 @@
     >
       <PlayerBackground />
       <div class="run-view">
-        <PlayerPitchDetector />
+        <PlayerPitchDetector
+          @microphone-change="microphoneActive = $event"
+        />
         <PlayerSongFinder
           v-if="showSongFinder"
           @close="closeSongFinder"
         />
         <div class="content">
-          <PlayerSongQueueBar />
+          <PlayerSongQueueBar
+            :microphone-active="microphoneActive"
+          />
           <div>
             <PlayerSongSelector
               :disabled="
@@ -140,6 +144,8 @@ export default {
   },
   setup() {
     const router = useRouter();
+    const microphoneActive = ref(false);
+
     let androidBackListener:
       | PluginListenerHandle
       | undefined;
@@ -329,6 +335,7 @@ export default {
     });
 
     return {
+      microphoneActive,
       showKeyboardHints,
       showLoading,
       showExitDialog,

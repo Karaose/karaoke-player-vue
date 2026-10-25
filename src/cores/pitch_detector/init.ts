@@ -13,7 +13,21 @@ export class PitchDetectorCore {
   public lastNote: any = null;
   public volumePercent = 0;
 
-  constructor(private onUpdate: (currentNote: any, lastNote: any, volumePercent: number) => void) {}
+  constructor(
+    private onUpdate: (currentNote: any, lastNote: any, volumePercent: number) => void,
+    private onMicrophoneChange: (active: boolean) => void = () => {},
+  ) {}
+
+  private microphoneActive = false;
+  private updateMicrophoneStatus = () => {
+    const active = this.stream?.getAudioTracks().some(track =>
+      track.readyState === "live" && track.enabled && !track.muted,
+    ) ?? false;
+    if (active !== this.microphoneActive) {
+      this.microphoneActive = active;
+      this.onMicrophoneChange(active);
+    }
+  };
 
   public async startDetection(): Promise<void> {
     this.stopDetection();
@@ -60,9 +74,15 @@ export class PitchDetectorCore {
     }
 
     if (this.stream) {
-      this.stream.getTracks().forEach((track) => track.stop());
+      this.stream.getTracks().forEach((track) => {
+        track.removeEventListener("ended", this.updateMicrophoneStatus);
+        track.removeEventListener("mute", this.updateMicrophoneStatus);
+        track.removeEventListener("unmute", this.updateMicrophoneStatus);
+        track.stop();
+      });
       this.stream = null;
     }
+    this.updateMicrophoneStatus();
 
     if (this.mediaStreamSource) {
       this.mediaStreamSource.disconnect();
@@ -94,6 +114,13 @@ export class PitchDetectorCore {
     this.analyser.fftSize = 2048;
     this.mediaStreamSource.connect(this.analyser);
 
+    stream.getAudioTracks().forEach(track => {
+      track.addEventListener("ended", this.updateMicrophoneStatus);
+      track.addEventListener("mute", this.updateMicrophoneStatus);
+      track.addEventListener("unmute", this.updateMicrophoneStatus);
+    });
+    this.updateMicrophoneStatus();
+
     this.updatePitch();
   }
 
@@ -104,6 +131,7 @@ export class PitchDetectorCore {
 
   private updatePitch(): void {
     if (!this.analyser || !this.audioContext) return;
+    this.updateMicrophoneStatus();
 
     this.analyser.getFloatTimeDomainData(this.buf);
 
