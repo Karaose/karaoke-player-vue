@@ -108,6 +108,7 @@ export default {
       select_folder: "Select folder",
     },
     lyrics: {
+      countdown: "Countdown",
       red: "Red",
       color_mode: "Color input mode",
       custom_hex: "Custom hex",

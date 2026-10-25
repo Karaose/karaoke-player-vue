@@ -1,7 +1,9 @@
 <template>
   <div class="settings-lyrics">
     <div class="setting-row">
-      <p class="label">{{ t("settings.lyrics.font_style") }}</p>
+      <p class="label">
+        {{ t("settings.lyrics.font_style") }}
+      </p>
       <SettingsSelect
         v-model="selectedFont"
         :aria-label="t('settings.lyrics.font_style')"
@@ -16,11 +18,35 @@
       />
     </div>
 
+    <div class="setting-row">
+      <p class="label">
+        {{ t("settings.lyrics.countdown") }}
+      </p>
+      <SettingsSelect
+        v-model="countdownMode"
+        :options="countdownOptions"
+        emit-value
+        map-options
+        outlined
+        dense
+        dark
+        class="font-choice"
+        :aria-label="t('settings.lyrics.countdown')"
+        @update:model-value="handleChangeCountdown"
+      />
+    </div>
+
     <div class="color-selection-container">
-      <SettingsColorPicker :model-value="outlinedColor" :label="t('settings.lyrics.outlined_color')"
-        @update:model-value="handleChangeOutlinedColor" />
-      <SettingsColorPicker :model-value="filledColor" :label="t('settings.lyrics.filled_color')"
-        @update:model-value="handleChangeFilledColor" />
+      <SettingsColorPicker
+        :model-value="outlinedColor"
+        :label="t('settings.lyrics.outlined_color')"
+        @update:model-value="handleChangeOutlinedColor"
+      />
+      <SettingsColorPicker
+        :model-value="filledColor"
+        :label="t('settings.lyrics.filled_color')"
+        @update:model-value="handleChangeFilledColor"
+      />
     </div>
   </div>
 </template>
@@ -38,39 +64,83 @@ export default {
   name: "SettingsLyrics",
   setup() {
     const { t } = useI18n();
+    const countdownMode = ref(
+      SettingsManager.instance().getLyricCountdownMode(),
+    );
+    const countdownOptions = [
+      { label: "3 - 2 - 1", value: "seconds" },
+      {
+        label: "3 - 2 - 1 - 0.9 … 0.1 - 0",
+        value: "tenths",
+      },
+    ];
+
+    const handleChangeCountdown = (
+      mode: "seconds" | "tenths",
+    ) => {
+      countdownMode.value = mode;
+      SettingsManager.instance().setLyricCountdownMode(
+        mode,
+      );
+    };
 
     const fontOptions = [
       { label: "Arial", value: "Arial, sans-serif" },
-      { label: "Times New Roman", value: '"Times New Roman", serif' },
-      { label: "Courier New", value: '"Courier New", monospace' },
+      {
+        label: "Times New Roman",
+        value: '"Times New Roman", serif',
+      },
+      {
+        label: "Courier New",
+        value: '"Courier New", monospace',
+      },
       { label: "Verdana", value: "Verdana, sans-serif" },
       { label: "Georgia", value: "Georgia, serif" },
-      { label: "Helvetica", value: "Helvetica, sans-serif" },
-      { label: "Comic Sans MS", value: '"Comic Sans MS", cursive' },
+      {
+        label: "Helvetica",
+        value: "Helvetica, sans-serif",
+      },
+      {
+        label: "Comic Sans MS",
+        value: '"Comic Sans MS", cursive',
+      },
       { label: "Impact", value: "Impact, sans-serif" },
     ];
 
-    const savedFont = Store.getStore("settings.lyrics.font") || fontOptions[0]?.value;
+    const savedFont =
+      Store.getStore("settings.lyrics.font") ||
+      fontOptions[0]?.value;
     const selectedFont = ref(
-      fontOptions.find((option) => option.value === savedFont) || fontOptions[0],
+      fontOptions.find(
+        (option) => option.value === savedFont,
+      ) || fontOptions[0],
     );
 
     const defaultOutlinedColor = "#ffffff";
     const defaultFilledColor = "#000000";
 
     const outlinedColor = ref(
-      SettingsManager.instance().getLyricOutlineColor() || defaultOutlinedColor,
+      SettingsManager.instance().getLyricOutlineColor() ||
+        defaultOutlinedColor,
     );
-    const filledColor = ref(SettingsManager.instance().getLyricFilledColor() || defaultFilledColor);
+    const filledColor = ref(
+      SettingsManager.instance().getLyricFilledColor() ||
+        defaultFilledColor,
+    );
 
-    const handleChangeFont = (newFont: { label: string; value: string }) => {
+    const handleChangeFont = (newFont: {
+      label: string;
+      value: string;
+    }) => {
       selectedFont.value = newFont;
       Store.setStore("settings.lyrics.font", newFont.value);
     };
 
     const handleChangeOutlinedColor = (color: string) => {
       outlinedColor.value = color;
-      SettingsManager.instance().setLyricOutlineColor(color);
+      SettingsManager.instance().setLyricOutlineColor(
+        color,
+      );
     };
 
     const handleChangeFilledColor = (color: string) => {
@@ -79,6 +149,9 @@ export default {
     };
 
     return {
+      handleChangeCountdown,
+      countdownMode,
+      countdownOptions,
       selectedFont,
       fontOptions,
       outlinedColor,

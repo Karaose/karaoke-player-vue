@@ -6,7 +6,6 @@ import {
   shell,
   protocol,
   session,
-  ProtocolRequest,
 } from "electron";
 import path from "path";
 import os from "os";
@@ -19,6 +18,13 @@ const platform = process.platform || os.platform();
 const currentDir = fileURLToPath(new URL(".", import.meta.url));
 
 let mainWindow: BrowserWindow | undefined;
+
+protocol.registerSchemesAsPrivileged([
+  {
+    scheme: "kasset",
+    privileges: { standard: true, secure: true, supportFetchAPI: true },
+  },
+]);
 
 function setupYoutubeEmbedReferrer(ses: Electron.Session) {
   ses.webRequest.onBeforeSendHeaders(
@@ -42,38 +48,49 @@ function setupYoutubeEmbedReferrer(ses: Electron.Session) {
   );
 }
 
-//TODO: Any smart person can help me with video not loopable with this URL variant?
-function setupCustomProtocol(session: any) {
-  session.protocol.registerFileProtocol("kasset", (request: ProtocolRequest, callback: any) => {
-    const filePath = request.url.replace("kasset://", "");
-    const decodedPath = decodeURIComponent(filePath);
+function setupCustomProtocol(ses: Electron.Session) {
+  // Use Chromium's native file loader so large videos retain byte-range seeking
+  // and looping on the Electron version packaged with this app.
+  ses.protocol.registerFileProtocol("kasset", (request, callback) => {
     try {
-      const resolvedPath = path.resolve(decodedPath);
-      if (fs.existsSync(resolvedPath)) {
-        const contentType = getContentType(resolvedPath);
-        const callbackResponse = {
-          statusCode: 206,
-          path: resolvedPath,
-          mimeType: contentType,
-        };
-        callback(callbackResponse);
-      } else {
+      const url = new URL(request.url);
+      if (url.hostname !== "local") {
         callback({ error: -6 });
+        return;
       }
+      const filePath = path.resolve(decodeURIComponent(url.pathname.slice(1)));
+      callback({ path: filePath, mimeType: getContentType(filePath) });
     } catch (error) {
-      console.error("Error handling kasset protocol:", error);
-      callback({ error: -2 });
+      console.error("Error loading local media:", error);
+      callback({ error: -6 });
     }
   });
 }
 
 function getContentType(filePath: string) {
-  const extname = path.extname(filePath);
+  const extname = path.extname(filePath).toLowerCase();
   switch (extname) {
+    case ".m4v":
     case ".mp4":
       return "video/mp4";
     case ".webm":
       return "video/webm";
+    case ".mov":
+      return "video/quicktime";
+    case ".ogv":
+      return "video/ogg";
+    case ".mp3":
+      return "audio/mpeg";
+    case ".wav":
+      return "audio/wav";
+    case ".ogg":
+      return "audio/ogg";
+    case ".m4a":
+      return "audio/mp4";
+    case ".aac":
+      return "audio/aac";
+    case ".flac":
+      return "audio/flac";
     case ".jpg":
     case ".jpeg":
       return "image/jpeg";
@@ -240,7 +257,7 @@ ipcMain.handle("get-file-url", async (event, filePath) => {
     const orgFileUrl = path.resolve(filePath);
     const encodedPath = encodeURIComponent(orgFileUrl);
 
-    const fileUrl = `kasset://${encodedPath}`;
+    const fileUrl = `kasset://local/${encodedPath}`;
 
     return { url: fileUrl, path: filePath };
   } catch (error) {

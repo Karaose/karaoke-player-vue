@@ -107,6 +107,7 @@ export default {
       path_error: "Không thể truy cập thư mục. Hãy kiểm tra đường dẫn và quyền truy cập.",
     },
     lyrics: {
+      countdown: "Đếm ngược",
       red: "Đỏ",
       color_mode: "Kiểu nhập màu",
       custom_hex: "Mã hex tùy chỉnh",

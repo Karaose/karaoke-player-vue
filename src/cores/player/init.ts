@@ -1,4 +1,8 @@
-import { Directory, Filesystem, Encoding } from "@capacitor/filesystem";
+import {
+  Directory,
+  Filesystem,
+  Encoding,
+} from "@capacitor/filesystem";
 import { Song, SongType } from "./obj/song";
 import { IKaraokePlayerProcessor } from "./obj/interfaces";
 import { Synthetizer } from "spessasynth_lib";
@@ -6,7 +10,10 @@ import globalEvent from "../global_events";
 import { KaraokePlayerMidiProcessor } from "./processors/midiProcessor";
 import { KaraokePlayerAudioProcessor } from "./processors/audioProcessor";
 import { Buffer } from "buffer";
-import { isPlatformPhone, isPlatformDesktop } from "../utils/util_platform";
+import {
+  isPlatformPhone,
+  isPlatformDesktop,
+} from "../utils/util_platform";
 import { DirectoryManager } from "../managers/directory_manager";
 import { AudioManager } from "../managers/audio_manager";
 import { LyricParser } from "./parsers/lyricParser";
@@ -19,7 +26,8 @@ export class Player {
   public playingSong: Song | null = null;
   private audioContext: AudioContext | null = null;
   private synth: Synthetizer | null = null;
-  private currentProcessor: IKaraokePlayerProcessor | null = null;
+  private currentProcessor: IKaraokePlayerProcessor | null =
+    null;
   private score: number = 0;
   private lyricFrames: {} = [];
   private totalSongs: number = 0;
@@ -27,29 +35,43 @@ export class Player {
   private constructor() {
     this.songs = [];
     this.queueSongs = [];
-    globalEvent.on("player_song_stopped", () => this.playSongInQueue());
+    globalEvent.on("player_song_stopped", () =>
+      this.playSongInQueue(),
+    );
   }
 
   public static instance(): Player {
-    return this._instance || (this._instance = new Player());
+    return (
+      this._instance || (this._instance = new Player())
+    );
   }
 
   public async setup(): Promise<void> {
     globalEvent.emit("player_load_start");
-    await this.loadSynth();
     await this.loadAllSongs();
+    if (
+      this.songs.some(
+        (song) => song.getSongType() === SongType.MIDI,
+      )
+    ) {
+      await this.loadSynth();
+    }
     globalEvent.emit("player_load_end");
     await AudioManager.instance().playWaitingMusic();
   }
 
   public async loadAllSongs() {
     try {
-      const songFolders = await DirectoryManager.getSongFolders();
-      const songsPath = await DirectoryManager.getSongsPath();
+      const songFolders =
+        await DirectoryManager.getSongFolders();
+      const songsPath =
+        await DirectoryManager.getSongsPath();
 
       this.totalSongs = songFolders.length;
 
-      console.log(`Total songs to load: ${this.totalSongs}`);
+      console.log(
+        `Total songs to load: ${this.totalSongs}`,
+      );
 
       for (let songFolder of songFolders) {
         try {
@@ -67,12 +89,16 @@ export class Player {
 
           if (songFile) {
             const songJson = JSON.parse(
-              isPlatformPhone() ? (songFile.data as string) : songFile.content,
+              isPlatformPhone()
+                ? (songFile.data as string)
+                : songFile.content,
             );
             const song = new Song();
             song.setNumber(songJson.number);
             song.setParentFolder(
-              isPlatformPhone() ? `${songsPath}/${songFolder.name}` : songFolder.path,
+              isPlatformPhone()
+                ? `${songsPath}/${songFolder.name}`
+                : songFolder.path,
             );
             song.setTitle(songJson.title);
             song.setTitleTranslit(songJson.title_translit);
@@ -82,14 +108,19 @@ export class Player {
             song.setBgPath(songJson?.bg_path);
             song.setJudgementPath(songJson?.judgement_path);
             song.setSongType(
-              songJson?.song_path?.endsWith(".mid") || songJson?.song_path?.endsWith(".kar")
+              /\.(mid|kar)$/i.test(
+                songJson?.song_path ?? "",
+              )
                 ? SongType.MIDI
                 : SongType.AUDIO,
             );
             this.loadSong(song);
           }
         } catch (error) {
-          console.error(`Error loading song folder: ${songFolder.path ?? songFolder.name}`, error);
+          console.error(
+            `Error loading song folder: ${songFolder.path ?? songFolder.name}`,
+            error,
+          );
         }
       }
     } catch (error) {
@@ -111,19 +142,32 @@ export class Player {
   public async loadSynth() {
     try {
       let sfontBuffer = null;
-      let soundfontPath: string = SettingsManager.instance().getSettingsSoundfontFile() as string;
+      let soundfontPath: string =
+        SettingsManager.instance().getSettingsSoundfontFile() as string;
       if (!soundfontPath) {
-        sfontBuffer = await (await fetch("SGM.sf3")).arrayBuffer();
+        sfontBuffer = await (
+          await fetch("SGM.sf3")
+        ).arrayBuffer();
       } else {
-        sfontBuffer = await DirectoryManager.instance().readSoundfont(soundfontPath);
+        sfontBuffer =
+          await DirectoryManager.instance().readSoundfont(
+            soundfontPath,
+          );
         if (!sfontBuffer) {
-          sfontBuffer = await (await fetch("SGM.sf3")).arrayBuffer();
+          sfontBuffer = await (
+            await fetch("SGM.sf3")
+          ).arrayBuffer();
         }
       }
 
       this.audioContext = new AudioContext();
-      await this.audioContext.audioWorklet.addModule("worklet_processor.min.js");
-      this.synth = new Synthetizer(this.audioContext.destination, sfontBuffer);
+      await this.audioContext.audioWorklet.addModule(
+        "worklet_processor.min.js",
+      );
+      this.synth = new Synthetizer(
+        this.audioContext.destination,
+        sfontBuffer,
+      );
     } catch (error) {
       console.error("Error loading synthesizer:", error);
     }
@@ -133,18 +177,28 @@ export class Player {
     return this.songs;
   }
 
-  public addSongToQueue(song: Song, playIfEmpty: boolean = false) {
+  public addSongToQueue(
+    song: Song,
+    playIfEmpty: boolean = false,
+  ) {
     this.queueSongs.push(song);
     globalEvent.emit("song_queue_added", {
       song,
       queueSongs: this.queueSongs,
       length: this.queueSongs.length,
     });
-    if (playIfEmpty && !this.playingSong && this.queueSongs.length === 1) this.playSongInQueue();
+    if (
+      playIfEmpty &&
+      !this.playingSong &&
+      this.queueSongs.length === 1
+    )
+      this.playSongInQueue();
   }
 
   public getSongByNumber(number: string): Song | undefined {
-    return this.songs.find((song) => song.getNumber() == number);
+    return this.songs.find(
+      (song) => song.getNumber() == number,
+    );
   }
 
   public addSongByNumber(number: string) {
@@ -174,10 +228,21 @@ export class Player {
             ),
             "base64",
           )
-        : (await window.electronAPI.readFile(songPath)).buffer;
+        : (await window.electronAPI.readFile(songPath))
+            .buffer;
 
       this.playingSong.setFileBuffer(songBuffer);
-      this.lyricFrames = await LyricParser.parseLyricFramesFromSong(song);
+      this.lyricFrames =
+        await LyricParser.parseLyricFramesFromSong(
+          song,
+        ).catch((error) => {
+          console.error(
+            "Could not load song lyrics:",
+            error,
+          );
+          return { lyricGroups: [], frames: [] };
+        });
+      this.currentProcessor?.cleanup();
       this.currentProcessor =
         song.getSongType() === SongType.MIDI
           ? new KaraokePlayerMidiProcessor()
@@ -191,23 +256,31 @@ export class Player {
       });
     } catch (error) {
       console.error("Error playing song:", error);
+      this.currentProcessor?.cleanup();
+      this.currentProcessor = null;
+      this.playingSong = null;
     }
   }
 
   public async getCurrentVideoBackground() {
     try {
       const song: Song | null = this.playingSong;
-      if (song) {
-        const bg = await window.electronAPI.readFile(
-          song.getParentFolder() + "\\" + song.getBgPath(),
-        );
-        if (bg) {
-          const uri = await window.electronAPI.getFileURL(bg.path);
-          return uri.url;
-        }
+      const background = song?.getBgPath();
+      if (!song || !background) return null;
+      const filePath = `${song.getParentFolder()}/${background}`;
+      if (isPlatformPhone()) {
+        const { uri } = await Filesystem.getUri({
+          path: filePath,
+          directory: Directory.External,
+        });
+        return DirectoryManager.convertFileSrc(uri);
       }
+      return DirectoryManager.convertFileSrc(filePath);
     } catch (error) {
-      console.error("Error getting current background:", error);
+      console.error(
+        "Error getting current background:",
+        error,
+      );
       return null;
     }
 
@@ -244,7 +317,9 @@ export class Player {
   }
 
   public getCurrentTime(): number {
-    return this.currentProcessor?.getCurrentPlaybackTime() || 0;
+    return (
+      this.currentProcessor?.getCurrentPlaybackTime() || 0
+    );
   }
   public getPlayingSong(): Song | null {
     return this.playingSong;
@@ -264,10 +339,17 @@ export class Player {
   }
 
   public setPaused(paused: boolean): void {
-    if (!this.playingSong || !this.currentProcessor?.isRunning() || this.isPaused() === paused) return;
+    if (
+      !this.playingSong ||
+      !this.currentProcessor?.isRunning() ||
+      this.isPaused() === paused
+    )
+      return;
     if (paused) this.currentProcessor.pause();
     else this.currentProcessor.resume();
-    globalEvent.emit("player_song_pause_changed", { paused: this.isPaused() });
+    globalEvent.emit("player_song_pause_changed", {
+      paused: this.isPaused(),
+    });
   }
 
   public togglePause(): void {
@@ -311,7 +393,11 @@ export class Player {
   }
 
   public async getBackgroundsItems(): Promise<string[]> {
-    const url = await DirectoryManager.instance().getAssetURL("bg", SettingsManager.instance().getProjectAsset("bg"));
+    const url =
+      await DirectoryManager.instance().getAssetURL(
+        "bg",
+        SettingsManager.instance().getProjectAsset("bg"),
+      );
     return url ? [url] : [];
   }
 

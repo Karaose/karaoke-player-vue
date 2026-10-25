@@ -1,18 +1,35 @@
 <template>
-  <div ref="canvasHost" class="song-lyric-display" role="img" :aria-label="accessibleLyrics"></div>
+  <div
+    ref="canvasHost"
+    class="song-lyric-display"
+    role="img"
+    :aria-label="accessibleLyrics"
+  ></div>
 </template>
 
 <script setup lang="ts">
 import "./PlayerSongLyrics.scss";
-import { onMounted, onBeforeUnmount, ref, watch } from "vue";
+import {
+  onMounted,
+  onBeforeUnmount,
+  ref,
+  watch,
+} from "vue";
 import { useI18n } from "vue-i18n";
 import Konva from "konva";
 import { Player } from "src/cores/player/init";
 import globalEvent from "src/cores/global_events";
 import type { LyricFrame } from "src/cores/player/parsers/lyricParser";
-import type { LyricNodeGroup, Song } from "src/cores/player/obj/song";
+import type {
+  LyricNodeGroup,
+  Song,
+} from "src/cores/player/obj/song";
 import { Store } from "src/cores/store";
 import { SettingsManager } from "src/cores/managers/settings_manager";
+import {
+  countdownValue,
+  type CountdownMode,
+} from "src/cores/player/countdown";
 
 const { t, locale } = useI18n();
 const player = Player.instance();
@@ -31,12 +48,18 @@ let lastTime = -Infinity;
 let showTitle = false;
 let inCooldown = false;
 let countdown: number | null = null;
+let countdownTarget: number | null = null;
+let countdownMode: CountdownMode = "seconds";
 let topLine: LyricNodeGroup = [];
 let bottomLine: LyricNodeGroup = [];
 let fontFamily = "Arial, sans-serif";
 let unfilledColor = "#ffffff";
 let filledColor = "#ff0000";
-let renderedNodes: { text: Konva.Text; node: LyricNodeGroup[number]; progress: number }[] = [];
+let renderedNodes: {
+  text: Konva.Text;
+  node: LyricNodeGroup[number];
+  progress: number;
+}[] = [];
 
 function resetTimeline() {
   frameIndex = 0;
@@ -44,6 +67,7 @@ function resetTimeline() {
   showTitle = false;
   inCooldown = false;
   countdown = null;
+  countdownTarget = null;
   topLine = [];
   bottomLine = [];
 }
@@ -54,7 +78,10 @@ function drawLine(nodes: LyricNodeGroup, y: number) {
   }
 
   const group = new Konva.Group({ listening: false });
-  const fontSize = Math.min(55, Math.max(24, stage.width() * 0.045));
+  const fontSize = Math.min(
+    55,
+    Math.max(24, stage.width() * 0.045),
+  );
   let x = 15;
 
   for (const node of nodes) {
@@ -74,22 +101,46 @@ function drawLine(nodes: LyricNodeGroup, y: number) {
     group.add(text);
     const width = node.t === " " ? 10 : text.width();
     text.fillLinearGradientStartPoint({ x: 0, y: 0 });
-    text.fillLinearGradientEndPoint({ x: Math.max(1, width), y: 0 });
+    text.fillLinearGradientEndPoint({
+      x: Math.max(1, width),
+      y: 0,
+    });
     renderedNodes.push({ text, node, progress: -1 });
     x += width + 1;
   }
 
   const width = x + 14;
   const height = fontSize * 1.25 + 4;
-  group.add(new Konva.Rect({ width, height, fill: "#0000009c", listening: false }));
-  group.getChildren()[group.getChildren().length - 1]?.moveToBottom();
-  const scale = Math.min(1, Math.max(1, stage.width() - 24) / width);
+  group.add(
+    new Konva.Rect({
+      width,
+      height,
+      fill: "#0000009c",
+      listening: false,
+    }),
+  );
+  group
+    .getChildren()
+    [group.getChildren().length - 1]?.moveToBottom();
+  const scale = Math.min(
+    1,
+    Math.max(1, stage.width() - 24) / width,
+  );
   group.scale({ x: scale, y: scale });
-  group.position({ x: (stage.width() - width * scale) / 2, y });
+  group.position({
+    x: (stage.width() - width * scale) / 2,
+    y,
+  });
   layer.add(group);
 }
 
-function drawCaption(text: string, y: number, fontSize: number, fill = "#ffffff", bold = false) {
+function drawCaption(
+  text: string,
+  y: number,
+  fontSize: number,
+  fill = "#ffffff",
+  bold = false,
+) {
   if (!layer || !stage) return 0;
   const caption = new Konva.Text({
     text,
@@ -102,8 +153,17 @@ function drawCaption(text: string, y: number, fontSize: number, fill = "#ffffff"
     lineHeight: 1.2,
     listening: false,
   });
-  caption.width(Math.min(caption.width(), Math.max(1, stage.width() - 32)));
-  const group = new Konva.Group({ x: (stage.width() - caption.width()) / 2, y, listening: false });
+  caption.width(
+    Math.min(
+      caption.width(),
+      Math.max(1, stage.width() - 32),
+    ),
+  );
+  const group = new Konva.Group({
+    x: (stage.width() - caption.width()) / 2,
+    y,
+    listening: false,
+  });
   group.add(
     new Konva.Rect({
       width: caption.width(),
@@ -125,14 +185,29 @@ function rebuildScene() {
 
   if (!inCooldown) {
     drawLine(topLine, lyricY);
-    const lineHeight = Math.min(55, Math.max(24, stage.width() * 0.045)) * 1.25 + 19;
+    const lineHeight =
+      Math.min(55, Math.max(24, stage.width() * 0.045)) *
+        1.25 +
+      19;
     drawLine(bottomLine, lyricY + lineHeight);
   } else {
-    drawCaption(t("player.cooldown"), lyricY + 70, 40, "#ffdd00", true);
+    drawCaption(
+      t("player.cooldown"),
+      lyricY + 70,
+      40,
+      "#ffdd00",
+      true,
+    );
   }
 
-  if (countdown !== null && countdown > 0) {
-    drawCaption(String(countdown), lyricY - 75, 40, "#ffffff", true);
+  if (countdown !== null) {
+    drawCaption(
+      String(countdown),
+      lyricY - 75,
+      40,
+      "#ffffff",
+      true,
+    );
   }
 
   if (showTitle && song) {
@@ -146,7 +221,14 @@ function rebuildScene() {
     ];
 
     details.forEach((detail, index) => {
-      y += drawCaption(detail, y, index === 0 ? 45 : 25, "#ffffff", index === 0) + 10;
+      y +=
+        drawCaption(
+          detail,
+          y,
+          index === 0 ? 45 : 25,
+          "#ffffff",
+          index === 0,
+        ) + 10;
     });
   }
 
@@ -169,12 +251,20 @@ function updateFill(time: number) {
         ? 1
         : time <= node.s
           ? 0
-          : Math.max(0, Math.min(1, (time - node.s) / (node.e - node.s)));
+          : Math.max(
+              0,
+              Math.min(
+                1,
+                (time - node.s) / (node.e - node.s),
+              ),
+            );
     if (progress === entry.progress) continue;
     entry.progress = progress;
     if (progress === 0 || progress === 1) {
       text.fillPriority("color");
-      text.fill(progress === 1 ? filledColor : unfilledColor);
+      text.fill(
+        progress === 1 ? filledColor : unfilledColor,
+      );
     } else {
       text.fillPriority("linear-gradient");
       text.fillLinearGradientColorStops([
@@ -198,7 +288,10 @@ function renderTime(time: number) {
     changed = true;
   }
   lastTime = time;
-  while (frameIndex < frames.length && frames[frameIndex]!.time <= time) {
+  while (
+    frameIndex < frames.length &&
+    frames[frameIndex]!.time <= time
+  ) {
     const frame = frames[frameIndex++]!;
     if (!frame.available) continue;
     changed = true;
@@ -210,13 +303,15 @@ function renderTime(time: number) {
         showTitle = false;
         break;
       case "countdown":
-        countdown = frame.countdownFrom ?? null;
+        countdownTarget =
+          frame.time + (frame.countdownFrom ?? 0);
         break;
       case "lyric_top":
         topLine = lyricGroups[frame.lineIndex ?? -1] ?? [];
         break;
       case "lyric_bottom":
-        bottomLine = lyricGroups[frame.lineIndex ?? -1] ?? [];
+        bottomLine =
+          lyricGroups[frame.lineIndex ?? -1] ?? [];
         break;
       case "cooldown_start":
         inCooldown = true;
@@ -226,25 +321,50 @@ function renderTime(time: number) {
         break;
     }
   }
+  const nextCountdown =
+    countdownTarget === null
+      ? null
+      : (countdownValue(
+          countdownTarget - time,
+          countdownMode,
+        ) ?? null);
+  if (nextCountdown !== countdown) {
+    countdown = nextCountdown;
+    changed = true;
+  }
   if (changed) rebuildScene();
   else updateFill(time);
 }
 
 function animate() {
   if (!mounted || !song) return;
-  renderTime(player.getProcessor()?.getCurrentPlaybackTime() ?? 0);
+  renderTime(
+    player.getProcessor()?.getCurrentPlaybackTime() ?? 0,
+  );
   animationFrame = requestAnimationFrame(animate);
 }
 
 function initializeSong(nextSong: Song) {
   cancelAnimationFrame(animationFrame);
   song = nextSong;
-  const data = player.getLyricFrames() as { frames?: LyricFrame[]; lyricGroups?: LyricNodeGroup[] };
-  frames = [...(data?.frames ?? [])].sort((a, b) => a.time - b.time);
+  const data = player.getLyricFrames() as {
+    frames?: LyricFrame[];
+    lyricGroups?: LyricNodeGroup[];
+  };
+  frames = [...(data?.frames ?? [])].sort(
+    (a, b) => a.time - b.time,
+  );
+
   lyricGroups = data?.lyricGroups ?? [];
-  fontFamily = (Store.getStore("settings.lyrics.font") as string) || "Arial, sans-serif";
-  unfilledColor = SettingsManager.instance().getLyricOutlineColor();
-  filledColor = SettingsManager.instance().getLyricFilledColor();
+  fontFamily =
+    (Store.getStore("settings.lyrics.font") as string) ||
+    "Arial, sans-serif";
+  unfilledColor =
+    SettingsManager.instance().getLyricOutlineColor();
+  filledColor =
+    SettingsManager.instance().getLyricFilledColor();
+  countdownMode =
+    SettingsManager.instance().getLyricCountdownMode();
   resetTimeline();
   rebuildScene();
   animate();
@@ -266,8 +386,12 @@ function handleSongStopped() {
 
 function resizeCanvas() {
   if (!canvasHost.value || !stage) return;
-  const { width, height } = canvasHost.value.getBoundingClientRect();
-  stage.size({ width: Math.max(1, width), height: Math.max(1, height) });
+  const { width, height } =
+    canvasHost.value.getBoundingClientRect();
+  stage.size({
+    width: Math.max(1, width),
+    height: Math.max(1, height),
+  });
   rebuildScene();
 }
 
@@ -276,17 +400,27 @@ watch(locale, rebuildScene);
 onMounted(() => {
   if (!canvasHost.value) return;
   mounted = true;
-  stage = new Konva.Stage({ container: canvasHost.value, width: 1, height: 1, listening: false });
+  stage = new Konva.Stage({
+    container: canvasHost.value,
+    width: 1,
+    height: 1,
+    listening: false,
+  });
+
   layer = new Konva.Layer({ listening: false });
   stage.add(layer);
+
   resizeObserver = new ResizeObserver(resizeCanvas);
   resizeObserver.observe(canvasHost.value);
   resizeCanvas();
+
   globalEvent.on("player_song_played", handleSongPlay);
   globalEvent.on("player_song_stopped", handleSongStopped);
+
   const current = player.getPlayingSong();
   if (current) initializeSong(current);
-  void document.fonts.ready.then(() => {
+
+  document.fonts.ready.then(() => {
     if (mounted) rebuildScene();
   });
 });

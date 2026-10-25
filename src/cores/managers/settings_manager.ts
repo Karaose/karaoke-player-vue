@@ -1,4 +1,5 @@
 import { Store } from "src/cores/store";
+import { normalizeCountdownMode, type CountdownMode } from "../player/countdown";
 
 export class SettingsManager {
   private static _instance: SettingsManager;
@@ -65,6 +66,14 @@ export class SettingsManager {
 
   public getLyricOutlineColor(): string {
     return (this.getSetting("settings.lyrics.outlineColor") as string) || "#ffffff";
+  }
+
+  public getLyricCountdownMode(): CountdownMode {
+    return normalizeCountdownMode(this.getSetting("settings.lyrics.countdownMode"));
+  }
+
+  public setLyricCountdownMode(value: CountdownMode) {
+    this.setSetting("settings.lyrics.countdownMode", normalizeCountdownMode(value));
   }
 
   public getProjectAsset(kind: "bg" | "title" | "waiting"): string | null {
