@@ -22,6 +22,7 @@
             <q-tab name="sounds" icon="volume_up" :label="t('settings.sounds.tab')" no-caps />
             <q-tab name="locales" icon="translate" :label="t('settings.locales')" no-caps />
             <q-tab name="lyrics" icon="lyrics" :label="t('settings.lyrics.tab')" no-caps />
+            <q-tab name="online" icon="travel_explore" :label="t('settings.online.tab')" no-caps />
             <q-tab
               name="directories"
               icon="folder_open"
@@ -53,6 +54,10 @@
               <h6>{{ t("settings.directories.tab") }}</h6>
               <SettingsDirectories />
             </q-tab-panel>
+            <q-tab-panel name="online">
+              <h6>{{ t("settings.online.tab") }}</h6>
+              <SettingsOnline />
+            </q-tab-panel>
           </q-tab-panels>
         </div>
         <footer class="settings-hints">
@@ -72,7 +77,7 @@ export const settingsPopupKey: InjectionKey<Ref<(() => void) | null>> = Symbol("
 </script>
 
 <script setup lang="ts">
-import { nextTick, onMounted, onBeforeUnmount, provide, ref } from "vue";
+import { nextTick, onMounted, onBeforeUnmount, provide, ref, watch } from "vue";
 import KeyboardLabel from "src/commons/KeyboardLabel.vue";
 import { useI18n } from "vue-i18n";
 import SettingsDirectories from "./SettingsDirectories.vue";
@@ -80,11 +85,16 @@ import SettingsLanguages from "./SettingsLanguages.vue";
 import SettingsLyrics from "./SettingsLyrics.vue";
 import SettingsGeneral from "./SettingsGeneral.vue";
 import SettingsSounds from "./SettingsSounds.vue";
+import SettingsOnline from "./SettingsOnline.vue";
 
+const props = defineProps<{ initialTab?: string }>();
 const open = defineModel<boolean>({ required: true });
 const emit = defineEmits<{ closed: [] }>();
 const { t } = useI18n();
 const activeTab = ref("general");
+watch([() => props.initialTab, () => open.value], ([tab, isOpen]) => {
+  if (isOpen && tab && ['general', 'sounds', 'locales', 'lyrics', 'directories', 'online'].includes(tab)) activeTab.value = tab;
+}, { immediate: true });
 const settingsRoot = ref<HTMLElement>();
 const closePopup = ref<(() => void) | null>(null);
 provide(settingsPopupKey, closePopup);

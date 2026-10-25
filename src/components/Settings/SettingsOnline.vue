@@ -1,0 +1,81 @@
+<template>
+  <form class="settings-online" @submit.prevent="save">
+    <div class="setting-row">
+      <label class="label">{{ t('settings.online.provider') }}</label>
+      <SettingsSelect v-model="provider" :options="providers" emit-value map-options outlined dense dark
+        class="font-choice" :aria-label="t('settings.online.provider')" @update:model-value="status = ''" />
+    </div>
+    <template v-if="provider === 'youtube'">
+      <label for="youtube-api-key">{{ t('settings.online.api_key') }}</label>
+      <input id="youtube-api-key" v-model="apiKey" data-settings-text type="password" autocomplete="new-password"
+        spellcheck="false" autocapitalize="none" @input="status = ''" />
+      <p>{{ t('settings.online.key_hint') }}</p>
+    </template>
+    <template v-else>
+      <label for="online-json-endpoint">{{ t('settings.online.endpoint') }}</label>
+      <input id="online-json-endpoint" v-model="endpoint" data-settings-text type="text" spellcheck="false"
+        autocapitalize="none" :placeholder="endpointExample" @input="status = ''" />
+      <p>{{ t('settings.online.endpoint_hint', { placeholder: queryPlaceholder }) }}</p>
+      <p>{{ t('settings.online.format_hint') }}</p>
+      <pre>{{ formatExample }}</pre>
+    </template>
+    <div><q-btn type="submit" no-caps color="light-green-4" text-color="black" :label="t('settings.online.save')" /></div>
+    <p v-if="status" role="status" :class="{ 'online-settings-error': failed }">{{ status }}</p>
+  </form>
+</template>
+
+<script setup lang="ts">
+import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { SettingsManager } from 'src/cores/managers/settings_manager';
+import { validateSearchSettings } from 'src/cores/online_karaoke/youtube_search';
+import SettingsSelect from './SettingsSelect.vue';
+
+const { t } = useI18n();
+const settings = SettingsManager.instance();
+const saved = settings.getOnlineSearchSettings();
+const provider = ref(saved.provider);
+const apiKey = ref(saved.apiKey);
+const endpoint = ref(saved.endpoint);
+const status = ref('');
+const failed = ref(false);
+const providers = computed(() => [
+  { label: t('settings.online.youtube'), value: 'youtube' },
+  { label: t('settings.online.json'), value: 'json' },
+]);
+const endpointExample = 'https://example.com/search?q={{query}}';
+const queryPlaceholder = '{{query}}';
+const formatExample = JSON.stringify([{
+  title: 'Song title — Karaoke',
+  description: 'Instrumental with lyrics',
+  link: 'https://www.youtube.com/watch?v=j_iOQhBmoqY',
+  thumbnail: 'https://i.ytimg.com/vi/j_iOQhBmoqY/hqdefault.jpg',
+  channel: 'Channel name',
+  duration: '4:21',
+}], null, 2);
+
+function save() {
+  try {
+    const value = { provider: provider.value, apiKey: apiKey.value, endpoint: endpoint.value };
+    validateSearchSettings(value);
+    settings.setOnlineSearchSettings(value);
+    failed.value = false;
+    status.value = t('settings.online.saved');
+  } catch (error) {
+    failed.value = true;
+    const code = error instanceof Error ? error.message : '';
+    status.value = t(code === 'API_KEY_REQUIRED' ? 'settings.online.key_required'
+      : code === 'QUERY_PLACEHOLDER_REQUIRED' ? 'settings.online.placeholder_required' : 'settings.online.invalid_endpoint', { placeholder: '{{query}}' });
+  }
+}
+</script>
+
+<style scoped lang="scss">
+.settings-online {
+  display: flex; flex-direction: column; gap: 12px;
+  input { min-width: 0; width: 100%; padding: 10px 12px; border: 1px solid #62656d; border-radius: 4px; background: #303239; color: inherit; font: inherit; }
+  p { margin: 0; font-size: 13px; color: #b7b8be; }
+  pre { max-width: 100%; margin: 0; padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; border-radius: 4px; background: #202126; font-size: 11px; }
+  .online-settings-error { color: #ffb6bd; }
+}
+</style>

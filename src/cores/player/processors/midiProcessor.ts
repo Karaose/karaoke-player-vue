@@ -42,7 +42,7 @@ export class KaraokePlayerMidiProcessor implements IKaraokePlayerProcessor {
       {
         skipToFirstNoteOn: false,
         autoPlay: false,
-      }
+      },
     );
     this.sequencer.loop = false;
 
@@ -52,11 +52,18 @@ export class KaraokePlayerMidiProcessor implements IKaraokePlayerProcessor {
     this.totalTime = midi.duration + 1;
 
     const orgTracks = midi.tracks.flat();
-    const tracks = orgTracks.sort((a: any, b: any) => a.ticks - b.ticks);
+    const tracks = orgTracks.sort(
+      (a: any, b: any) => a.ticks - b.ticks,
+    );
 
     this.events = tracks.map((track: any, id: number) => {
-      const data = Array.from(new Uint8Array(track.messageData));
-      const mergedArray = [track.messageStatusByte, ...data];
+      const data = Array.from(
+        new Uint8Array(track.messageData),
+      );
+      const mergedArray = [
+        track.messageStatusByte,
+        ...data,
+      ];
       return {
         id: id,
         statusByte: track.messageStatusByte,
@@ -77,7 +84,9 @@ export class KaraokePlayerMidiProcessor implements IKaraokePlayerProcessor {
       return;
     }
 
-    this.events.forEach((event) => (event.available = true));
+    this.events.forEach(
+      (event) => (event.available = true),
+    );
     this.accumulatedPausedTime = 0;
     this.startTimestamp = Date.now();
     this.isPlaying = true;
@@ -103,7 +112,8 @@ export class KaraokePlayerMidiProcessor implements IKaraokePlayerProcessor {
     if (!this.isPlaying || !this.isPaused) return;
 
     if (this.pauseTimestamp) {
-      this.accumulatedPausedTime += Date.now() - this.pauseTimestamp;
+      this.accumulatedPausedTime +=
+        Date.now() - this.pauseTimestamp;
       this.pauseTimestamp = null;
     }
 
@@ -138,7 +148,11 @@ export class KaraokePlayerMidiProcessor implements IKaraokePlayerProcessor {
 
     try {
       for (let channel = 0; channel < 16; channel++) {
-        this.synth.sendMessage([0xb0 + channel, 0x7b, 0x00]);
+        this.synth.sendMessage([
+          0xb0 + channel,
+          0x7b,
+          0x00,
+        ]);
       }
     } catch (error) {
       console.error("Error sending all notes off:", error);
@@ -157,10 +171,18 @@ export class KaraokePlayerMidiProcessor implements IKaraokePlayerProcessor {
   }
 
   private updateFrame() {
-    if (!this.startTimestamp || !this.isPlaying || this.isPaused) return;
+    if (
+      !this.startTimestamp ||
+      !this.isPlaying ||
+      this.isPaused
+    )
+      return;
 
     const currentTime =
-      ((Date.now() - this.startTimestamp - this.accumulatedPausedTime) / 1000) *
+      ((Date.now() -
+        this.startTimestamp -
+        this.accumulatedPausedTime) /
+        1000) *
       this.speed;
 
     if (!this.synth) return;
@@ -171,12 +193,17 @@ export class KaraokePlayerMidiProcessor implements IKaraokePlayerProcessor {
           this.synth.sendMessage(event.message);
           event.available = false;
         } catch (error) {
-          console.error("Error sending MIDI message:", error);
+          console.error(
+            "Error sending MIDI message:",
+            error,
+          );
         }
       }
     }
 
-    const allEventsProcessed = this.events.every((event) => !event.available);
+    const allEventsProcessed = this.events.every(
+      (event) => !event.available,
+    );
     if (allEventsProcessed) {
       this.stop();
     }
@@ -192,15 +219,24 @@ export class KaraokePlayerMidiProcessor implements IKaraokePlayerProcessor {
       return;
     }
 
-    if (this.isPlaying && !this.isPaused && this.startTimestamp) {
+    if (
+      this.isPlaying &&
+      !this.isPaused &&
+      this.startTimestamp
+    ) {
       const currentTime = this.getCurrentPlaybackTime();
       this.accumulatedPausedTime =
-        Date.now() - this.startTimestamp - (currentTime * 1000) / this.speed;
-      this.startTimestamp = Date.now() - (currentTime * 1000) / speed;
+        Date.now() -
+        this.startTimestamp -
+        (currentTime * 1000) / this.speed;
+      this.startTimestamp =
+        Date.now() - (currentTime * 1000) / speed;
     }
 
     this.speed = speed;
-    globalEvent.emit("player_song_speed_changed", { speed });
+    globalEvent.emit("player_song_speed_changed", {
+      speed,
+    });
   }
 
   public getSong(): Song | null {
@@ -231,7 +267,10 @@ export class KaraokePlayerMidiProcessor implements IKaraokePlayerProcessor {
     if (!this.isPlaying) return 0;
 
     return (
-      ((Date.now() - this.startTimestamp - this.accumulatedPausedTime) / 1000) *
+      ((Date.now() -
+        this.startTimestamp -
+        this.accumulatedPausedTime) /
+        1000) *
       this.speed
     );
   }

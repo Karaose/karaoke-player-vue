@@ -20,32 +20,51 @@ const currentDir = fileURLToPath(new URL(".", import.meta.url));
 
 let mainWindow: BrowserWindow | undefined;
 
+function setupYoutubeEmbedReferrer(ses: Electron.Session) {
+  ses.webRequest.onBeforeSendHeaders(
+    { urls: ["https://www.youtube.com/embed/*", "https://www.youtube-nocookie.com/embed/*"] },
+    (details, callback) => {
+      const headers = { ...details.requestHeaders };
+      const refererKey = Object.keys(headers).find((key) => key.toLowerCase() === "referer");
+      const referer = refererKey ? headers[refererKey] : undefined;
+      if (
+        mainWindow &&
+        details.webContentsId === mainWindow.webContents.id &&
+        (!referer || referer.startsWith("file:"))
+      ) {
+        // Packaged file:// pages have no HTTP referrer. Identify the app with
+        // the same application ID configured in quasar.config.ts.
+        if (refererKey) delete headers[refererKey];
+        headers.Referer = "https://karaoke-player/";
+      }
+      callback({ requestHeaders: headers });
+    },
+  );
+}
+
 //TODO: Any smart person can help me with video not loopable with this URL variant?
 function setupCustomProtocol(session: any) {
-  session.protocol.registerFileProtocol(
-    "kasset",
-    (request: ProtocolRequest, callback: any) => {
-      const filePath = request.url.replace("kasset://", "");
-      const decodedPath = decodeURIComponent(filePath);
-      try {
-        const resolvedPath = path.resolve(decodedPath);
-        if (fs.existsSync(resolvedPath)) {
-          const contentType = getContentType(resolvedPath);
-          const callbackResponse = {
-            statusCode: 206,
-            path: resolvedPath,
-            mimeType: contentType,
-          };
-          callback(callbackResponse);
-        } else {
-          callback({ error: -6 });
-        }
-      } catch (error) {
-        console.error("Error handling kasset protocol:", error);
-        callback({ error: -2 });
+  session.protocol.registerFileProtocol("kasset", (request: ProtocolRequest, callback: any) => {
+    const filePath = request.url.replace("kasset://", "");
+    const decodedPath = decodeURIComponent(filePath);
+    try {
+      const resolvedPath = path.resolve(decodedPath);
+      if (fs.existsSync(resolvedPath)) {
+        const contentType = getContentType(resolvedPath);
+        const callbackResponse = {
+          statusCode: 206,
+          path: resolvedPath,
+          mimeType: contentType,
+        };
+        callback(callbackResponse);
+      } else {
+        callback({ error: -6 });
       }
+    } catch (error) {
+      console.error("Error handling kasset protocol:", error);
+      callback({ error: -2 });
     }
-  );
+  });
 }
 
 function getContentType(filePath: string) {
@@ -81,17 +100,10 @@ async function createWindow(partition: string) {
         currentDir,
         path.join(
           process.env.QUASAR_ELECTRON_PRELOAD_FOLDER,
-          "electron-preload" + process.env.QUASAR_ELECTRON_PRELOAD_EXTENSION
-        )
+          "electron-preload" + process.env.QUASAR_ELECTRON_PRELOAD_EXTENSION,
+        ),
       ),
     },
-  });
-
-  mainWindow.webContents.on("before-input-event", (event, input) => {
-    if (input.key === "F11") {
-      event.preventDefault();
-      mainWindow?.setFullScreen(!mainWindow?.isFullScreen());
-    }
   });
 
   mainWindow.setMenu(null);
@@ -123,6 +135,7 @@ app.whenReady().then(() => {
   const ses = session.fromPartition(partition);
 
   setupCustomProtocol(ses);
+  setupYoutubeEmbedReferrer(ses);
   createWindow(partition);
 });
 

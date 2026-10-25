@@ -9,6 +9,9 @@
   "scripts": {
     "test": "echo \"No test specified\" && exit 0",
     "test:lyrics": "electron tests/lyric-canvas.test.cjs",
+    "test:online": "node --test tests/youtube-search.test.mjs",
+    "test:online-ui": "electron tests/online-karaoke-ui.test.cjs",
+    "test:online-live": "electron tests/videojs-live-smoke.cjs",
     "dev": "quasar dev",
     "build": "quasar build",
     "postinstall": "quasar prepare"
@@ -21,6 +24,8 @@
     "@capawesome/capacitor-file-picker": "^7.2.0",
     "@quasar/extras": "^1.16.4",
     "@sindresorhus/transliterate": "^1.6.0",
+    "@videojs/html": "10.2.0",
+    "@videojs/youtube-video": "10.2.0",
     "howler": "^2.2.4",
     "konva": "^10.9.0",
     "quasar": "^2.16.0",

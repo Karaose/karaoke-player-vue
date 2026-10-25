@@ -31,7 +31,7 @@ export default defineConfig((ctx) => {
       // 'line-awesome',
       // 'roboto-font-latin-ext', // this or either 'roboto-font', NEVER both!
 
-      'roboto-font', // optional, you are not bound to it
+      // 'roboto-font', // optional, you are not bound to it
       'material-icons', // optional, you are not bound to it
     ],
 
@@ -65,7 +65,13 @@ export default defineConfig((ctx) => {
       // distDir: 'dist/capacitor',
 
       // extendViteConf (viteConf) {},
-      // viteVuePluginOptions: {},
+      viteVuePluginOptions: {
+        template: {
+          compilerOptions: {
+            isCustomElement: (tag: string) => ['video-player', 'video-skin', 'youtube-video'].includes(tag),
+          },
+        },
+      },
 
       vitePlugins: [
         ['@intlify/unplugin-vue-i18n/vite', {

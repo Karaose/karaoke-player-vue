@@ -22,7 +22,7 @@ export interface PianoKey {
 
 export class JudgementParser {
   public static async getJudgementsFromSong(
-    song: Song
+    song: Song,
   ): Promise<JudgementNode[]> {
     try {
       if (isPlatformPhone()) {
@@ -34,21 +34,30 @@ export class JudgementParser {
           encoding: Encoding.UTF8,
         });
 
-        const judgements: JudgementNode[] = JSON.parse(lfile.data as string);
+        const judgements: JudgementNode[] = JSON.parse(
+          lfile.data as string,
+        );
         return judgements;
       } else if (isPlatformDesktop()) {
         const file = await window.electronAPI.readTextFile(
-          song.getParentFolder() + "\\" + song.getJudgementPath()
+          song.getParentFolder() +
+            "\\" +
+            song.getJudgementPath(),
         );
         if (!file) {
           return [];
         }
 
-        const judgements: JudgementNode[] = JSON.parse(file.content);
+        const judgements: JudgementNode[] = JSON.parse(
+          file.content,
+        );
         return judgements;
       }
     } catch (error) {
-      console.error("Error getting judgements from song:", error);
+      console.error(
+        "Error getting judgements from song:",
+        error,
+      );
       return [];
     }
 

@@ -75,6 +75,20 @@ export class SettingsManager {
     this.setSetting("settings.directories.songsPath", value.trim() || null);
   }
 
+  public getOnlineSearchSettings(): { provider: "youtube" | "json"; apiKey: string; endpoint: string } {
+    return {
+      provider: this.getSetting("settings.online.provider") === "json" ? "json" : "youtube",
+      apiKey: (this.getSetting("settings.online.apiKey") as string) || "",
+      endpoint: (this.getSetting("settings.online.endpoint") as string) || "",
+    };
+  }
+
+  public setOnlineSearchSettings(value: { provider: "youtube" | "json"; apiKey: string; endpoint: string }) {
+    this.setSetting("settings.online.provider", value.provider);
+    this.setSetting("settings.online.apiKey", value.apiKey.trim() || null);
+    this.setSetting("settings.online.endpoint", value.endpoint.trim() || null);
+  }
+
   public setLyricOutlineColor(value: string) {
     this.setSetting("settings.lyrics.outlineColor", value);
   }

@@ -17,7 +17,9 @@ export class KaraokePlayerAudioProcessor implements IKaraokePlayerProcessor {
     this.song = song;
 
     // Create audio blob from file buffer
-    const blob = new Blob([song.fileBuffer], { type: this.getMimeType(song) });
+    const blob = new Blob([song.fileBuffer], {
+      type: this.getMimeType(song),
+    });
     const url = URL.createObjectURL(blob);
 
     this.howl = new Howl({
@@ -27,7 +29,8 @@ export class KaraokePlayerAudioProcessor implements IKaraokePlayerProcessor {
       onplay: () => {
         this.isPlaying = true;
         this.isPaused = false;
-        this.startTime = Date.now() - this.pausePosition * 1000;
+        this.startTime =
+          Date.now() - this.pausePosition * 1000;
       },
       onpause: () => {
         this.isPaused = true;
@@ -56,7 +59,8 @@ export class KaraokePlayerAudioProcessor implements IKaraokePlayerProcessor {
   }
 
   pause(): void {
-    if (!this.howl || !this.isPlaying || this.isPaused) return;
+    if (!this.howl || !this.isPlaying || this.isPaused)
+      return;
     this.howl.pause();
   }
 
@@ -70,7 +74,9 @@ export class KaraokePlayerAudioProcessor implements IKaraokePlayerProcessor {
     this.howl.stop();
     this.isPlaying = false;
     this.isPaused = false;
-    globalEvent.emit("player_song_stopped", { song: this.song });
+    globalEvent.emit("player_song_stopped", {
+      song: this.song,
+    });
   }
 
   getSpeed(): number {
@@ -81,7 +87,9 @@ export class KaraokePlayerAudioProcessor implements IKaraokePlayerProcessor {
     if (!this.howl || speed <= 0) return;
     this.speed = speed;
     this.howl.rate(speed);
-    globalEvent.emit("player_song_speed_changed", { speed });
+    globalEvent.emit("player_song_speed_changed", {
+      speed,
+    });
   }
 
   getCurrentPlaybackTime(): number {
@@ -112,7 +120,11 @@ export class KaraokePlayerAudioProcessor implements IKaraokePlayerProcessor {
   }
 
   private getMimeType(song: Song): string {
-    const ext = song.getSongPath().split(".").pop()?.toLowerCase();
+    const ext = song
+      .getSongPath()
+      .split(".")
+      .pop()
+      ?.toLowerCase();
     switch (ext) {
       case "mp3":
         return "audio/mpeg";

@@ -3,15 +3,15 @@
 </template>
 
 <script lang="ts">
-import PitchDetectorComp from 'src/components/PitchDetector/PitchDetectorComp.vue';
+import PitchDetectorComp from "src/components/PitchDetector/PitchDetectorComp.vue";
 export default {
-  name: 'PitchDetectorPage',
+  name: "PitchDetectorPage",
   components: {
-    PitchDetectorComp
+    PitchDetectorComp,
   },
 
   setup() {
     return {};
-  }
+  },
 };
 </script>

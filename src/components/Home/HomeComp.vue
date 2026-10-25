@@ -27,7 +27,7 @@
         <p>{{ $t("title.credits") }}</p>
       </div>
     </div>
-    <SettingsComp v-model="showSettings" @closed="focusButton" />
+    <SettingsComp v-model="showSettings" :initial-tab="settingsTab" @closed="focusButton" />
     <q-dialog v-model="showEditSongs" @hide="focusButton">
       <q-card
         dark
@@ -74,6 +74,7 @@ export default defineComponent({
     const router = useRouter();
     const route = useRoute();
     const showSettings = ref(false);
+    const settingsTab = ref('');
     const showEditSongs = ref(false);
     const closeEditSongs = (event: KeyboardEvent) => {
       if (!event.repeat) {
@@ -87,9 +88,11 @@ export default defineComponent({
       },
       (value) => {
         if (value === "open") {
+          settingsTab.value = typeof route.query.settingsTab === 'string' ? route.query.settingsTab : '';
           showSettings.value = true;
           const query = { ...route.query };
           delete query.settings;
+          delete query.settingsTab;
           void router.replace({ query });
         }
       },
@@ -108,6 +111,11 @@ export default defineComponent({
         label: "play_songs",
         action: () => router.push("/player"),
         to: "/player",
+      },
+      {
+        label: "online_karaoke",
+        action: () => router.push("/online-karaoke"),
+        to: "/online-karaoke",
       },
       {
         label: "edit_songs",
@@ -199,6 +207,7 @@ export default defineComponent({
     return {
       bg,
       showSettings,
+      settingsTab,
       showEditSongs,
       closeEditSongs,
       focusButton,

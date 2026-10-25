@@ -38,22 +38,26 @@ export interface LyricFrame {
 }
 
 export class LyricParser {
-  public static async parseLyricFramesFromSong(song: Song): Promise<{
+  public static async parseLyricFramesFromSong(
+    song: Song,
+  ): Promise<{
     lyricGroups: LyricNodeGroup[];
     frames: LyricFrame[];
   }> {
     let fileContent: string | null = null;
     if (isPlatformPhone()) {
       let lfile = await Filesystem.readFile({
-        path: song.getParentFolder() + "/" + song.getLyricPath() as string,
+        path: (song.getParentFolder() +
+          "/" +
+          song.getLyricPath()) as string,
         directory: Directory.External,
         encoding: Encoding.UTF8,
       });
-      console.log(lfile)
+      console.log(lfile);
       fileContent = lfile.data as string;
     } else if (isPlatformDesktop()) {
       const file = await window.electronAPI.readTextFile(
-        song.getParentFolder() + "\\" + song.getLyricPath()
+        song.getParentFolder() + "\\" + song.getLyricPath(),
       );
 
       if (file) {
@@ -66,8 +70,12 @@ export class LyricParser {
     }
 
     try {
-      const lyricGroups: LyricNodeGroup[] = JSON.parse(fileContent);
-      const frames = this.createLyricFrames(song, lyricGroups);
+      const lyricGroups: LyricNodeGroup[] =
+        JSON.parse(fileContent);
+      const frames = this.createLyricFrames(
+        song,
+        lyricGroups,
+      );
 
       return { lyricGroups, frames };
     } catch (e) {
@@ -78,7 +86,7 @@ export class LyricParser {
 
   private static createLyricFrames(
     song: Song,
-    groups: LyricNodeGroup[]
+    groups: LyricNodeGroup[],
   ): LyricFrame[] {
     const frames: LyricFrame[] = [];
 
@@ -96,7 +104,8 @@ export class LyricParser {
           title: song.getTitle() || "Unknown title",
           artist: song.getArtist() || "Unknown artist",
           charter: song.getCharter() || "Unknown charter",
-          lyricist: song.getLyricist() || "Unknown lyricist",
+          lyricist:
+            song.getLyricist() || "Unknown lyricist",
         },
         available: true,
       });
@@ -121,7 +130,11 @@ export class LyricParser {
       })
       .map((g) => g[0]?.s || 0);
 
-    for (let i = 0; i < countdownableGroups.length; i += 1) {
+    for (
+      let i = 0;
+      i < countdownableGroups.length;
+      i += 1
+    ) {
       for (let j = 3; j >= 0; j -= 1) {
         frames.push({
           type: "countdown",
@@ -165,9 +178,11 @@ export class LyricParser {
         continue;
       }
 
-      const prevGroupEndTime = prevGroup[prevGroup.length - 1]?.e || 0;
+      const prevGroupEndTime =
+        prevGroup[prevGroup.length - 1]?.e || 0;
       const currentGroupStartTime = currentGroup[0]?.s || 0;
-      const timeDiff = currentGroupStartTime - prevGroupEndTime;
+      const timeDiff =
+        currentGroupStartTime - prevGroupEndTime;
 
       // Handle cooldown between groups
       if (timeDiff > 8) {
@@ -207,7 +222,9 @@ export class LyricParser {
       } else {
         const transitionTime =
           prevGroup[0]?.s +
-          (prevGroup[prevGroup.length - 1]?.e - prevGroup[0]?.s) / 2;
+          (prevGroup[prevGroup.length - 1]?.e -
+            prevGroup[0]?.s) /
+            2;
 
         if (!flipped) {
           frames.push({
