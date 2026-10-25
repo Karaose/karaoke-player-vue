@@ -79,7 +79,7 @@
     </div>
 
     <footer class="remote-hints">
-      <KeyboardLabel icon="drag_pan" :label="t('pitch_detector.remote.navigate')" />
+      <KeyboardLabel :icons="['keyboard_arrow_left', 'keyboard_arrow_right', 'keyboard_arrow_up', 'keyboard_arrow_down']" :label="t('pitch_detector.remote.navigate')" />
       <KeyboardLabel key-label="OK" :label="t('pitch_detector.remote.select')" />
       <KeyboardLabel icon="arrow_back" :label="t('pitch_detector.buttons.back')" />
     </footer>

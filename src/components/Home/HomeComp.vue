@@ -1,5 +1,5 @@
 <template>
-  <div class="home-comp" @keydown="handleKeyDown" tabindex="0" ref="homeComp">
+  <div class="home-comp" tabindex="0" ref="homeComp">
     <div class="background">
       <video :src="bg" autoplay loop muted playsinline />
     </div>
@@ -62,6 +62,8 @@ import { AppManager } from "src/cores/managers/app_manager";
 import { useRoute, useRouter } from "vue-router";
 import SettingsComp from "../Settings/SettingsComp.vue";
 import KeyboardLabel from "src/commons/KeyboardLabel.vue";
+import { remoteKey } from "src/cores/utils/remote_key";
+import type { QBtn } from "quasar";
 
 export default defineComponent({
   name: "HomeComp",
@@ -99,7 +101,7 @@ export default defineComponent({
       { immediate: true },
     );
     const selectedIndex = ref(0);
-    const buttons = ref<HTMLElement[]>([]);
+    const buttons = ref<QBtn[]>([]);
     const homeComp = ref<HTMLElement | null>(null);
 
     const quitApp = () => {
@@ -152,22 +154,38 @@ export default defineComponent({
         return;
       }
 
-      switch (event.key) {
+      switch (remoteKey(event)) {
+        case "ArrowLeft":
         case "ArrowUp":
           event.preventDefault();
+          event.stopImmediatePropagation();
+          consumedKeys.add(event.code || event.key);
           selectedIndex.value = Math.max(0, selectedIndex.value - 1);
           focusButton();
           break;
+        case "ArrowRight":
         case "ArrowDown":
           event.preventDefault();
+          event.stopImmediatePropagation();
+          consumedKeys.add(event.code || event.key);
           selectedIndex.value = Math.min(btnObj.length - 1, selectedIndex.value + 1);
           focusButton();
           break;
         case "Enter":
           event.preventDefault();
+          event.stopImmediatePropagation();
+          consumedKeys.add(event.code || event.key);
           if (event.repeat) return;
-          btnObj[selectedIndex.value].action();
+          btnObj[selectedIndex.value]?.action();
           break;
+      }
+    };
+
+    const consumedKeys = new Set<string>();
+    const handleKeyUp = (event: KeyboardEvent) => {
+      if (consumedKeys.delete(event.code || event.key)) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
       }
     };
 
@@ -183,24 +201,28 @@ export default defineComponent({
     const focusButton = () => {
       nextTick(() => {
         if (buttons.value[selectedIndex.value]) {
-          (buttons.value[selectedIndex.value] as HTMLElement).focus();
+          (buttons.value[selectedIndex.value]?.$el as HTMLElement)?.focus();
         }
       });
     };
 
     onMounted(() => {
+      window.addEventListener("keydown", handleKeyDown, true);
+      window.addEventListener("keyup", handleKeyUp, true);
       playTitleMusic();
       if (homeComp.value && !showSettings.value) {
         homeComp.value.focus();
       }
       nextTick(() => {
         if (buttons.value.length > 0 && !showSettings.value) {
-          (buttons.value[0] as HTMLElement).focus();
+          (buttons.value[0]?.$el as HTMLElement)?.focus();
         }
       });
     });
 
     onUnmounted(() => {
+      window.removeEventListener("keydown", handleKeyDown, true);
+      window.removeEventListener("keyup", handleKeyUp, true);
       AudioManager.instance().stopHomeMusic();
     });
 

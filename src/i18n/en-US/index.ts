@@ -35,6 +35,8 @@ export default {
       "This video could not be played here. The uploader may have disabled embedding, or YouTube may require verification. Please try another result.",
     back_to_results: "Back to results",
     toggle_play: "Play / pause",
+    seek: "Seek",
+    volume: "Volume",
     seek_volume: "Left/right: seek - Up/down: volume",
     mute: "Mute / unmute",
     navigate: "Browse results",

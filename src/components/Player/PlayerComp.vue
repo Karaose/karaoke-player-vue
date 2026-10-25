@@ -1,28 +1,54 @@
 <template>
   <div class="player-comp">
-    <div v-if="showLoading" class="loading-container">
+    <div
+      v-if="showLoading"
+      class="loading-container"
+    >
       <PlayerLoading />
     </div>
-    <div class="content-container" v-if="!showLoading">
+    <div
+      class="content-container"
+      v-if="!showLoading"
+    >
       <PlayerBackground />
       <div class="run-view">
         <PlayerPitchDetector />
-        <PlayerSongFinder v-if="showSongFinder" @close="closeSongFinder" />
+        <PlayerSongFinder
+          v-if="showSongFinder"
+          @close="closeSongFinder"
+        />
         <div class="content">
           <PlayerSongQueueBar />
           <div>
-            <PlayerSongSelector :disabled="showExitDialog || showSongFinder || showLyricViewer || showScoreView" />
+            <PlayerSongSelector
+              :disabled="
+                showExitDialog ||
+                showSongFinder ||
+                showLyricViewer ||
+                showScoreView
+              "
+            />
           </div>
           <div>
             <PlayerSongLyrics />
           </div>
         </div>
-        <PlayerLyricViewer v-if="showLyricViewer" @close="closeLyricViewer" />
+        <PlayerLyricViewer
+          v-if="showLyricViewer"
+          @close="closeLyricViewer"
+        />
       </div>
-      <div class="score-view" v-if="showScoreView">
+      <div
+        class="score-view"
+        v-if="showScoreView"
+      >
         <PlayerScoreView :score="currentScore" />
       </div>
-      <ConfirmExit v-if="showExitDialog" @confirm="handleConfirm" @cancel="closeExitDialog" />
+      <ConfirmExit
+        v-if="showExitDialog"
+        @confirm="handleConfirm"
+        @cancel="closeExitDialog"
+      />
       <footer
         v-if="
           showKeyboardHints &&
@@ -34,14 +60,38 @@
         class="player-keyboard-hints"
         :aria-label="$t('player.shortcuts.controls')"
       >
-        <KeyboardLabel key-label="0–9" :label="$t('player.shortcuts.song_number')" />
-        <KeyboardLabel icon="keyboard_return" :label="$t('player.shortcuts.queue_song')" />
-        <KeyboardLabel key-label="F" :label="$t('player.shortcuts.find_song')" />
-        <KeyboardLabel key-label="X" :label="$t('player.shortcuts.speed')" />
-        <KeyboardLabel key-label="N" :label="$t('player.shortcuts.next_song')" />
-        <KeyboardLabel key-label="L" :label="$t('player.shortcuts.lyrics')" />
-        <KeyboardLabel key-label="J" :label="$t('player.shortcuts.judgement')" />
-        <KeyboardLabel key-label="Esc" :label="$t('player.shortcuts.exit')" />
+        <KeyboardLabel
+          key-label="0–9"
+          :label="$t('player.shortcuts.song_number')"
+        />
+        <KeyboardLabel
+          icon="keyboard_return"
+          :label="$t('player.shortcuts.queue_song')"
+        />
+        <KeyboardLabel
+          key-label="F"
+          :label="$t('player.shortcuts.find_song')"
+        />
+        <KeyboardLabel
+          key-label="X"
+          :label="$t('player.shortcuts.speed')"
+        />
+        <KeyboardLabel
+          key-label="N"
+          :label="$t('player.shortcuts.next_song')"
+        />
+        <KeyboardLabel
+          key-label="L"
+          :label="$t('player.shortcuts.lyrics')"
+        />
+        <KeyboardLabel
+          key-label="J"
+          :label="$t('player.shortcuts.judgement')"
+        />
+        <KeyboardLabel
+          key-label="Esc"
+          :label="$t('player.shortcuts.exit')"
+        />
       </footer>
     </div>
   </div>
@@ -66,6 +116,12 @@ import PlayerPitchDetector from "./PlayerPitchDetector.vue";
 import PlayerScoreView from "./PlayerScoreView.vue";
 import { Song } from "src/cores/player/obj/song";
 import KeyboardLabel from "src/commons/KeyboardLabel.vue";
+import { remoteKey } from "src/cores/utils/remote_key";
+import { App } from "@capacitor/app";
+import {
+  Capacitor,
+  type PluginListenerHandle,
+} from "@capacitor/core";
 
 export default {
   name: "PlayerComp",
@@ -84,6 +140,10 @@ export default {
   },
   setup() {
     const router = useRouter();
+    let androidBackListener:
+      | PluginListenerHandle
+      | undefined;
+    let alive = true;
     const showExitDialog = ref(false);
     const showLoading = ref(false);
     const showSongFinder = ref(false);
@@ -104,7 +164,12 @@ export default {
       }, 3000);
     };
 
-    let scoreTimeout: string | number | NodeJS.Timeout | null | undefined = null;
+    let scoreTimeout:
+      | string
+      | number
+      | NodeJS.Timeout
+      | null
+      | undefined = null;
     const SCORE_TIMER = 7000; //Hide after 7 seconds
 
     const openExitDialog = () => {
@@ -144,7 +209,13 @@ export default {
       showLyricViewer.value = !showLyricViewer.value;
     };
 
-    const handleSongStopped = ({ song, interrupted }: { song: Song; interrupted: boolean }) => {
+    const handleSongStopped = ({
+      song,
+      interrupted,
+    }: {
+      song: Song;
+      interrupted: boolean;
+    }) => {
       if (!interrupted) {
         currentScore.value = Player.instance().getScore();
         showScoreView.value = true;
@@ -166,20 +237,27 @@ export default {
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      // showNotification('Key Pressed: ' + e.key, 'info');
-      if (showExitDialog.value || showSongFinder.value || showLyricViewer.value) {
-        if (e.key === "Escape" && showExitDialog.value) {
-          closeExitDialog();
-        }
+      if (e.defaultPrevented) return;
+      const key = remoteKey(e);
+      if (
+        showExitDialog.value ||
+        showSongFinder.value ||
+        showLyricViewer.value
+      ) {
         return;
       }
 
-      if (e.key === "Escape") {
-        openExitDialog();
+      if (key === "Escape") {
+        e.preventDefault();
+        if (!e.repeat) {
+          openExitDialog();
+        }
       } else if (e.key === "f" || e.key === "F") {
         openSongFinder();
       } else if (e.key === "x" || e.key === "X") {
-        const speed = Player.instance().getProcessor()?.getSpeed();
+        const speed = Player.instance()
+          .getProcessor()
+          ?.getSpeed();
         Player.instance()
           .getProcessor()
           ?.setSpeed(speed == 1 ? 3 : 1);
@@ -189,26 +267,60 @@ export default {
         toggleLyricViewer();
       } else if (e.key === "j" || e.key === "J") {
         showJudgement.value = !showJudgement.value;
-        globalEvent.emit("player_toggle_judgement", { show: showJudgement.value });
+        globalEvent.emit("player_toggle_judgement", {
+          show: showJudgement.value,
+        });
       }
     };
 
     onMounted(() => {
-      window.addEventListener("keydown", refreshKeyboardHints, true);
+      if (
+        Capacitor.isNativePlatform() &&
+        Capacitor.getPlatform() === "android"
+      ) {
+        void App.addListener("backButton", () => {
+          if (!alive) return;
+          if (showExitDialog.value) closeExitDialog();
+          else if (showSongFinder.value) closeSongFinder();
+          else if (showLyricViewer.value)
+            closeLyricViewer();
+          else openExitDialog();
+        }).then((listener) => {
+          if (alive) androidBackListener = listener;
+          else void listener.remove();
+        });
+      }
+      window.addEventListener(
+        "keydown",
+        refreshKeyboardHints,
+        true,
+      );
       window.addEventListener("keydown", handleKeyDown);
       globalEvent.on("player_load_start", handleLoadStart);
       globalEvent.on("player_load_end", handleLoadEnd);
-      globalEvent.on("player_song_stopped", handleSongStopped);
+      globalEvent.on(
+        "player_song_stopped",
+        handleSongStopped,
+      );
       Player.instance().setup();
     });
 
     onUnmounted(() => {
-      window.removeEventListener("keydown", refreshKeyboardHints, true);
+      alive = false;
+      void androidBackListener?.remove();
+      window.removeEventListener(
+        "keydown",
+        refreshKeyboardHints,
+        true,
+      );
       window.clearTimeout(hintsTimeout);
       window.removeEventListener("keydown", handleKeyDown);
       globalEvent.off("player_load_start", handleLoadStart);
       globalEvent.off("player_load_end", handleLoadEnd);
-      globalEvent.off("player_song_stopped", handleSongStopped);
+      globalEvent.off(
+        "player_song_stopped",
+        handleSongStopped,
+      );
       if (scoreTimeout) {
         clearTimeout(scoreTimeout);
       }

@@ -35,6 +35,8 @@ export default {
       "Không thể phát video tại đây. Người đăng có thể đã tắt tính năng nhúng hoặc YouTube yêu cầu xác minh. Vui lòng chọn kết quả khác.",
     back_to_results: "Về kết quả",
     toggle_play: "Phát / tạm dừng",
+    seek: "Tua",
+    volume: "Âm lượng",
     seek_volume: "Trái/phải: tua - Lên/xuống: âm lượng",
     mute: "Bật / tắt tiếng",
     navigate: "Duyệt kết quả",

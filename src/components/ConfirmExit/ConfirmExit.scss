@@ -39,3 +39,5 @@
     }
   }
 }
+.confirm-exit .btn-option:focus-visible { outline: 3px solid #d3f28a; outline-offset: 3px; background: #d3f28a; }
+.confirm-exit-hints { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 16px; font-size: 12px; }

@@ -46,8 +46,12 @@
             @click="togglePlay"
           />
           <KeyboardLabel
-            icon="drag_pan"
-            :label="t('online_karaoke.seek_volume')"
+            :icons="['keyboard_arrow_left', 'keyboard_arrow_right']"
+            :label="t('online_karaoke.seek')"
+          />
+          <KeyboardLabel
+            :icons="['keyboard_arrow_up', 'keyboard_arrow_down']"
+            :label="t('online_karaoke.volume')"
           />
           <KeyboardLabel
             key-label="M"

@@ -121,7 +121,7 @@
     </div>
 
     <footer v-if="!selectedVideo" class="online-hints">
-      <KeyboardLabel v-if="!selectedVideo" icon="drag_pan" :label="t('online_karaoke.navigate')" />
+      <KeyboardLabel v-if="!selectedVideo" :icons="['keyboard_arrow_left', 'keyboard_arrow_right', 'keyboard_arrow_up', 'keyboard_arrow_down']" :label="t('online_karaoke.navigate')" />
       <KeyboardLabel
         v-if="!selectedVideo"
         icon="keyboard_return"

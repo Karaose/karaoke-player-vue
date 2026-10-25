@@ -58,7 +58,7 @@
           <button type="button" @click="applyHex">{{ t("settings.lyrics.apply") }}</button>
         </div>
         <p :id="`${inputId}-hint`">
-          <KeyboardLabel icon="drag_pan" :label="t('settings.lyrics.hex_hint')" />
+          <KeyboardLabel :icons="['keyboard_arrow_left', 'keyboard_arrow_right', 'keyboard_arrow_up', 'keyboard_arrow_down']" :label="t('settings.lyrics.hex_hint')" />
         </p>
         <p v-if="!validHex" role="status">{{ t("settings.lyrics.invalid_hex") }}</p>
       </div>

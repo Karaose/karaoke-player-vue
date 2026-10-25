@@ -61,7 +61,7 @@
           </q-tab-panels>
         </div>
         <footer class="settings-hints">
-          <KeyboardLabel icon="drag_pan" :label="t('settings.remote.navigate')" />
+          <KeyboardLabel :icons="['keyboard_arrow_left', 'keyboard_arrow_right', 'keyboard_arrow_up', 'keyboard_arrow_down']" :label="t('settings.remote.navigate')" />
           <KeyboardLabel icon="keyboard_return" :label="t('settings.remote.select')" />
           <KeyboardLabel icon="arrow_back" :label="t('settings.remote.back')" @click="goBack" />
         </footer>
