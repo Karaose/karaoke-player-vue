@@ -258,6 +258,21 @@ export class Player {
   public getProcessor() {
     return this.currentProcessor;
   }
+
+  public isPaused(): boolean {
+    return this.currentProcessor?.isPausedState() ?? false;
+  }
+
+  public setPaused(paused: boolean): void {
+    if (!this.playingSong || !this.currentProcessor?.isRunning() || this.isPaused() === paused) return;
+    if (paused) this.currentProcessor.pause();
+    else this.currentProcessor.resume();
+    globalEvent.emit("player_song_pause_changed", { paused: this.isPaused() });
+  }
+
+  public togglePause(): void {
+    this.setPaused(!this.isPaused());
+  }
   public getSynth() {
     return this.synth;
   }

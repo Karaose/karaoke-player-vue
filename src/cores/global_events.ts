@@ -15,6 +15,7 @@ interface AppEvents {
   player_song_stopped: { song: Song | null; interrupted: boolean };
   player_song_played: { song: Song | null; queueSongs: Song[] };
   player_song_speed_changed: { speed: number };
+  player_song_pause_changed: { paused: boolean };
 
   song_queue_added: {
     song: Song;

@@ -61,11 +61,13 @@ export class KaraokePlayerAudioProcessor implements IKaraokePlayerProcessor {
   pause(): void {
     if (!this.howl || !this.isPlaying || this.isPaused)
       return;
+    this.isPaused = true;
     this.howl.pause();
   }
 
   resume(): void {
     if (!this.howl || !this.isPaused) return;
+    this.isPaused = false;
     this.howl.play();
   }
 

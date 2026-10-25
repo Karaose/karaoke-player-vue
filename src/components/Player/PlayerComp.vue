@@ -48,6 +48,9 @@
       >
         <PlayerScoreView :score="currentScore" />
       </div>
+      <div v-if="paused" class="player-paused-status" role="status">
+        <q-icon name="pause" /> {{ $t('player.paused') }}
+      </div>
       <ConfirmExit
         v-if="showExitDialog"
         @confirm="handleConfirm"
@@ -65,7 +68,7 @@
         :aria-label="$t('player.shortcuts.controls')"
       >
         <KeyboardLabel
-          key-label="0–9"
+          key-label="0-9"
           :label="$t('player.shortcuts.song_number')"
         />
         <KeyboardLabel
@@ -75,6 +78,10 @@
         <KeyboardLabel
           key-label="F"
           :label="$t('player.shortcuts.find_song')"
+        />
+        <KeyboardLabel
+          key-label="P"
+          :label="$t(paused ? 'player.resume' : 'player.pause')"
         />
         <KeyboardLabel
           key-label="X"
@@ -144,6 +151,9 @@ export default {
   },
   setup() {
     const router = useRouter();
+    const paused = ref(false);
+    const onPauseChanged = (event: { paused: boolean }) => { paused.value = event.paused; };
+    const resetPause = () => { paused.value = false; };
     const microphoneActive = ref(false);
 
     let androidBackListener:
@@ -245,15 +255,22 @@ export default {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.defaultPrevented) return;
       const key = remoteKey(e);
+      const mediaKey = ["MediaPlayPause", "MediaPause", "MediaPlay"].includes(key);
       if (
-        showExitDialog.value ||
+        !mediaKey && (showExitDialog.value ||
         showSongFinder.value ||
-        showLyricViewer.value
+        showLyricViewer.value)
       ) {
         return;
       }
 
-      if (key === "Escape") {
+      if (key.toLowerCase() === "p" || mediaKey) {
+        e.preventDefault();
+        if (e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
+        if (key === "MediaPause") Player.instance().setPaused(true);
+        else if (key === "MediaPlay") Player.instance().setPaused(false);
+        else Player.instance().togglePause();
+      } else if (key === "Escape") {
         e.preventDefault();
         if (!e.repeat) {
           openExitDialog();
@@ -280,6 +297,9 @@ export default {
     };
 
     onMounted(() => {
+      globalEvent.on("player_song_pause_changed", onPauseChanged);
+      globalEvent.on("player_song_played", resetPause);
+      globalEvent.on("player_song_stopped", resetPause);
       if (
         Capacitor.isNativePlatform() &&
         Capacitor.getPlatform() === "android"
@@ -312,6 +332,9 @@ export default {
     });
 
     onUnmounted(() => {
+      globalEvent.off("player_song_pause_changed", onPauseChanged);
+      globalEvent.off("player_song_played", resetPause);
+      globalEvent.off("player_song_stopped", resetPause);
       alive = false;
       void androidBackListener?.remove();
       window.removeEventListener(
@@ -335,6 +358,7 @@ export default {
     });
 
     return {
+      paused,
       microphoneActive,
       showKeyboardHints,
       showLoading,

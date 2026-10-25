@@ -123,6 +123,13 @@ export default {
     },
   },
   player: {
+    pause: "Pause song",
+    resume: "Resume song",
+    paused: "Paused",
+    pitch_guide: {
+      "description": "Pitch detector. Completion: {completion}%",
+      "completion": "Completion: {completion}%"
+},
     microphone_active: "Microphone active",
     microphone_inactive: "Microphone unavailable or inactive",
     finder: {

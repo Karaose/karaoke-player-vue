@@ -97,7 +97,6 @@ export class KaraokePlayerMidiProcessor implements IKaraokePlayerProcessor {
   public pause() {
     if (!this.isPlaying || this.isPaused) return;
 
-    this.setSpeed(1);
     this.pauseTimestamp = Date.now();
     this.isPaused = true;
     this.sendAllNotesOff();

@@ -20,6 +20,9 @@ export function remoteKey(event: Pick<KeyboardEvent, "key" | "keyCode">): string
     Back: "Escape",
     BrowserBack: "Escape",
     GoBack: "Escape",
+    PlayPause: "MediaPlayPause",
+    Pause: "MediaPause",
+    Play: "MediaPlay",
   };
 
   if (aliases[event.key]) {
@@ -49,6 +52,7 @@ export function remoteKey(event: Pick<KeyboardEvent, "key" | "keyCode">): string
     4: "Escape",
     461: "Escape",
     10009: "Escape",
+    179: "MediaPlayPause",
   };
 
   if (browserCodes[event.keyCode]) {
@@ -64,6 +68,9 @@ export function remoteKey(event: Pick<KeyboardEvent, "key" | "keyCode">): string
       23: "Enter",
       66: "Enter",
       160: "Enter",
+      85: "MediaPlayPause",
+      126: "MediaPlay",
+      127: "MediaPause",
     };
     return androidCodes[event.keyCode] ?? event.key;
   }

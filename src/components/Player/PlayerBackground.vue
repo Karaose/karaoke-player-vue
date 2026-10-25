@@ -1,6 +1,6 @@
 <template>
   <div class="player-background">
-    <video ref="videoRef" :src="backgroundSrc" autoplay loop playsinline muted>
+    <video ref="videoRef" :src="backgroundSrc" autoplay loop playsinline muted @play="guardPausedVideo">
     </video>
   </div>
 </template>
@@ -18,8 +18,19 @@ export default {
     const videoRef = ref<HTMLVideoElement | null>(null);
     const backgroundSrc = ref(defaultBg);
 
+    const guardPausedVideo = () => {
+      if (Player.instance().isPaused()) videoRef.value?.pause();
+    };
+
+    const onPauseChanged = ({ paused }: { paused: boolean }) => {
+      if (paused) videoRef.value?.pause();
+      else void videoRef.value?.play().catch(() => {});
+    };
+
     const loadVideo = async (src: string) => {
       backgroundSrc.value = src;
+      await nextTick();
+      guardPausedVideo();
     };
 
     const loadBackgrounds = async () => {
@@ -55,12 +66,14 @@ export default {
     };
 
     onMounted(() => {
+      globalEvent.on("player_song_pause_changed", onPauseChanged);
       loadBackgrounds();
       globalEvent.on('player_song_played', loadSongBackground);
       // globalEvent.on('player_song_stopped', loadBackgrounds);
     });
 
     onUnmounted(() => {
+      globalEvent.off("player_song_pause_changed", onPauseChanged);
       if (videoRef.value) {
         videoRef.value.pause();
       }
@@ -69,6 +82,7 @@ export default {
     });
 
     return {
+      guardPausedVideo,
       backgroundSrc,
       videoRef
     };

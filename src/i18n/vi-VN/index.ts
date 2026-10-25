@@ -122,6 +122,13 @@ export default {
     },
   },
   player: {
+    pause: "Tạm dừng bài hát",
+    resume: "Tiếp tục bài hát",
+    paused: "Đã tạm dừng",
+    pitch_guide: {
+      "description": "Bộ phát hiện cao độ. Hoàn thành: {completion}%",
+      "completion": "Hoàn thành: {completion}%"
+},
     microphone_active: "Micro đang hoạt động",
     microphone_inactive: "Micro không khả dụng hoặc chưa hoạt động",
     finder: {
