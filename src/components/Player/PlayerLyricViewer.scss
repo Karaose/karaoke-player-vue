@@ -1,3 +1,5 @@
+@use "src/scss/common" as theme;
+
 .player-lyric-viewer {
   position: fixed;
   top: 0;
@@ -32,7 +34,7 @@
     border-radius: 12px;
     padding: 24px;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-    color: white;
+    color: theme.$white-color;
     border: 1px solid rgba(255, 255, 255, 0.1);
     pointer-events: auto;
     display: flex;
@@ -44,7 +46,7 @@
       right: 12px;
       background: none;
       border: none;
-      color: white;
+      color: theme.$white-color;
       font-size: 24px;
       cursor: pointer;
       padding: 4px 12px;
@@ -70,7 +72,7 @@
         font-size: 24px;
         font-weight: bold;
         margin-bottom: 8px;
-        color: #fff;
+        color: theme.$white-color;
       }
 
       .song-artist {
@@ -97,7 +99,8 @@
       background-color: #0e0e0e;
 
       scrollbar-width: thin;
-      scrollbar-color: white rgba(100, 100, 100, 0.5);
+      scrollbar-color: theme.$white-color
+        rgba(100, 100, 100, 0.5);
 
       &::-webkit-scrollbar {
         width: 8px;
@@ -109,7 +112,7 @@
       }
 
       &::-webkit-scrollbar-thumb {
-        background-color: white;
+        background-color: theme.$white-color;
         border-radius: 4px;
       }
 

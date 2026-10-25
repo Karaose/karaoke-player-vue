@@ -1,0 +1,39 @@
+@use "src/scss/common" as theme;
+
+.color-channels {
+  padding: 8px 12px;
+}
+.color-modes,
+.hex-entry {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.hex-editor {
+  margin-top: 12px;
+}
+.hex-editor label {
+  display: block;
+  margin-bottom: 8px;
+}
+.hex-editor input,
+.hex-editor button {
+  padding: 8px 12px;
+  border: 1px solid theme.$border-color;
+  border-radius: 4px;
+  background: theme.$surface-raised-color;
+  color: inherit;
+  font: inherit;
+}
+.hex-editor input {
+  width: 10ch;
+  font-family: monospace;
+}
+.hex-editor button {
+  cursor: pointer;
+}
+.hex-editor p {
+  color: theme.$text-secondary-color;
+  font-size: 12px;
+}

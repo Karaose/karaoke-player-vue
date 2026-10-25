@@ -1,3 +1,5 @@
+@use "src/scss/common" as theme;
+
 .player-song-selector {
   width: 100%;
   display: flex;
@@ -9,7 +11,7 @@
   .label {
     font-size: 27px;
     background-color: #555555;
-    color: #fff;
+    color: theme.$white-color;
     padding: 0 20px;
     border-top-left-radius: 8px;
     border-top-right-radius: 8px;
@@ -17,8 +19,8 @@
 
   .number {
     font-size: 60px;
-    background-color: #fff;
-    color: #000;
+    background-color: theme.$white-color;
+    color: theme.$black-color;
     padding: 5px 20px;
     border-radius: 8px;
     font-weight: 600;
@@ -29,7 +31,7 @@
     background-color: #727272;
     padding: 15px 20px;
     border-radius: 10px;
-    color: #fff;
+    color: theme.$white-color;
   }
 
   &.player-song-selector--compact {
@@ -45,7 +47,7 @@
     justify-content: flex-start;
     gap: 6px 10px;
     border-radius: 6px;
-    background: #000a;
+    background: rgba(theme.$black-color, 0.6667);
 
     .label,
     .number,
@@ -61,12 +63,12 @@
       font-size: 15px;
     }
     .number {
-      color: #FFD502;
+      color: #ffd502;
       font-size: 25px;
       font-variant-numeric: tabular-nums;
     }
     .title {
-      color: #fff;
+      color: theme.$white-color;
       font-size: 18px;
       overflow-wrap: anywhere;
     }

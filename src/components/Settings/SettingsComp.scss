@@ -1,13 +1,22 @@
+@use "src/scss/common" as theme;
+
 .settings-comp {
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  color: #f4f2ed;
+  color: theme.$text-color;
 
   .settings-dialog {
-    :is(button, input, [role="tab"], [data-settings-choice], [role="spinbutton"], [role="combobox"]):focus {
-      outline: 3px solid #d3f28a;
+    :is(
+      button,
+      input,
+      [role="tab"],
+      [data-settings-choice],
+      [role="spinbutton"],
+      [role="combobox"]
+    ):focus {
+      outline: 3px solid theme.$primary-color;
       outline-offset: -3px;
       border-radius: 4px;
     }
@@ -18,9 +27,9 @@
       justify-content: center;
       gap: 12px 20px;
       padding: 12px;
-      border-top: 1px solid #3a3c43;
+      border-top: 1px solid theme.$border-subtle-color;
       font-size: 12px;
-      color: #c6c8d1;
+      color: theme.$text-secondary-color;
     }
     display: flex;
     flex-direction: column;
@@ -29,9 +38,9 @@
     height: 85dvh;
     max-height: calc(100dvh - 48px);
     overflow: hidden;
-    border: 1px solid #3a3c43;
+    border: 1px solid theme.$border-subtle-color;
     border-radius: 4px;
-    background: #292b30;
+    background: theme.$surface-color;
 
     .settings-heading {
       display: flex;
@@ -58,14 +67,14 @@
       .settings-tabs {
         width: 150px;
         flex-shrink: 0;
-        background: #25262b;
+        background: theme.$surface-sidebar-color;
 
         .q-tab {
           min-height: 68px;
-          color: #b7b8be;
+          color: theme.$text-muted-color;
 
           &.q-tab--active {
-            background: #ffffff08;
+            background: rgba(theme.$white-color, 0.0314);
           }
         }
 
@@ -80,8 +89,8 @@
         min-width: 0;
         min-height: 0;
         overflow-y: auto;
-        background: #292b30;
-        color: #f4f2ed;
+        background: theme.$surface-color;
+        color: theme.$text-color;
 
         .q-tab-panel {
           padding: 24px;
@@ -105,7 +114,7 @@
           .label {
             margin: 0;
             font-size: 14px;
-            color: #f4f2ed;
+            color: theme.$text-color;
           }
 
           .font-choice {
@@ -116,13 +125,14 @@
           .color-choice {
             flex-shrink: 0;
             font-size: 12px;
-            color: #f4f2ed;
+            color: theme.$text-color;
 
             .color-preview {
               width: 22px;
               height: 22px;
               margin-left: 10px;
-              border: 1px solid #ffffff55;
+              border: 1px solid
+                rgba(theme.$white-color, 0.3333);
               border-radius: 4px;
             }
           }
@@ -131,7 +141,7 @@
         .settings-empty {
           margin: 0;
           font-size: 13px;
-          color: #b7b8be;
+          color: theme.$text-muted-color;
         }
 
         &::-webkit-scrollbar {
@@ -140,7 +150,7 @@
 
         &::-webkit-scrollbar-thumb {
           border-radius: 4px;
-          background: #555861;
+          background: theme.$scrollbar-color;
         }
       }
     }

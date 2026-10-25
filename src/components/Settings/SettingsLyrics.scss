@@ -1,3 +1,5 @@
+@use "src/scss/common" as theme;
+
 .settings-lyrics {
   display: flex;
   flex-direction: column;
@@ -9,6 +11,6 @@
     flex-direction: column;
     gap: 8px;
     padding-top: 8px;
-    border-top: 1px solid #ffffff14;
+    border-top: 1px solid rgba(theme.$white-color, 0.0784);
   }
 }

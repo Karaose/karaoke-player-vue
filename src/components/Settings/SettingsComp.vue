@@ -17,7 +17,7 @@
         <q-separator dark />
 
         <div class="settings-body">
-          <q-tabs v-model="activeTab" vertical class="settings-tabs" active-color="light-green-4">
+          <q-tabs v-model="activeTab" vertical class="settings-tabs" active-color="primary">
             <q-tab name="general" icon="tune" :label="t('settings.general.tab')" no-caps />
             <q-tab name="sounds" icon="volume_up" :label="t('settings.sounds.tab')" no-caps />
             <q-tab name="locales" icon="translate" :label="t('settings.locales')" no-caps />

@@ -1,10 +1,12 @@
+@use "src/scss/common" as theme;
+
 .confirm-exit {
   position: fixed;
   top: 0;
   left: 0;
   width: 100vw;
   height: 100vh;
-  background-color: #00000089;
+  background-color: rgba(theme.$black-color, 0.5373);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -12,7 +14,7 @@
 
   .confirm-exit-content {
     background-color: #161616;
-    border: 2px solid #ffffff;
+    border: 2px solid theme.$white-color;
     padding: 20px;
     border-radius: 10px;
     text-align: center;
@@ -24,8 +26,8 @@
   }
 
   .btn-option {
-    background-color: #ffffff;
-    color: #000000;
+    background-color: theme.$white-color;
+    color: theme.$black-color;
     border: none;
     padding: 4px 20px;
     margin: 5px;
@@ -39,5 +41,17 @@
     }
   }
 }
-.confirm-exit .btn-option:focus-visible { outline: 3px solid #d3f28a; outline-offset: 3px; background: #d3f28a; }
-.confirm-exit-hints { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 16px; font-size: 12px; }
+.confirm-exit .btn-option:focus-visible {
+  outline: 3px solid theme.$primary-color;
+  outline-offset: 3px;
+  background: theme.$primary-color;
+}
+
+.confirm-exit-hints {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+  font-size: 12px;
+}

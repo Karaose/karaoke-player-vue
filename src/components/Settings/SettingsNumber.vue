@@ -26,10 +26,4 @@ function change(direction: number) {
 }
 </script>
 
-<style scoped>
-.settings-number { display: inline-flex; align-items: center; gap: 8px; border: 1px solid #62656d; border-radius: 6px; padding: 2px; }
-.settings-number > span { min-width: 4ch; text-align: center; font-variant-numeric: tabular-nums; }
-button { border: 0; border-radius: 4px; background: #303239; color: inherit; font: inherit; font-size: 24px; padding: 4px; cursor: pointer; }
-button:hover { background: #444750; }
-button[aria-disabled="true"] { opacity: .4; }
-</style>
+<style scoped lang="scss" src="./SettingsNumber.scss"></style>

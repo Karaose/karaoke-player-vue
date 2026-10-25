@@ -1,3 +1,5 @@
+@use "src/scss/common" as theme;
+
 .song-queue-bar {
   width: 100vw;
   padding: 0 3rem;
@@ -11,12 +13,12 @@
   }
 
   .container {
-    background: #000000a3;
+    background: rgba(theme.$black-color, 0.6392);
     padding: 10px 20px;
     margin-top: 20px;
     border-radius: 10px;
     border-bottom-left-radius: 0px;
-    border: 2px solid #000;
+    border: 2px solid theme.$black-color;
   }
 
   .queue-list {
@@ -27,7 +29,7 @@
 
   .queue-item {
     font-size: 24px;
-    color: #ffffff;
+    color: theme.$white-color;
   }
 
   .queue-play {
@@ -40,8 +42,8 @@
 
   .meta-container {
     box-sizing: border-box;
-    background-color: #ffffff;
-    color: #000000;
+    background-color: theme.$white-color;
+    color: theme.$black-color;
     padding: 2px 20px;
     border-radius: 10px;
     border-top-left-radius: 0px;
@@ -50,7 +52,7 @@
     gap: 10px;
 
     .speed {
-      color: #FFF;
+      color: theme.$white-color;
       background-color: #0d9700;
       padding: 0 10px;
       border-radius: 10px;

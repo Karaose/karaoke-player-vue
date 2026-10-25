@@ -1,3 +1,5 @@
+@use "src/scss/common" as theme;
+
 .player-comp {
   overflow: hidden;
   user-select: none;
@@ -15,7 +17,7 @@
     max-width: min(850px, calc(100vw - 24px));
     padding: 6px 8px;
     border-radius: 4px;
-    background: #0009;
+    background: rgba(theme.$black-color, 0.6);
     color: #ddd;
     font-size: 11px;
     line-height: 1.3;

@@ -1,3 +1,5 @@
+@use "src/scss/common" as theme;
+
 .settings-directories {
   padding: 0;
   display: flex;
@@ -8,16 +10,16 @@
     width: 100%;
     min-width: 0;
     padding: 10px 12px;
-    border: 1px solid #62656d;
+    border: 1px solid theme.$border-color;
     border-radius: 4px;
-    background: #303239;
+    background: theme.$surface-raised-color;
     color: inherit;
     font: inherit;
   }
 
   p {
     margin: 0;
-    color: #c6c8d1;
+    color: theme.$text-secondary-color;
     font-size: 13px;
   }
 
@@ -28,7 +30,7 @@
   }
 
   .directory-error {
-    color: #ffb6bd;
+    color: theme.$error-color;
   }
 }
 

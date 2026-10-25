@@ -139,42 +139,4 @@ function updateChannel(index: number, value: number) {
 }
 </script>
 
-<style scoped>
-.color-channels {
-  padding: 8px 12px;
-}
-.color-modes,
-.hex-entry {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-.hex-editor {
-  margin-top: 12px;
-}
-.hex-editor label {
-  display: block;
-  margin-bottom: 8px;
-}
-.hex-editor input,
-.hex-editor button {
-  padding: 8px 12px;
-  border: 1px solid #62656d;
-  border-radius: 4px;
-  background: #303239;
-  color: inherit;
-  font: inherit;
-}
-.hex-editor input {
-  width: 10ch;
-  font-family: monospace;
-}
-.hex-editor button {
-  cursor: pointer;
-}
-.hex-editor p {
-  color: #c6c8d1;
-  font-size: 12px;
-}
-</style>
+<style scoped lang="scss" src="./SettingsColorPicker.scss"></style>

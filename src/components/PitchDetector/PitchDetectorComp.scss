@@ -1,3 +1,5 @@
+@use "src/scss/common" as theme;
+
 .pitch-detector-comp {
   display: flex;
   flex-direction: column;
@@ -5,8 +7,8 @@
   gap: 24px;
   min-height: 100dvh;
   padding: clamp(20px, 4vw, 48px);
-  background: #202126;
-  color: #f4f2ed;
+  background: theme.$background-color;
+  color: theme.$text-color;
   text-align: center;
 
   h1 {
@@ -31,27 +33,27 @@
       min-width: 180px;
       min-height: 64px;
       padding: 6px 20px;
-      border: 2px solid #62656d;
+      border: 2px solid theme.$border-color;
       border-radius: 8px;
-      background: #303239;
-      color: #fff;
+      background: theme.$surface-raised-color;
+      color: theme.$white-color;
       font: inherit;
       font-size: clamp(16px, 2vw, 22px);
       cursor: pointer;
 
       &:hover {
-        background: #3b3e47;
+        background: theme.$surface-focus-color;
       }
 
       &:focus {
-        outline: 4px solid #d3f28a;
+        outline: 4px solid theme.$primary-color;
         outline-offset: 5px;
-        border-color: #d3f28a;
-        background: #394033;
+        border-color: theme.$primary-color;
+        background: theme.$primary-focus-background-color;
       }
 
       &[aria-disabled="true"] {
-        color: #b7b8be;
+        color: theme.$text-muted-color;
       }
     }
   }
@@ -80,7 +82,7 @@
 
         .octave {
           margin-top: 8px;
-          color: #b7b8be;
+          color: theme.$text-muted-color;
           font-size: 20px;
           font-weight: 400;
         }
@@ -93,7 +95,7 @@
       height: 36px;
       overflow: hidden;
       border-radius: 4px;
-      background: #111216;
+      background: theme.$surface-inset-color;
 
       .meter-bar {
         height: 100%;
@@ -107,7 +109,7 @@
         display: grid;
         place-items: center;
         font-size: 16px;
-        color: #fff;
+        color: theme.$white-color;
       }
     }
   }
@@ -118,7 +120,7 @@
     justify-items: center;
     width: min(760px, 100%);
     padding: 32px 16px;
-    color: #c6c8d1;
+    color: theme.$text-secondary-color;
     font-size: clamp(17px, 1.6vw, 22px);
 
     p {
@@ -133,9 +135,8 @@
     gap: 16px 24px;
     margin-top: auto;
     padding-top: 8px;
-    color: #c6c8d1;
+    color: theme.$text-secondary-color;
     font-size: 16px;
-
   }
 
   .error {
@@ -153,6 +154,6 @@
   }
 
   .flat {
-    color: #ffb6bd;
+    color: theme.$error-color;
   }
 }

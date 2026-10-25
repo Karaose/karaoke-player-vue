@@ -1,9 +1,11 @@
+@use "src/scss/common" as theme;
+
 .settings-sounds {
   display: flex;
   flex-direction: column;
   gap: 24px;
   overflow: hidden;
-  color: #fff;
+  color: theme.$white-color;
 
   .settings-number {
     align-self: flex-end;
@@ -28,7 +30,7 @@
   .label {
     margin: 0;
     font-size: 16px;
-    color: #fff;
+    color: theme.$white-color;
   }
 
   .soundfont-selector {

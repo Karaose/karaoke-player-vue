@@ -19,7 +19,7 @@
       <p>{{ t('settings.online.format_hint') }}</p>
       <pre>{{ formatExample }}</pre>
     </template>
-    <div><q-btn type="submit" no-caps color="light-green-4" text-color="black" :label="t('settings.online.save')" /></div>
+    <div><q-btn type="submit" no-caps color="primary" text-color="black" :label="t('settings.online.save')" /></div>
     <p v-if="status" role="status" :class="{ 'online-settings-error': failed }">{{ status }}</p>
   </form>
 </template>
@@ -70,12 +70,4 @@ function save() {
 }
 </script>
 
-<style scoped lang="scss">
-.settings-online {
-  display: flex; flex-direction: column; gap: 12px;
-  input { min-width: 0; width: 100%; padding: 10px 12px; border: 1px solid #62656d; border-radius: 4px; background: #303239; color: inherit; font: inherit; }
-  p { margin: 0; font-size: 13px; color: #b7b8be; }
-  pre { max-width: 100%; margin: 0; padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; border-radius: 4px; background: #202126; font-size: 11px; }
-  .online-settings-error { color: #ffb6bd; }
-}
-</style>
+<style scoped lang="scss" src="./SettingsOnline.scss"></style>

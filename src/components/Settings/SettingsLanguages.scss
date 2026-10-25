@@ -1,9 +1,10 @@
-.settings-languages {
+@use "src/scss/common" as theme;
 
+.settings-languages {
   .label {
     margin: 0;
     font-size: 14px;
     margin-bottom: 5px;
-    color: #fff;
+    color: theme.$white-color;
   }
 }

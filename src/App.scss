@@ -1,10 +1,12 @@
+@use "src/scss/common" as theme;
+
 :root {
   font-size: 16px;
   line-height: 24px;
   font-weight: 400;
 
   color: #0f0f0f;
-  background-color: #000000;
+  background-color: theme.$black-color;
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -56,7 +58,7 @@ button {
   font-weight: 500;
   font-family: inherit;
   color: #0f0f0f;
-  background-color: #ffffff;
+  background-color: theme.$white-color;
   transition: border-color 0.25s;
   box-shadow: 0 2px 2px rgba(0, 0, 0, 0.2);
 }
@@ -101,7 +103,7 @@ h6 {
 
   input,
   button {
-    color: #ffffff;
+    color: theme.$white-color;
     background-color: #0f0f0f98;
   }
   button:active {

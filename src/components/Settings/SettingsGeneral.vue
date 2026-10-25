@@ -11,11 +11,4 @@ export default {
 };
 </script>
 
-<style scoped>
-.settings-general {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  overflow: hidden;
-}
-</style>
+<style scoped lang="scss" src="./SettingsGeneral.scss"></style>

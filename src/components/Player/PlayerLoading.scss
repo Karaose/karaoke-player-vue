@@ -1,3 +1,5 @@
+@use "src/scss/common" as theme;
+
 .player-loading {
   width: 100vw;
   height: 100vh;
@@ -7,7 +9,7 @@
   align-items: center;
   gap: 10px;
   background-color: #191919;
-  color: #fff;
+  color: theme.$white-color;
 
   .loading {
     font-size: 30px;

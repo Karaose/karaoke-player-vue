@@ -1,3 +1,5 @@
+@use "src/scss/common" as theme;
+
 .song-lyric-display {
   position: fixed;
   inset: 0;

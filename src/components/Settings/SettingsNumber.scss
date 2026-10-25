@@ -1,0 +1,7 @@
+@use "src/scss/common" as theme;
+
+.settings-number { display: inline-flex; align-items: center; gap: 8px; border: 1px solid theme.$border-color; border-radius: 6px; padding: 2px; }
+.settings-number > span { min-width: 4ch; text-align: center; font-variant-numeric: tabular-nums; }
+button { border: 0; border-radius: 4px; background: theme.$surface-raised-color; color: inherit; font: inherit; font-size: 24px; padding: 4px; cursor: pointer; }
+button:hover { background: theme.$surface-hover-color; }
+button[aria-disabled="true"] { opacity: .4; }

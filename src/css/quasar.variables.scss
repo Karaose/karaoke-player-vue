@@ -1,3 +1,5 @@
+@use "src/scss/common" as palette;
+
 // Quasar SCSS (& Sass) Variables
 // --------------------------------------------------
 // To customize the look and feel of this app, you can override
@@ -12,14 +14,14 @@
 // to match your app's branding.
 // Tip: Use the "Theme Builder" on Quasar's documentation website.
 
-$primary   : #1976D2;
-$secondary : #26A69A;
-$accent    : #9C27B0;
+$primary : palette.$primary-color;
+$secondary : palette.$secondary-color;
+$accent : palette.$accent-color;
 
-$dark      : #1D1D1D;
-$dark-page : #121212;
+$dark : palette.$dark-color;
+$dark-page : palette.$dark-page-color;
 
-$positive  : #21BA45;
-$negative  : #C10015;
-$info      : #31CCEC;
-$warning   : #F2C037;
+$positive : palette.$positive-color;
+$negative : palette.$negative-color;
+$info : palette.$info-color;
+$warning : palette.$warning-color;

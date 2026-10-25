@@ -1,3 +1,5 @@
+@use "src/scss/common" as theme;
+
 .player-song-finder {
   .song-finder-backdrop {
     position: fixed;
@@ -18,7 +20,7 @@
     height: 75vh;
     max-width: 75vw;
     max-height: 75vh;
-    background-color: #202126;
+    background-color: theme.$background-color;
     border-radius: 8px;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
     z-index: 1001;
@@ -37,7 +39,7 @@
     .search-container {
       padding: 16px;
       background-color: #515151;
-      border-bottom: 1px solid #454750;
+      border-bottom: 1px solid theme.$border-table-color;
       display: flex;
       gap: 8px;
       flex-shrink: 0;
@@ -46,13 +48,13 @@
         flex: 1;
         padding: 8px 12px;
         background-color: #707070;
-        color: white;
+        color: theme.$white-color;
         border: 2px solid transparent;
         border-radius: 4px;
         outline: none;
 
         &:focus {
-          border-color: #d3f28a;
+          border-color: theme.$primary-color;
           outline: none;
         }
 
@@ -62,14 +64,14 @@
       }
 
       .btn-search {
-        background-color: #202126;
+        background-color: theme.$background-color;
         border: none;
         border-radius: 4px;
         padding: 8px 12px;
         cursor: pointer;
 
         .search-icon {
-          color: #ededf2;
+          color: theme.$text-table-color;
           font-size: 1.2rem;
         }
       }
@@ -90,14 +92,15 @@
         thead {
           position: sticky;
           top: 0;
-          background-color: #202126;
+          background-color: theme.$background-color;
           z-index: 1;
-          color: #ededf2;
+          color: theme.$text-table-color;
 
           th {
             padding: 12px 8px;
             text-align: left;
-            border-bottom: 1px solid #454750;
+            border-bottom: 1px solid
+              theme.$border-table-color;
             font-weight: 500;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -106,16 +109,17 @@
         }
 
         tbody {
-          color: #ededf2;
+          color: theme.$text-table-color;
 
           tr {
             &:hover {
-              background-color: #303239;
+              background-color: theme.$surface-raised-color;
             }
 
             td {
               padding: 12px 8px;
-              border-bottom: 1px solid #454750;
+              border-bottom: 1px solid
+                theme.$border-table-color;
               overflow: hidden;
               text-overflow: ellipsis;
               white-space: nowrap;
@@ -140,8 +144,8 @@
       justify-content: space-between;
       align-items: center;
       padding: 16px;
-      background-color: #303239;
-      border-top: 1px solid #454750;
+      background-color: theme.$surface-raised-color;
+      border-top: 1px solid theme.$border-table-color;
       flex-shrink: 0;
 
       span {
@@ -153,17 +157,17 @@
         border: none;
         padding: 8px 12px;
         cursor: pointer;
-        color: #ededf2;
+        color: theme.$text-table-color;
 
         &:disabled {
-          color: #777;
+          color: theme.$disabled-color;
           cursor: not-allowed;
         }
       }
     }
 
     .pagination-info {
-      color: #ededf2 !important;
+      color: theme.$text-table-color !important;
     }
 
     .btn-add {
@@ -174,7 +178,7 @@
 
       .add-icon {
         font-size: 1.2rem;
-        color: #ededf2;
+        color: theme.$text-table-color;
       }
     }
   }
@@ -182,17 +186,17 @@
 
 .player-song-finder {
   .song-finder-dialog {
-    color: #ededf2;
+    color: theme.$text-table-color;
   }
 
   button:focus-visible,
   input:focus-visible {
-    outline: 3px solid #d3f28a;
+    outline: 3px solid theme.$primary-color;
     outline-offset: -3px;
   }
 
   .song-table tbody tr:focus-within {
-    background: #3c4930;
+    background: theme.$primary-selection-color;
   }
 
   .queue-status {
@@ -200,7 +204,7 @@
     min-height: 20px;
     margin: 0;
     padding: 0 16px;
-    background: #202126;
+    background: theme.$background-color;
     font-size: 12px;
   }
 
@@ -210,7 +214,7 @@
     flex-wrap: wrap;
     gap: 10px 16px;
     padding: 12px 16px;
-    background: #202126;
+    background: theme.$background-color;
     font-size: 12px;
   }
 }

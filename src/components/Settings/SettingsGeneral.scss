@@ -1,0 +1,8 @@
+@use "src/scss/common" as theme;
+
+.settings-general {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  overflow: hidden;
+}

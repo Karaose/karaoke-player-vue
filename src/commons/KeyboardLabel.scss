@@ -1,0 +1,37 @@
+@use "src/scss/common" as theme;
+
+.keyboard-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+
+  kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 8px;
+    border: 1px solid theme.$border-color;
+    border-radius: 4px;
+    background: theme.$surface-raised-color;
+    color: theme.$white-color;
+    font: inherit;
+    font-weight: 600;
+  }
+}
+
+button.keyboard-label {
+  cursor: pointer;
+  touch-action: manipulation;
+
+  &:focus-visible {
+    outline: 2px solid theme.$primary-color;
+    outline-offset: 5px;
+    border-radius: 4px;
+  }
+}
