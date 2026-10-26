@@ -6,22 +6,29 @@ export default {
     pitch_detector: "Phát hiện cao độ",
     settings: "Cài đặt",
     quit: "Thoát",
-    credits: "Lập trình & phát triển bởi Từ Thiên Bảo (Wicky)",
+    credits:
+      "Lập trình & phát triển bởi Từ Thiên Bảo (Wicky)",
   },
   online_karaoke: {
     title: "Karaoke trực tuyến",
     menu: "Về menu",
     search_label: "Tìm bài hát hoặc ca sĩ trên YouTube",
     search_placeholder: "Tên bài hát hoặc ca sĩ...",
-    edit_search: "Nhấn OK hoặc Enter để nhập nội dung. Nhấn lần nữa để tìm kiếm.",
+    edit_search:
+      "Nhấn OK hoặc Enter để nhập nội dung. Nhấn lần nữa để tìm kiếm.",
     search: "Tìm kiếm",
     searching: "Đang tìm kiếm...",
     search_settings: "Cài đặt tìm kiếm",
-    configuration_required: "Mở cài đặt tìm kiếm để bật tìm kiếm trực tuyến.",
-    quota_exceeded: "Đã đạt giới hạn tìm kiếm. Vui lòng thử lại sau.",
-    key_rejected: "Cấu hình tìm kiếm chưa chính xác. Vui lòng kiểm tra cài đặt tìm kiếm.",
-    invalid_json: "Không thể đọc kết quả tìm kiếm. Vui lòng kiểm tra cài đặt tìm kiếm.",
-    search_timeout: "Tìm kiếm quá thời gian chờ. Vui lòng thử lại.",
+    configuration_required:
+      "Mở cài đặt tìm kiếm để bật tìm kiếm trực tuyến.",
+    quota_exceeded:
+      "Đã đạt giới hạn tìm kiếm. Vui lòng thử lại sau.",
+    key_rejected:
+      "Cấu hình tìm kiếm chưa chính xác. Vui lòng kiểm tra cài đặt tìm kiếm.",
+    invalid_json:
+      "Không thể đọc kết quả tìm kiếm. Vui lòng kiểm tra cài đặt tìm kiếm.",
+    search_timeout:
+      "Tìm kiếm quá thời gian chờ. Vui lòng thử lại.",
     results: "Kết quả karaoke trên YouTube",
     results_for: "Kết quả karaoke cho “{query}”",
     play_video: "Phát {title}",
@@ -30,7 +37,8 @@ export default {
     try_again: "Thử tìm bằng tên bài hát hoặc ca sĩ khác.",
     start_title: "Bạn muốn hát bài gì?",
     start_hint: "Tìm theo tên bài hát hoặc ca sĩ",
-    search_failed: "Tìm kiếm thất bại. Kiểm tra kết nối hoặc cài đặt tìm kiếm.",
+    search_failed:
+      "Tìm kiếm thất bại. Kiểm tra kết nối hoặc cài đặt tìm kiếm.",
     play_failed:
       "Không thể phát video tại đây. Người đăng có thể đã tắt tính năng nhúng hoặc YouTube yêu cầu xác minh. Vui lòng chọn kết quả khác.",
     back_to_results: "Về kết quả",
@@ -41,10 +49,12 @@ export default {
     mute: "Bật / tắt tiếng",
     navigate: "Duyệt kết quả",
     choose: "Tìm / phát",
-    playback_hint: "Nhấn Esc để trở lại kết quả từ màn hình phát.",
+    playback_hint:
+      "Nhấn Esc để trở lại kết quả từ màn hình phát.",
   },
   edit_songs_dialog: {
-    message: "Vui lòng truy cập trang web để sử dụng tính năng chỉnh sửa bài hát.",
+    message:
+      "Vui lòng truy cập trang web để sử dụng tính năng chỉnh sửa bài hát.",
     close: "Đóng",
   },
   settings: {
@@ -64,7 +74,8 @@ export default {
       save: "Lưu cài đặt tìm kiếm",
       saved: "Đã lưu cài đặt tìm kiếm.",
       key_required: "Nhập khóa YouTube API.",
-      placeholder_required: "Địa chỉ JSON phải chứa {placeholder}.",
+      placeholder_required:
+        "Địa chỉ JSON phải chứa {placeholder}.",
       invalid_endpoint:
         "Nhập địa chỉ HTTP hoặc HTTPS hợp lệ có chỗ thay thế truy vấn trong đường dẫn hoặc tham số URL.",
     },
@@ -99,7 +110,8 @@ export default {
       soundfonts_path: "Thư mục soundfont",
       loaded_files: "Tệp đã tải",
       save_to_scan: "Lưu để quét thư mục này.",
-      folders_hint: "Chọn từng thư mục riêng biệt. Để trống nền, nhạc và soundfont để dùng bg, se và soundfonts trong dự án bài hát. Có thể chọn thư mục songs hoặc dự án chứa songs. Trên điện thoại, dùng đường dẫn tương đối trong bộ nhớ ngoài của ứng dụng. Lưu rồi chọn Tải lại để áp dụng.",
+      folders_hint:
+        "Chọn từng thư mục riêng biệt. Để trống nền, nhạc và soundfont để dùng bg, se và soundfonts trong dự án bài hát. Có thể chọn thư mục songs hoặc dự án chứa songs. Trên điện thoại, dùng đường dẫn tương đối trong bộ nhớ ngoài của ứng dụng. Lưu rồi chọn Tải lại để áp dụng.",
       reload: "Tải lại",
       automatic: "Tự động / Mặc định",
       no_files: "Không tìm thấy tệp được hỗ trợ.",
@@ -113,7 +125,8 @@ export default {
       save: "Lưu",
       reset: "Dùng mặc định",
       saved: "Đã lưu các thư mục. Chọn Tải lại để áp dụng.",
-      path_error: "Không thể truy cập thư mục. Hãy kiểm tra đường dẫn và quyền truy cập.",
+      path_error:
+        "Không thể truy cập thư mục. Hãy kiểm tra đường dẫn và quyền truy cập.",
     },
     lyrics: {
       countdown: "Đếm ngược",
@@ -121,8 +134,10 @@ export default {
       color_mode: "Kiểu nhập màu",
       custom_hex: "Mã hex tùy chỉnh",
       apply: "Áp dụng",
-      hex_hint: "Trái/phải: chọn ký tự - Lên/xuống: đổi ký tự - Enter: áp dụng",
-      invalid_hex: "Nhập mã màu hex gồm 3 hoặc 6 ký tự, ví dụ #ffffff.",
+      hex_hint:
+        "Trái/phải: chọn ký tự - Lên/xuống: đổi ký tự - Enter: áp dụng",
+      invalid_hex:
+        "Nhập mã màu hex gồm 3 hoặc 6 ký tự, ví dụ #ffffff.",
       green: "Xanh lá",
       blue: "Xanh dương",
       tab: "Lời hát",
@@ -136,19 +151,21 @@ export default {
     resume: "Tiếp tục bài hát",
     paused: "Đã tạm dừng",
     pitch_guide: {
-      "description": "Bộ phát hiện cao độ. Hoàn thành: {completion}%",
-      "completion": "Hoàn thành: {completion}%"
-},
+      description:
+        "Bộ phát hiện cao độ. Hoàn thành: {completion}%",
+      completion: "Hoàn thành: {completion}%",
+    },
     microphone_active: "Micro đang hoạt động",
-    microphone_inactive: "Micro không khả dụng hoặc chưa hoạt động",
+    microphone_inactive:
+      "Micro không khả dụng hoặc chưa hoạt động",
     finder: {
-      "search": "Tìm bài hát...",
-      "browse": "Duyệt bài hát / nút",
-      "pages": "Trang trước / sau (trong danh sách)",
-      "select": "Chọn / tìm / thêm bài",
-      "queue": "Thêm {title}",
-      "queued": "Đã thêm: {title}"
-},
+      search: "Tìm bài hát...",
+      browse: "Duyệt bài hát / nút",
+      pages: "Trang trước / sau (trong danh sách)",
+      select: "Chọn / tìm / thêm bài",
+      queue: "Thêm {title}",
+      queued: "Đã thêm: {title}",
+    },
     shortcuts: {
       controls: "Phím tắt trình phát",
       song_number: "Mã bài hát",
@@ -161,6 +178,8 @@ export default {
       exit: "Thoát",
     },
     loading: "Đang tạo...",
+    loading_queue: "Bài hát chờ tải: {count}",
+    preparing_audio: "Đang chuẩn bị âm thanh…",
     select_song: "Chọn bài hát",
     current_song: "Đang phát",
     title: {
@@ -225,11 +244,14 @@ export default {
       flat: "thấp",
     },
     instructions: {
-      start: 'Chọn "Bắt đầu" và nhấn OK để phân tích cao độ giọng nói của bạn.',
-      permission: "Đảm bảo microphone đã được kết nối và bạn đã cấp quyền truy cập.",
+      start:
+        'Chọn "Bắt đầu" và nhấn OK để phân tích cao độ giọng nói của bạn.',
+      permission:
+        "Đảm bảo microphone đã được kết nối và bạn đã cấp quyền truy cập.",
     },
     errors: {
-      microphone_access: "Không thể truy cập microphone. Vui lòng kiểm tra lại quyền truy cập.",
+      microphone_access:
+        "Không thể truy cập microphone. Vui lòng kiểm tra lại quyền truy cập.",
     },
   },
 };

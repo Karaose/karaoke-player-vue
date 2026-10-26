@@ -4,16 +4,22 @@ interface AppEvents {
   player_load_start: void;
   player_load_end: void;
   player_load_update: {
-    song: Song;
-    title: string;
-    subtitle: string;
-    footer: string;
+    songName: string;
+    queuedSongs: number;
+    percentage: number;
+    preparingAudio: boolean;
   };
 
   player_toggle_judgement: { show: boolean };
 
-  player_song_stopped: { song: Song | null; interrupted: boolean };
-  player_song_played: { song: Song | null; queueSongs: Song[] };
+  player_song_stopped: {
+    song: Song | null;
+    interrupted: boolean;
+  };
+  player_song_played: {
+    song: Song | null;
+    queueSongs: Song[];
+  };
   player_song_speed_changed: { speed: number };
   player_song_pause_changed: { paused: boolean };
 
@@ -56,7 +62,7 @@ class TypedEventEmitter {
    */
   on<K extends EventName>(
     eventName: K,
-    handler: EventHandler<AppEvents[K]>
+    handler: EventHandler<AppEvents[K]>,
   ): void {
     if (!this.handlers[eventName]) {
       this.handlers[eventName] = [];
@@ -71,7 +77,7 @@ class TypedEventEmitter {
    */
   once<K extends EventName>(
     eventName: K,
-    handler: EventHandler<AppEvents[K]>
+    handler: EventHandler<AppEvents[K]>,
   ): void {
     if (!this.onceHandlers[eventName]) {
       this.onceHandlers[eventName] = [];
@@ -86,20 +92,20 @@ class TypedEventEmitter {
    */
   off<K extends EventName>(
     eventName: K,
-    handler?: EventHandler<AppEvents[K]>
+    handler?: EventHandler<AppEvents[K]>,
   ): void {
     if (handler) {
       // Remove specific handler from regular handlers
       if (this.handlers[eventName]) {
-        this.handlers[eventName] = this.handlers[eventName]!.filter(
-          (h) => h !== handler
-        );
+        this.handlers[eventName] = this.handlers[
+          eventName
+        ]!.filter((h) => h !== handler);
       }
       // Remove specific handler from once handlers
       if (this.onceHandlers[eventName]) {
-        this.onceHandlers[eventName] = this.onceHandlers[eventName]!.filter(
-          (h) => h !== handler
-        );
+        this.onceHandlers[eventName] = this.onceHandlers[
+          eventName
+        ]!.filter((h) => h !== handler);
       }
     } else {
       // Remove all handlers for this event
@@ -127,7 +133,10 @@ class TypedEventEmitter {
         try {
           handler(payload!);
         } catch (error) {
-          console.error(`Error in event handler for ${eventName}:`, error);
+          console.error(
+            `Error in event handler for ${eventName}:`,
+            error,
+          );
         }
       });
     }
@@ -138,7 +147,10 @@ class TypedEventEmitter {
         try {
           handler(payload!);
         } catch (error) {
-          console.error(`Error in once event handler for ${eventName}:`, error);
+          console.error(
+            `Error in once event handler for ${eventName}:`,
+            error,
+          );
         }
       });
       delete this.onceHandlers[eventName];

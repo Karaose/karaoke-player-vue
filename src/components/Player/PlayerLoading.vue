@@ -1,47 +1,70 @@
 <template>
   <div class="player-loading">
-    <p class="loading">{{ title || "Loading..." }}</p>
-    <p class="song-name">{{ subtitle || "Please wait" }}</p>
-    <p class="footer">{{ footer || "" }}</p>
+    <section
+      class="player-loading-progress"
+      :aria-label="$t('player.loading')"
+    >
+      <div
+        class="player-loading-heading"
+        aria-live="polite"
+      >
+        <span class="song-name">{{
+          progress.songName || $t("player.loading")
+        }}</span>
+        <span class="queued-count">{{
+          $t("player.loading_queue", {
+            count: progress.queuedSongs,
+          })
+        }}</span>
+      </div>
+      <div
+        class="player-loading-track"
+        role="progressbar"
+        :aria-label="$t('player.loading')"
+        :aria-valuenow="progress.percentage"
+        :aria-valuemin="0"
+        :aria-valuemax="100"
+      >
+        <div
+          class="player-loading-fill"
+          :style="{ width: `${progress.percentage}%` }"
+        ></div>
+      </div>
+      <p class="player-loading-percentage">
+        {{ progress.percentage }}%
+      </p>
+      <p
+        v-if="progress.preparingAudio"
+        class="player-loading-status"
+      >
+        {{ $t("player.preparing_audio") }}
+      </p>
+    </section>
   </div>
 </template>
 
-<script lang="ts">
-import "./PlayerLoading.scss";
+<script setup lang="ts">
 import { ref, onMounted, onUnmounted } from "vue";
 import globalEvent from "src/cores/global_events";
+import { Player } from "src/cores/player/init";
 
-export default {
-  name: "PlayerLoading",
+const player = Player.instance();
+const progress = ref(player.getLoadingProgress());
 
-  setup() {
-    const songName = ref("");
-    const title = ref("");
-    const subtitle = ref("");
-    const footer = ref("");
+function onProgress(
+  update: ReturnType<Player["getLoadingProgress"]>,
+) {
+  progress.value = update;
+}
 
-    const onload = (e: any) => {
-      songName.value = e.song.title;
-      title.value = e.title;
-      subtitle.value = e.subtitle;
-      footer.value = e.footer;
-    };
+onMounted(() => {
+  globalEvent.on("player_load_update", onProgress);
+  progress.value = player.getLoadingProgress();
+});
 
-    onMounted(() => {
-      globalEvent.on("player_load_update", onload);
-    });
-
-    onUnmounted(() => {
-      globalEvent.off("player_load_update", onload);
-    });
-
-    return {
-      songName,
-      title,
-      subtitle,
-      footer,
-    };
-  },
-
-};
+onUnmounted(() => {
+  globalEvent.off("player_load_update", onProgress);
+});
 </script>
+
+<style lang="scss" src="./PlayerLoading.scss"></style>

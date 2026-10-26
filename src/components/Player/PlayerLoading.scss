@@ -4,26 +4,73 @@
   width: 100vw;
   height: 100vh;
   display: flex;
-  flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 10px;
-  background-color: #191919;
-  color: theme.$white-color;
+  padding: 3rem;
+  background-color: theme.$surface-inset-color;
+  color: theme.$text-color;
 
-  .loading {
-    font-size: 30px;
-    margin-bottom: 10px;
+  .player-loading-progress {
+    width: min(100%, 760px);
+  }
+
+  .player-loading-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 12px;
+    font-size: 16px;
   }
 
   .song-name {
-    font-size: 20px;
-    margin-bottom: 10px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
-  .progress-text {
+  .queued-count {
+    flex-shrink: 0;
+    color: theme.$text-muted-color;
+    font-size: 13px;
+  }
+
+  .player-loading-track {
+    height: 10px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: theme.$surface-raised-color;
+  }
+
+  .player-loading-fill {
+    height: 100%;
+    border-radius: inherit;
+    background: theme.$primary-color;
+    transition: width 160ms ease-out;
+  }
+
+  .player-loading-percentage {
+    margin: 12px 0 0;
+    text-align: center;
     font-size: 16px;
-    color: #aaa;
+    font-variant-numeric: tabular-nums;
+    color: theme.$primary-color;
+  }
+
+  .player-loading-status {
+    margin: 8px 0 0;
+    text-align: center;
+    font-size: 13px;
+    color: theme.$text-muted-color;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .player-loading .player-loading-fill {
+    transition: none;
   }
 
 }

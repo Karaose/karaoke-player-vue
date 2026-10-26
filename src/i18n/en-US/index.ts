@@ -13,15 +13,21 @@ export default {
     menu: "Back to menu",
     search_label: "Search songs or artists on YouTube",
     search_placeholder: "Song title or artist...",
-    edit_search: "Press OK or Enter to edit your search. Press again to search.",
+    edit_search:
+      "Press OK or Enter to edit your search. Press again to search.",
     search: "Search",
     searching: "Searching...",
     search_settings: "Search settings",
-    configuration_required: "Open search settings to enable online search.",
-    quota_exceeded: "The search limit has been reached. Please try again later.",
-    key_rejected: "Search is not configured correctly. Please review search settings.",
-    invalid_json: "The search service returned unreadable results. Please review search settings.",
-    search_timeout: "The search timed out. Please try again.",
+    configuration_required:
+      "Open search settings to enable online search.",
+    quota_exceeded:
+      "The search limit has been reached. Please try again later.",
+    key_rejected:
+      "Search is not configured correctly. Please review search settings.",
+    invalid_json:
+      "The search service returned unreadable results. Please review search settings.",
+    search_timeout:
+      "The search timed out. Please try again.",
     results: "YouTube karaoke results",
     results_for: 'Karaoke results for "{query}"',
     play_video: "Play {title}",
@@ -30,7 +36,8 @@ export default {
     try_again: "Try a different song title or artist.",
     start_title: "What would you like to sing?",
     start_hint: "Search by song or artist",
-    search_failed: "Search failed. Check your connection or review search settings.",
+    search_failed:
+      "Search failed. Check your connection or review search settings.",
     play_failed:
       "This video could not be played here. The uploader may have disabled embedding, or YouTube may require verification. Please try another result.",
     back_to_results: "Back to results",
@@ -44,7 +51,8 @@ export default {
     playback_hint: "Esc returns from playback to results.",
   },
   edit_songs_dialog: {
-    message: "Please visit the website to access the song editor.",
+    message:
+      "Please visit the website to access the song editor.",
     close: "Close",
   },
   settings: {
@@ -64,7 +72,8 @@ export default {
       save: "Save search settings",
       saved: "Search settings saved.",
       key_required: "Enter a YouTube API key.",
-      placeholder_required: "The JSON URL must contain {placeholder}.",
+      placeholder_required:
+        "The JSON URL must contain {placeholder}.",
       invalid_endpoint:
         "Enter a valid HTTP or HTTPS endpoint with the query placeholder in its path or query string.",
     },
@@ -100,7 +109,8 @@ export default {
       soundfonts_path: "Soundfonts folder",
       loaded_files: "Loaded files",
       save_to_scan: "Save to scan this folder.",
-      folders_hint: "Choose each folder independently. Blank background, music and soundfont fields use the songs project’s bg, se and soundfonts folders. Songs accepts a songs folder or a project containing songs. On mobile, use paths relative to external app storage. Save, then Reload to apply.",
+      folders_hint:
+        "Choose each folder independently. Blank background, music and soundfont fields use the songs project’s bg, se and soundfonts folders. Songs accepts a songs folder or a project containing songs. On mobile, use paths relative to external app storage. Save, then Reload to apply.",
       reload: "Reload",
       automatic: "Automatic / Default",
       no_files: "No supported files found.",
@@ -112,8 +122,10 @@ export default {
         "Choose your songs folder, or a content folder containing a songs subfolder. Leave blank for the default songs folder. The bg, se and soundfonts folders are loaded from this project. Save changes, then press Reload to apply. On mobile, use a path relative to external app storage.",
       save: "Save",
       reset: "Use default",
-      saved: "Folders saved. Press Reload to apply the changes.",
-      path_error: "Could not access this folder. Check the path and permissions.",
+      saved:
+        "Folders saved. Press Reload to apply the changes.",
+      path_error:
+        "Could not access this folder. Check the path and permissions.",
       select_folder: "Select folder",
     },
     lyrics: {
@@ -122,8 +134,10 @@ export default {
       color_mode: "Color input mode",
       custom_hex: "Custom hex",
       apply: "Apply",
-      hex_hint: "Left/right: choose digit - Up/down: change digit - Enter: apply",
-      invalid_hex: "Enter a 3- or 6-digit hex color, e.g. #ffffff.",
+      hex_hint:
+        "Left/right: choose digit - Up/down: change digit - Enter: apply",
+      invalid_hex:
+        "Enter a 3- or 6-digit hex color, e.g. #ffffff.",
       green: "Green",
       blue: "Blue",
       tab: "Lyrics",
@@ -137,19 +151,21 @@ export default {
     resume: "Resume song",
     paused: "Paused",
     pitch_guide: {
-      "description": "Pitch detector. Completion: {completion}%",
-      "completion": "Completion: {completion}%"
-},
+      description:
+        "Pitch detector. Completion: {completion}%",
+      completion: "Completion: {completion}%",
+    },
     microphone_active: "Microphone active",
-    microphone_inactive: "Microphone unavailable or inactive",
+    microphone_inactive:
+      "Microphone unavailable or inactive",
     finder: {
-      "search": "Search songs...",
-      "browse": "Browse songs / controls",
-      "pages": "Previous / next page (in list)",
-      "select": "Select / search / queue",
-      "queue": "Queue {title}",
-      "queued": "Queued: {title}"
-},
+      search: "Search songs...",
+      browse: "Browse songs / controls",
+      pages: "Previous / next page (in list)",
+      select: "Select / search / queue",
+      queue: "Queue {title}",
+      queued: "Queued: {title}",
+    },
     shortcuts: {
       controls: "Player keyboard shortcuts",
       song_number: "Song number",
@@ -162,6 +178,8 @@ export default {
       exit: "Exit",
     },
     loading: "Loading...",
+    loading_queue: "Queued songs: {count}",
+    preparing_audio: "Preparing audio…",
     select_song: "Select song",
     current_song: "Current song",
     title: {
@@ -227,11 +245,14 @@ export default {
       flat: "flat",
     },
     instructions: {
-      start: 'Select "Start Detection" and press OK to begin analyzing your voice pitch.',
-      permission: "Make sure your microphone is connected and you've granted permission.",
+      start:
+        'Select "Start Detection" and press OK to begin analyzing your voice pitch.',
+      permission:
+        "Make sure your microphone is connected and you've granted permission.",
     },
     errors: {
-      microphone_access: "Could not access microphone. Please ensure you have granted permission.",
+      microphone_access:
+        "Could not access microphone. Please ensure you have granted permission.",
     },
   },
 };

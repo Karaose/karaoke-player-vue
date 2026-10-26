@@ -31,6 +31,12 @@ export class Player {
   private score: number = 0;
   private lyricFrames: {} = [];
   private totalSongs: number = 0;
+  private loadingProgress = {
+    songName: "",
+    queuedSongs: 0,
+    percentage: 0,
+    preparingAudio: false,
+  };
 
   private constructor() {
     this.songs = [];
@@ -47,6 +53,12 @@ export class Player {
   }
 
   public async setup(): Promise<void> {
+    this.loadingProgress = {
+      songName: "",
+      queuedSongs: 0,
+      percentage: 0,
+      preparingAudio: false,
+    };
     globalEvent.emit("player_load_start");
     await this.loadAllSongs();
     if (
@@ -54,8 +66,14 @@ export class Player {
         (song) => song.getSongType() === SongType.MIDI,
       )
     ) {
+      this.updateLoadingProgress({ preparingAudio: true });
       await this.loadSynth();
     }
+    this.updateLoadingProgress({
+      percentage: 100,
+      queuedSongs: 0,
+      preparingAudio: false,
+    });
     globalEvent.emit("player_load_end");
     await AudioManager.instance().playWaitingMusic();
   }
@@ -68,12 +86,21 @@ export class Player {
         await DirectoryManager.getSongsPath();
 
       this.totalSongs = songFolders.length;
+      let processed = 0;
+      let lastPaint = performance.now();
+      this.updateLoadingProgress({
+        queuedSongs: this.totalSongs,
+        percentage: this.totalSongs ? 0 : 90,
+      });
 
       console.log(
         `Total songs to load: ${this.totalSongs}`,
       );
 
       for (let songFolder of songFolders) {
+        this.updateLoadingProgress({
+          songName: songFolder.name,
+        });
         try {
           const path = isPlatformPhone()
             ? `${songsPath}/${songFolder.name}/config.json`
@@ -121,6 +148,21 @@ export class Player {
             `Error loading song folder: ${songFolder.path ?? songFolder.name}`,
             error,
           );
+        } finally {
+          processed++;
+          this.updateLoadingProgress({
+            queuedSongs: this.totalSongs - processed,
+            percentage: Math.round(
+              (processed / this.totalSongs) * 90,
+            ),
+          });
+          // Allow the loading screen to paint between small cached file reads.
+          if (performance.now() - lastPaint >= 16) {
+            await new Promise<void>((resolve) => {
+              setTimeout(resolve, 0);
+            });
+            lastPaint = performance.now();
+          }
         }
       }
     } catch (error) {
@@ -131,12 +173,26 @@ export class Player {
   public loadSong(song: Song) {
     this.songs.push(song);
 
-    globalEvent.emit("player_load_update", {
-      song,
-      title: "Loading songs ",
-      subtitle: song.getTitle(),
-      footer: `(${this.songs.length}/${this.totalSongs})`,
+    this.updateLoadingProgress({
+      songName: song.getTitle() || "",
     });
+  }
+
+  public getLoadingProgress() {
+    return { ...this.loadingProgress };
+  }
+
+  private updateLoadingProgress(
+    update: Partial<typeof this.loadingProgress>,
+  ) {
+    this.loadingProgress = {
+      ...this.loadingProgress,
+      ...update,
+    };
+    globalEvent.emit(
+      "player_load_update",
+      this.getLoadingProgress(),
+    );
   }
 
   public async loadSynth() {
