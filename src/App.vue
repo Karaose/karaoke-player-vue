@@ -12,16 +12,25 @@ import { onMounted, onBeforeUnmount } from "vue";
 
 export default {
   name: "App",
+
   setup() {
+
     const handleFullscreenKey = (event: KeyboardEvent) => {
-      if (event.key !== "F11") return;
+      if (event.key !== "F11") {
+        return;
+      }
       event.preventDefault();
-      if (event.repeat) return;
+      if (event.repeat) {
+        return;
+      }
       const action = document.fullscreenElement
         ? document.exitFullscreen?.()
         : document.documentElement.requestFullscreen?.();
-      void action?.catch(() => {});
+
+      action?.catch(() => {});
+
     };
+
     onMounted(() =>
       window.addEventListener(
         "keydown",
@@ -29,6 +38,7 @@ export default {
         true,
       ),
     );
+
     onBeforeUnmount(() =>
       window.removeEventListener(
         "keydown",
@@ -43,9 +53,13 @@ export default {
         await StatusBar.hide();
       }
       await DirectoryManager.instance().createMissingFolders();
-      await DirectoryManager.instance().loadProjectAssets().catch(console.error);
+      await DirectoryManager.instance()
+        .loadProjectAssets()
+        .catch(console.error);
     }
+
     init();
   },
+
 };
 </script>

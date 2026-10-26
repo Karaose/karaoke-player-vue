@@ -84,11 +84,15 @@ const inRange = (note: number) =>
   note <= MAX_NOTE;
 
 // 12-tone equal temperament (7 semitones + 5 half steps)
+
 const matchesPitch = (note: number) => {
-  return detectedNote !== null && note % 12 === detectedNote % 12;
+  return (
+    detectedNote !== null && note % 12 === detectedNote % 12
+  );
 };
 
 function updateCompletion() {
+
   const score = judgements.length
     ? Math.round(
         (judgements.filter((node) => node.hit).length /
@@ -96,6 +100,7 @@ function updateCompletion() {
           100,
       )
     : 0;
+
   if (completion.value !== score) {
     completion.value = score;
     player.setScore(score);
@@ -106,7 +111,9 @@ const pitchDetector = new PitchDetectorCore(
   (currentNote) => {
     const note = currentNote?.noteNumber;
     detectedNote = inRange(note) ? note : null;
-    if (detectedNote === null || player.isPaused()) return;
+    if (detectedNote === null || player.isPaused()) {
+      return;
+    }
     const time = player.getCurrentTime();
     let changed = false;
     for (const node of judgements) {
@@ -120,13 +127,17 @@ const pitchDetector = new PitchDetectorCore(
         changed = true;
       }
     }
-    if (changed) updateCompletion();
+    if (changed) {
+      updateCompletion();
+    }
   },
   (active) => emit("microphone-change", active),
 );
 
 function drawFrame() {
-  if (!stage || !activeLayer || !totalDuration) return;
+  if (!stage || !activeLayer || !totalDuration) {
+    return;
+  }
   const time = player.getCurrentTime();
   const trackWidth = Math.max(1, stage.width() - KEY_WIDTH);
   const x =
@@ -157,8 +168,9 @@ function drawFrame() {
 
 function animate() {
   animationFrame = 0;
-  if (!alive || !showJudgement.value || !hasNodes.value)
+  if (!alive || !showJudgement.value || !hasNodes.value) {
     return;
+  }
   drawFrame();
   animationFrame = requestAnimationFrame(animate);
 }
@@ -169,8 +181,9 @@ function rebuildCanvas() {
     !gridLayer ||
     !activeLayer ||
     !canvasHost.value
-  )
+  ) {
     return;
+  }
   const width =
     canvasHost.value.clientWidth || window.innerWidth;
   stage.size({ width, height: HEIGHT });
@@ -180,6 +193,7 @@ function rebuildCanvas() {
   gridLayer.add(
     new Konva.Shape({
       listening: false,
+
       sceneFunc(context) {
         context.fillStyle = colors.background;
         context.fillRect(
@@ -215,13 +229,15 @@ function rebuildCanvas() {
           );
         }
       },
+
     }),
   );
   const trackWidth = Math.max(1, width - KEY_WIDTH);
 
   for (const node of judgements) {
-    if (totalDuration <= 0 || node.s >= totalDuration)
+    if (totalDuration <= 0 || node.s >= totalDuration) {
       continue;
+    }
     const start = Math.max(0, node.s);
     const end = Math.min(totalDuration, node.e);
     const rect = new Konva.Rect({
@@ -256,9 +272,11 @@ function rebuildCanvas() {
   activeLayer.add(scanLine);
   activeScan = new Konva.Shape({
     listening: false,
+
     sceneFunc(context) {
-      if (detectedNote === null || totalDuration <= 0)
+      if (detectedNote === null || totalDuration <= 0) {
         return;
+      }
       const x =
         KEY_WIDTH +
         Math.max(
@@ -271,15 +289,17 @@ function rebuildCanvas() {
           trackWidth;
       context.fillStyle = colors.active;
       for (let note = MAX_NOTE; note >= MIN_NOTE; note--) {
-        if (matchesPitch(note))
+        if (matchesPitch(note)) {
           context.fillRect(
             x - 1,
             (MAX_NOTE - note) * RAIL_HEIGHT,
             2,
             RAIL_HEIGHT,
           );
+        }
       }
     },
+
   });
   activeLayer.add(activeScan);
   activeLayer.add(
@@ -319,12 +339,17 @@ function clearJudgements() {
 
 async function loadJudgements(song: Song | null) {
   clearJudgements();
-  if (!song) return;
+  if (!song) {
+    return;
+  }
   const version = loadVersion;
   try {
     const nodes =
       await JudgementParser.getJudgementsFromSong(song);
-    if (!alive || version !== loadVersion) return;
+    if (!alive || version !== loadVersion) {
+      return;
+    }
+
     judgements = nodes
       .filter(
         (node) =>
@@ -335,6 +360,7 @@ async function loadJudgements(song: Song | null) {
           node.e >= 0,
       )
       .map((node) => ({ ...node, hit: false }));
+
     totalDuration = player.getDuration();
     completion.value = 0;
     player.setScore(0);
@@ -368,9 +394,12 @@ watch(locale, drawFrame);
 
 onMounted(() => {
   alive = true;
-  if (!canvasHost.value) return;
+  if (!canvasHost.value) {
+    return;
+  }
 
   const style = getComputedStyle(canvasHost.value);
+
   const color = (name: string) => {
     return style.getPropertyValue("--pitch-" + name).trim();
   };

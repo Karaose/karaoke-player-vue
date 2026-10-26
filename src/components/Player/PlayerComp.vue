@@ -48,8 +48,12 @@
       >
         <PlayerScoreView :score="currentScore" />
       </div>
-      <div v-if="paused" class="player-paused-status" role="status">
-        <q-icon name="pause" /> {{ $t('player.paused') }}
+      <div
+        v-if="paused"
+        class="player-paused-status"
+        role="status"
+      >
+        <q-icon name="pause" /> {{ $t("player.paused") }}
       </div>
       <ConfirmExit
         v-if="showExitDialog"
@@ -81,7 +85,9 @@
         />
         <KeyboardLabel
           key-label="P"
-          :label="$t(paused ? 'player.resume' : 'player.pause')"
+          :label="
+            $t(paused ? 'player.resume' : 'player.pause')
+          "
         />
         <KeyboardLabel
           key-label="X"
@@ -149,11 +155,19 @@ export default {
     PlayerScoreView,
     ConfirmExit,
   },
+
   setup() {
     const router = useRouter();
     const paused = ref(false);
-    const onPauseChanged = (event: { paused: boolean }) => { paused.value = event.paused; };
-    const resetPause = () => { paused.value = false; };
+
+    const onPauseChanged = (event: { paused: boolean }) => {
+      paused.value = event.paused;
+    };
+
+    const resetPause = () => {
+      paused.value = false;
+    };
+
     const microphoneActive = ref(false);
 
     let androidBackListener:
@@ -174,10 +188,12 @@ export default {
     const refreshKeyboardHints = () => {
       showKeyboardHints.value = true;
       window.clearTimeout(hintsTimeout);
+
       hintsTimeout = window.setTimeout(() => {
         showKeyboardHints.value = false;
         hintsTimeout = undefined;
       }, 3000);
+
     };
 
     let scoreTimeout:
@@ -243,6 +259,7 @@ export default {
         scoreTimeout = setTimeout(() => {
           showScoreView.value = false;
         }, SCORE_TIMER);
+
       } else {
         showScoreView.value = false;
         if (scoreTimeout) {
@@ -253,23 +270,41 @@ export default {
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.defaultPrevented) return;
+      if (e.defaultPrevented) {
+        return;
+      }
       const key = remoteKey(e);
-      const mediaKey = ["MediaPlayPause", "MediaPause", "MediaPlay"].includes(key);
+      const mediaKey = [
+        "MediaPlayPause",
+        "MediaPause",
+        "MediaPlay",
+      ].includes(key);
       if (
-        !mediaKey && (showExitDialog.value ||
-        showSongFinder.value ||
-        showLyricViewer.value)
+        !mediaKey &&
+        (showExitDialog.value ||
+          showSongFinder.value ||
+          showLyricViewer.value)
       ) {
         return;
       }
 
       if (key.toLowerCase() === "p" || mediaKey) {
         e.preventDefault();
-        if (e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
-        if (key === "MediaPause") Player.instance().setPaused(true);
-        else if (key === "MediaPlay") Player.instance().setPaused(false);
-        else Player.instance().togglePause();
+        if (
+          e.repeat ||
+          e.ctrlKey ||
+          e.altKey ||
+          e.metaKey
+        ) {
+          return;
+        }
+        if (key === "MediaPause") {
+          Player.instance().setPaused(true);
+        } else if (key === "MediaPlay") {
+          Player.instance().setPaused(false);
+        } else {
+          Player.instance().togglePause();
+        }
       } else if (key === "Escape") {
         e.preventDefault();
         if (!e.repeat) {
@@ -297,24 +332,38 @@ export default {
     };
 
     onMounted(() => {
-      globalEvent.on("player_song_pause_changed", onPauseChanged);
+      globalEvent.on(
+        "player_song_pause_changed",
+        onPauseChanged,
+      );
       globalEvent.on("player_song_played", resetPause);
       globalEvent.on("player_song_stopped", resetPause);
       if (
         Capacitor.isNativePlatform() &&
         Capacitor.getPlatform() === "android"
       ) {
+
         void App.addListener("backButton", () => {
-          if (!alive) return;
-          if (showExitDialog.value) closeExitDialog();
-          else if (showSongFinder.value) closeSongFinder();
-          else if (showLyricViewer.value)
+          if (!alive) {
+            return;
+          }
+          if (showExitDialog.value) {
+            closeExitDialog();
+          } else if (showSongFinder.value) {
+            closeSongFinder();
+          } else if (showLyricViewer.value) {
             closeLyricViewer();
-          else openExitDialog();
+          } else {
+            openExitDialog();
+          }
         }).then((listener) => {
-          if (alive) androidBackListener = listener;
-          else void listener.remove();
+          if (alive) {
+            androidBackListener = listener;
+          } else {
+            void listener.remove();
+          }
         });
+
       }
       window.addEventListener(
         "keydown",
@@ -332,7 +381,10 @@ export default {
     });
 
     onUnmounted(() => {
-      globalEvent.off("player_song_pause_changed", onPauseChanged);
+      globalEvent.off(
+        "player_song_pause_changed",
+        onPauseChanged,
+      );
       globalEvent.off("player_song_played", resetPause);
       globalEvent.off("player_song_stopped", resetPause);
       alive = false;
@@ -374,5 +426,6 @@ export default {
       handleConfirm,
     };
   },
+
 };
 </script>

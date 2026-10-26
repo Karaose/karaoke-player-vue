@@ -1,14 +1,39 @@
 <template>
   <div class="player-lyric-viewer">
-    <div class="dialog-backdrop" @click="close"></div>
+    <div
+      class="dialog-backdrop"
+      @click="close"
+    ></div>
     <div class="lyric-dialog">
-      <button class="close-button" @click="close">x</button>
+      <button
+        class="close-button"
+        @click="close"
+      >
+        x
+      </button>
 
       <div class="song-info">
-        <h2 class="song-title">{{ currentSong?.getTitle() || 'No song selected' }}</h2>
-        <p class="song-artist">Artist: {{ currentSong?.getArtist() || 'Unknown artist' }}</p>
-        <p class="song-meta" v-if="currentSong?.getCharter()">Charter: {{ currentSong?.getCharter() }}</p>
-        <p class="song-meta" v-if="currentSong?.getLyricist()">Lyricist: {{ currentSong?.getLyricist() }}</p>
+        <h2 class="song-title">
+          {{
+            currentSong?.getTitle() || "No song selected"
+          }}
+        </h2>
+        <p class="song-artist">
+          Artist:
+          {{ currentSong?.getArtist() || "Unknown artist" }}
+        </p>
+        <p
+          class="song-meta"
+          v-if="currentSong?.getCharter()"
+        >
+          Charter: {{ currentSong?.getCharter() }}
+        </p>
+        <p
+          class="song-meta"
+          v-if="currentSong?.getLyricist()"
+        >
+          Lyricist: {{ currentSong?.getLyricist() }}
+        </p>
       </div>
 
       <div class="lyrics-container">
@@ -21,9 +46,9 @@
             v-for="(word, wordIndex) in line"
             :key="wordIndex"
             class="lyric-word"
-            :class="{ 'active': isWordActive(word) }"
+            :class="{ active: isWordActive(word) }"
           >
-            {{ word.t }}
+            {{ word.t }}{{ word.sp ? "\u00a0" : "" }}
           </span>
         </div>
       </div>
@@ -32,20 +57,28 @@
 </template>
 
 <script lang="ts">
-import './PlayerLyricViewer.scss'
-import { defineComponent, ref, onMounted, onUnmounted, watch } from 'vue';
-import { Player } from 'src/cores/player/init';
-import type { Song } from 'src/cores/player/obj/song';
-import { LyricParser } from 'src/cores/player/parsers/lyricParser';
+import "./PlayerLyricViewer.scss";
+import {
+  defineComponent,
+  ref,
+  onMounted,
+  onUnmounted,
+  watch,
+} from "vue";
+import { Player } from "src/cores/player/init";
+import type { Song } from "src/cores/player/obj/song";
+import { LyricParser } from "src/cores/player/parsers/lyricParser";
 
 interface LyricWord {
   t: string;
+  sp?: boolean;
   s: number;
   e: number;
 }
 
 export default defineComponent({
-  name: 'PlayerLyricViewer',
+  name: "PlayerLyricViewer",
+
   setup(props, { emit }) {
     const player = Player.instance();
     const animationFrameRef = ref<number>(0);
@@ -55,23 +88,33 @@ export default defineComponent({
     const isMounted = ref(false);
 
     const isWordActive = (word: LyricWord): boolean => {
-      return currentTime.value >= word.s
+      return currentTime.value >= word.s;
     };
 
     const updateLyrics = () => {
-      if (!isMounted.value) return;
+      if (!isMounted.value) {
+        return;
+      }
 
-      currentTime.value = player.getProcessor()?.getCurrentPlaybackTime() || 0;
-      animationFrameRef.value = requestAnimationFrame(updateLyrics);
+      currentTime.value =
+        player.getProcessor()?.getCurrentPlaybackTime() ||
+        0;
+      animationFrameRef.value =
+        requestAnimationFrame(updateLyrics);
     };
 
-    const parseLyrics = async (song: Song | null): Promise<LyricWord[][]> => {
-      if (!song) return [];
+    const parseLyrics = async (
+      song: Song | null,
+    ): Promise<LyricWord[][]> => {
+      if (!song) {
+        return [];
+      }
       try {
-        const frameObj = await LyricParser.parseLyricFramesFromSong(song);
+        const frameObj =
+          await LyricParser.parseLyricFramesFromSong(song);
         return frameObj.lyricGroups || [];
       } catch (error) {
-        console.error('Error parsing lyrics:', error);
+        console.error("Error parsing lyrics:", error);
         return [];
       }
     };
@@ -85,13 +128,14 @@ export default defineComponent({
     };
 
     const close = () => {
-      emit('close');
+      emit("close");
     };
 
     onMounted(() => {
       isMounted.value = true;
       loadSongLyrics();
-      animationFrameRef.value = requestAnimationFrame(updateLyrics);
+      animationFrameRef.value =
+        requestAnimationFrame(updateLyrics);
     });
 
     onUnmounted(() => {
@@ -106,8 +150,9 @@ export default defineComponent({
       lyrics,
       currentTime,
       isWordActive,
-      close
+      close,
     };
-  }
+  },
+
 });
 </script>

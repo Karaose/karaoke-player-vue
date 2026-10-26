@@ -62,6 +62,7 @@ import { useI18n } from "vue-i18n";
 export default {
   components: { SettingsSelect, SettingsColorPicker },
   name: "SettingsLyrics",
+
   setup() {
     const { t } = useI18n();
     const countdownMode = ref(
@@ -70,7 +71,7 @@ export default {
     const countdownOptions = [
       { label: "3 - 2 - 1", value: "seconds" },
       {
-        label: "3 - 2 - 1 - 0.9 … 0.1 - 0",
+        label: "3 - 2 - 1 - 0.9 ... 0.1 - 0",
         value: "tenths",
       },
     ];
@@ -110,6 +111,7 @@ export default {
     const savedFont =
       Store.getStore("settings.lyrics.font") ||
       fontOptions[0]?.value;
+
     const selectedFont = ref(
       fontOptions.find(
         (option) => option.value === savedFont,
@@ -162,6 +164,7 @@ export default {
       t,
     };
   },
+
 };
 </script>
 

@@ -25,11 +25,11 @@ export interface EssentialLinkProps {
   caption?: string;
   link?: string;
   icon?: string;
-};
+}
 
 withDefaults(defineProps<EssentialLinkProps>(), {
-  caption: '',
-  link: '#',
-  icon: '',
+  caption: "",
+  link: "#",
+  icon: "",
 });
 </script>

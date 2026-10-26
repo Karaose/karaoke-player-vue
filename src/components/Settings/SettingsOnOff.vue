@@ -44,4 +44,8 @@ const emit = defineEmits<{
 const { t } = useI18n();
 </script>
 
-<style scoped lang="scss" src="./SettingsOnOff.scss"></style>
+<style
+  scoped
+  lang="scss"
+  src="./SettingsOnOff.scss"
+></style>

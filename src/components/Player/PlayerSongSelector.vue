@@ -1,14 +1,24 @@
 <template>
-  <Teleport to="#player-song-selection" :disabled="!isPlaying">
+  <Teleport
+    to="#player-song-selection"
+    :disabled="!isPlaying"
+  >
     <div
       v-if="!isPlaying || hasInput"
       class="player-song-selector"
-      :class="{ 'player-song-selector--compact': isPlaying }"
+      :class="{
+        'player-song-selector--compact': isPlaying,
+      }"
       aria-live="polite"
     >
       <p class="label">{{ $t("player.select_song") }}:</p>
       <p class="number">{{ digits.join("") }}</p>
-      <p v-if="title" class="title">{{ title }}</p>
+      <p
+        v-if="title"
+        class="title"
+      >
+        {{ title }}
+      </p>
     </div>
   </Teleport>
 </template>
@@ -20,12 +30,22 @@ import { Player } from "src/cores/player/init";
 import globalEvent from "src/cores/global_events";
 import type { Song } from "src/cores/player/obj/song";
 
-const props = withDefaults(defineProps<{ disabled?: boolean }>(), { disabled: false });
+const props = withDefaults(
+  defineProps<{ disabled?: boolean }>(),
+  { disabled: false },
+);
 const player = Player.instance();
 const digits = ref<string[]>(Array(6).fill("0"));
 const hasInput = ref(false);
 const isPlaying = ref(player.getPlayingSong() !== null);
-const title = computed(() => player.getSongByNumber(digits.value.join(""))?.getTitle() ?? "");
+
+const title = computed(
+  () =>
+    player
+      .getSongByNumber(digits.value.join(""))
+      ?.getTitle() ?? "",
+);
+
 let inactivityTimeout: number | undefined;
 
 const resetSelection = () => {
@@ -38,7 +58,10 @@ const resetSelection = () => {
 const refreshInactivity = () => {
   window.clearTimeout(inactivityTimeout);
   if (isPlaying.value && hasInput.value) {
-    inactivityTimeout = window.setTimeout(resetSelection, 10000);
+    inactivityTimeout = window.setTimeout(
+      resetSelection,
+      10000,
+    );
   }
 };
 
@@ -50,9 +73,12 @@ const handleKeyDown = (event: KeyboardEvent) => {
     event.ctrlKey ||
     event.altKey ||
     event.metaKey ||
-    target?.closest('input, textarea, select, [contenteditable="true"], [role="dialog"]')
-  )
+    target?.closest(
+      'input, textarea, select, [contenteditable="true"], [role="dialog"]',
+    )
+  ) {
     return;
+  }
 
   refreshInactivity();
 
@@ -60,9 +86,15 @@ const handleKeyDown = (event: KeyboardEvent) => {
     hasInput.value = true;
     digits.value = [...digits.value.slice(1), event.key];
     refreshInactivity();
-  } else if (event.key === "Enter" && hasInput.value && !event.repeat) {
+  } else if (
+    event.key === "Enter" &&
+    hasInput.value &&
+    !event.repeat
+  ) {
     const number = digits.value.join("");
-    if (!player.getSongByNumber(number)) return;
+    if (!player.getSongByNumber(number)) {
+      return;
+    }
     event.preventDefault();
     // addSongByNumber already starts playback when adding to an idle queue.
     player.addSongByNumber(number);
@@ -74,6 +106,7 @@ const onSongPlayed = (event: { song: Song | null }) => {
   isPlaying.value = event.song !== null;
   refreshInactivity();
 };
+
 const onSongStopped = () => {
   isPlaying.value = false;
   window.clearTimeout(inactivityTimeout);

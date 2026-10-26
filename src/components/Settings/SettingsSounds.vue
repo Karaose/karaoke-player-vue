@@ -2,7 +2,9 @@
   <div class="settings-sounds">
     <div class="setting-section">
       <div class="setting-row">
-        <p class="label">{{ $t("settings.sounds.homeMusic") }}</p>
+        <p class="label">
+          {{ $t("settings.sounds.homeMusic") }}
+        </p>
         <SettingsOnOff
           v-model="homeMusicEnabled"
           :label="t('settings.sounds.homeMusic')"
@@ -14,13 +16,17 @@
         :model-value="Math.round(homeMusicVolume * 100)"
         :label="t('settings.sounds.homeMusic')"
         suffix="%"
-        @update:model-value="handleHomeVolumeChange($event / 100)"
+        @update:model-value="
+          handleHomeVolumeChange($event / 100)
+        "
       />
     </div>
 
     <div class="setting-section">
       <div class="setting-row">
-        <p class="label">{{ $t("settings.sounds.waitingMusic") }}</p>
+        <p class="label">
+          {{ $t("settings.sounds.waitingMusic") }}
+        </p>
         <SettingsOnOff
           v-model="waitingMusicEnabled"
           :label="t('settings.sounds.waitingMusic')"
@@ -32,12 +38,16 @@
         :model-value="Math.round(waitingMusicVolume * 100)"
         :label="t('settings.sounds.waitingMusic')"
         suffix="%"
-        @update:model-value="handleWaitingVolumeChange($event / 100)"
+        @update:model-value="
+          handleWaitingVolumeChange($event / 100)
+        "
       />
     </div>
 
     <div class="setting-section setting-row">
-      <p class="label">{{ $t("settings.sounds.soundfont") }}</p>
+      <p class="label">
+        {{ $t("settings.sounds.soundfont") }}
+      </p>
       <SettingsSelect
         v-model="selectedSoundfont"
         :aria-label="t('settings.sounds.soundfont')"
@@ -64,33 +74,59 @@ import { SettingsManager } from "src/cores/managers/settings_manager";
 import { DirectoryManager } from "src/cores/managers/directory_manager";
 
 export default {
-  components: { SettingsSelect, SettingsNumber, SettingsOnOff },
+  components: {
+    SettingsSelect,
+    SettingsNumber,
+    SettingsOnOff,
+  },
   name: "SettingsSounds",
+
   setup() {
     const { t } = useI18n({ useScope: "global" });
 
-    const homeMusicEnabled = ref(SettingsManager.instance().getSettingsHomeMusic() ?? true);
-    const waitingMusicEnabled = ref(SettingsManager.instance().getSettingsWaitingMusic() ?? true);
-    const homeMusicVolume = ref(SettingsManager.instance().getSettingsHomeMusicVolume() ?? 0.5);
+    const homeMusicEnabled = ref(
+      SettingsManager.instance().getSettingsHomeMusic() ??
+        true,
+    );
+    const waitingMusicEnabled = ref(
+      SettingsManager.instance().getSettingsWaitingMusic() ??
+        true,
+    );
+    const homeMusicVolume = ref(
+      SettingsManager.instance().getSettingsHomeMusicVolume() ??
+        0.5,
+    );
     const waitingMusicVolume = ref(
-      SettingsManager.instance().getSettingsWaitingMusicVolume() ?? 0.5,
+      SettingsManager.instance().getSettingsWaitingMusicVolume() ??
+        0.5,
     );
 
-    const soundfontOptions = ref<{ name: string }[]>([{ name: "Default" }]);
-    const selectedSoundfont = ref<{ name: string }>({ name: "Default" });
+    const soundfontOptions = ref<{ name: string }[]>([
+      { name: "Default" },
+    ]);
+    const selectedSoundfont = ref<{ name: string }>({
+      name: "Default",
+    });
 
     const loadSoundfonts = async () => {
-      const soundfonts = await DirectoryManager.instance().getSoundfontFiles();
+      const soundfonts =
+        await DirectoryManager.instance().getSoundfontFiles();
+
       soundfontOptions.value = [
         { name: "Default" },
         ...soundfonts.map((sf: any) => ({ name: sf.name })),
       ];
 
-      const currentName = SettingsManager.instance().getSettingsSoundfontFile();
+      const currentName =
+        SettingsManager.instance().getSettingsSoundfontFile();
       if (currentName) {
-        selectedSoundfont.value = soundfonts.find((sf: any) => sf.name === currentName) || {
+
+        selectedSoundfont.value = soundfonts.find(
+          (sf: any) => sf.name === currentName,
+        ) || {
           name: "Default",
         };
+
       } else {
         selectedSoundfont.value = { name: "Default" };
       }
@@ -98,31 +134,45 @@ export default {
 
     const handleToggleHomeMusic = (enabled: boolean) => {
       homeMusicEnabled.value = enabled;
-      SettingsManager.instance().setSettingsHomeMusic(enabled);
+      SettingsManager.instance().setSettingsHomeMusic(
+        enabled,
+      );
     };
 
     const handleToggleWaitingMusic = (enabled: boolean) => {
       waitingMusicEnabled.value = enabled;
-      SettingsManager.instance().setSettingsWaitingMusic(enabled);
+      SettingsManager.instance().setSettingsWaitingMusic(
+        enabled,
+      );
     };
 
     const handleHomeVolumeChange = (volume: number) => {
       homeMusicVolume.value = volume;
-      SettingsManager.instance().setSettingsHomeMusicVolume(volume);
+      SettingsManager.instance().setSettingsHomeMusicVolume(
+        volume,
+      );
     };
 
     const handleWaitingVolumeChange = (volume: number) => {
       waitingMusicVolume.value = volume;
-      SettingsManager.instance().setSettingsWaitingMusicVolume(volume);
+      SettingsManager.instance().setSettingsWaitingMusicVolume(
+        volume,
+      );
     };
 
-    const handleChangeSoundfont = (newSoundfont: { name: string } | null) => {
+    const handleChangeSoundfont = (
+      newSoundfont: { name: string } | null,
+    ) => {
       if (newSoundfont) {
         selectedSoundfont.value = newSoundfont;
         if (newSoundfont.name === "Default") {
-          SettingsManager.instance().setSettingsSoundfontFile(null);
+          SettingsManager.instance().setSettingsSoundfontFile(
+            null,
+          );
         } else {
-          SettingsManager.instance().setSettingsSoundfontFile(newSoundfont.name);
+          SettingsManager.instance().setSettingsSoundfontFile(
+            newSoundfont.name,
+          );
         }
       }
     };
@@ -146,5 +196,6 @@ export default {
       t,
     };
   },
+
 };
 </script>

@@ -1,7 +1,11 @@
 import { Directory } from "@capacitor/filesystem";
 import { Capacitor } from "@capacitor/core";
 import { Filesystem } from "@capacitor/filesystem";
-import { SettingsManager } from "./settings_manager";
+import { Encoding } from "@capacitor/filesystem";
+import {
+  SettingsManager,
+  type DirectoryPaths,
+} from "./settings_manager";
 import {
   isPlatformDesktop,
   isPlatformPhone,
@@ -11,13 +15,17 @@ export interface ProjectAsset {
   name: string;
   path: string;
 }
-export type ProjectAssetFolder = "bg" | "se" | "soundfonts";
+export type ProjectAssetFolder =
+  | "bg"
+  | "title"
+  | "waiting"
+  | "soundfonts";
 
 export class DirectoryManager {
   private assets: Record<
     ProjectAssetFolder,
     ProjectAsset[]
-  > = { bg: [], se: [], soundfonts: [] };
+  > = { bg: [], title: [], waiting: [], soundfonts: [] };
   private assetsPath: string | null = null;
   private assetsLoading: Promise<void> | null = null;
 
@@ -47,67 +55,116 @@ export class DirectoryManager {
     return [];
   }
 
+  public async getAssetDirectoryPaths(
+    paths = SettingsManager.instance().getDirectoryPaths(),
+  ): Promise<DirectoryPaths> {
+    const songs = (
+      await DirectoryManager.getSongsPath(paths.songs)
+    ).replace(/[\\/]+$/, "");
+    const root = /(?:^|[\\/])songs$/i.test(songs)
+      ? songs.replace(/(?:^|[\\/])songs$/i, "")
+      : songs;
+    const base = root ? root + "/" : "";
+    return {
+      songs,
+      bg: paths.bg.trim()
+        ? await this.getCorrectPath(paths.bg.trim())
+        : base + "bg",
+      title: paths.title.trim()
+        ? await this.getCorrectPath(paths.title.trim())
+        : base + "se",
+      waiting: paths.waiting.trim()
+        ? await this.getCorrectPath(paths.waiting.trim())
+        : base + "se",
+      soundfonts: paths.soundfonts.trim()
+        ? await this.getCorrectPath(paths.soundfonts.trim())
+        : base + "soundfonts",
+    };
+  }
+
+  public async validateDirectoryPath(
+    path: string,
+  ): Promise<void> {
+    if (isPlatformDesktop())
+      await window.electronAPI.openDirectory(path);
+    else if (isPlatformPhone())
+      await Filesystem.readdir({
+        path,
+        directory: Directory.External,
+      });
+  }
+
   public async loadProjectAssets(
     force = false,
   ): Promise<void> {
     const configured =
-      SettingsManager.instance().getSongsPath();
-    if (!force && this.assetsPath === configured) {
+      SettingsManager.instance().getDirectoryPaths();
+    const key = JSON.stringify(configured);
+    if (!force && this.assetsPath === key)
       return this.assetsLoading ?? Promise.resolve();
-    }
-
-    this.assetsPath = configured;
-    this.assetsLoading = (async () => {
-      const songs = (
-        await DirectoryManager.getSongsPath()
-      ).replace(/[\\/]+$/, "");
-      const root = /(?:^|[\\/])songs$/i.test(songs)
-        ? songs.replace(/(?:^|[\\/])songs$/i, "")
-        : songs;
-      const base = root ? root + "/" : "";
-
+    this.assetsPath = key;
+    const loading = (async () => {
+      const paths =
+        await this.getAssetDirectoryPaths(configured);
+      const audio = /\.(mp3|wav|ogg|m4a|aac|flac)$/i;
       const extensions = {
         bg: /\.(mp4|webm|m4v|mov|ogv)$/i,
-        se: /\.(mp3|wav|ogg|m4a|aac|flac)$/i,
+        title: audio,
+        waiting: audio,
         soundfonts: /\.sf[23]$/i,
       };
       const loaded = {
         bg: [],
-        se: [],
+        title: [],
+        waiting: [],
         soundfonts: [],
       } as Record<ProjectAssetFolder, ProjectAsset[]>;
-
+      const reads = new Map<
+        string,
+        Promise<ProjectAsset[]>
+      >();
+      const filesAt = (path: string) => {
+        if (!reads.has(path))
+          reads.set(
+            path,
+            this.listFiles(path).catch(() => []),
+          );
+        return reads.get(path)!;
+      };
       await Promise.all(
-        (["bg", "se", "soundfonts"] as const).map(
-          async (folder) => {
-            let files = (
-              await this.listFiles(base + folder).catch(
-                () => [],
+        (
+          ["bg", "title", "waiting", "soundfonts"] as const
+        ).map(async (folder) => {
+          let files = (await filesAt(paths[folder])).filter(
+            (file) => extensions[folder].test(file.name),
+          );
+          if (
+            folder === "bg" &&
+            !configured.bg &&
+            !files.length
+          ) {
+            files = (
+              await filesAt(
+                paths.bg.replace(/bg$/, "backgrounds"),
               )
             ).filter((file) =>
-              extensions[folder].test(file.name),
+              extensions.bg.test(file.name),
             );
-            if (folder === "bg" && !files.length) {
-              files = (
-                await this.listFiles(
-                  base + "backgrounds",
-                ).catch(() => [])
-              ).filter((file) =>
-                extensions.bg.test(file.name),
-              );
-            }
-            loaded[folder] = files.sort((a, b) =>
-              a.name.localeCompare(b.name),
-            );
-          },
-        ),
+          }
+          loaded[folder] = files.sort((a, b) =>
+            a.name.localeCompare(b.name),
+          );
+        }),
       );
-      this.assets = loaded;
+      if (this.assetsPath === key) this.assets = loaded;
     })();
+
+    this.assetsLoading = loading;
+
     try {
-      await this.assetsLoading;
+      await loading;
     } catch (error) {
-      this.assetsPath = null;
+      if (this.assetsPath === key) this.assetsPath = null;
       throw error;
     }
   }
@@ -184,6 +241,7 @@ export class DirectoryManager {
     if (isPlatformPhone()) {
       return path;
     } else if (isPlatformDesktop()) {
+      if (/^(?:[a-z]:[\\/]|[\\/])/i.test(path)) return path;
       const parentFolder =
         await window.electronAPI.getAppPath();
       return path
@@ -218,12 +276,48 @@ export class DirectoryManager {
     return (await this.getProjectAssets()).soundfonts;
   }
 
+  public async countSongs(): Promise<number> {
+    const songsPath = await DirectoryManager.getSongsPath();
+    const folders = await DirectoryManager.getSongFolders();
+    const counts = await Promise.all(
+      folders.map(async (folder: ProjectAsset) => {
+        try {
+          const path = `${isPlatformPhone() ? songsPath + "/" + folder.name : folder.path}/config.json`;
+          const text = isPlatformPhone()
+            ? (
+                await Filesystem.readFile({
+                  path,
+                  directory: Directory.External,
+                  encoding: Encoding.UTF8,
+                })
+              ).data
+            : (await window.electronAPI.readTextFile(path))
+                ?.content;
+          if (typeof text !== "string") return 0;
+          const config = JSON.parse(text);
+          return typeof config?.title === "string" &&
+            typeof config?.song_path === "string"
+            ? 1
+            : 0;
+        } catch {
+          return 0;
+        }
+      }),
+    );
+    return counts.reduce(
+      (total: number, count: number) => total + count,
+      0,
+    );
+  }
+
   public async getTitleFile() {
     return (
       (await this.getAssetURL(
-        "se",
-        SettingsManager.instance().getProjectAsset("title"),
         "title",
+        SettingsManager.instance().getProjectAsset("title"),
+        SettingsManager.instance().getDirectoryPaths().title
+          ? undefined
+          : "title",
       )) ?? ""
     );
   }
@@ -231,11 +325,14 @@ export class DirectoryManager {
   public async getWaitingMusicFile() {
     return (
       (await this.getAssetURL(
-        "se",
+        "waiting",
         SettingsManager.instance().getProjectAsset(
           "waiting",
         ),
-        "waiting",
+        SettingsManager.instance().getDirectoryPaths()
+          .waiting
+          ? undefined
+          : "waiting",
       )) ?? ""
     );
   }

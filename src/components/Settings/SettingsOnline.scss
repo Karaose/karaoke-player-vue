@@ -1,9 +1,40 @@
 @use "src/scss/common" as theme;
 
 .settings-online {
-  display: flex; flex-direction: column; gap: 12px;
-  input { min-width: 0; width: 100%; padding: 10px 12px; border: 1px solid theme.$border-color; border-radius: 4px; background: theme.$surface-raised-color; color: inherit; font: inherit; }
-  p { margin: 0; font-size: 13px; color: theme.$text-muted-color; }
-  pre { max-width: 100%; margin: 0; padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; border-radius: 4px; background: theme.$background-color; font-size: 11px; }
-  .online-settings-error { color: theme.$error-color; }
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  input {
+    min-width: 0;
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid theme.$border-color;
+    border-radius: 4px;
+    background: theme.$surface-raised-color;
+    color: inherit;
+    font: inherit;
+  }
+
+  p {
+    margin: 0;
+    font-size: 13px;
+    color: theme.$text-muted-color;
+  }
+
+  pre {
+    max-width: 100%;
+    margin: 0;
+    padding: 12px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    border-radius: 4px;
+    background: theme.$background-color;
+    font-size: 11px;
+  }
+
+  .online-settings-error {
+    color: theme.$error-color;
+  }
+
 }

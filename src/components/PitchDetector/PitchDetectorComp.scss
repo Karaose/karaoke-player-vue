@@ -55,7 +55,9 @@
       &[aria-disabled="true"] {
         color: theme.$text-muted-color;
       }
+
     }
+
   }
 
   .display {
@@ -70,6 +72,7 @@
       p {
         margin: 0 0 8px;
       }
+
     }
 
     .note-display {
@@ -86,7 +89,9 @@
           font-size: 20px;
           font-weight: 400;
         }
+
       }
+
     }
 
     .volume-meter {
@@ -111,7 +116,9 @@
         font-size: 16px;
         color: theme.$white-color;
       }
+
     }
+
   }
 
   .instructions {
@@ -126,6 +133,7 @@
     p {
       margin: 0;
     }
+
   }
 
   .remote-hints {
@@ -156,4 +164,5 @@
   .flat {
     color: theme.$error-color;
   }
+
 }

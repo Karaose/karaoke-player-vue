@@ -27,6 +27,7 @@
     gap: 12px;
     flex-shrink: 0;
   }
+
   .youtube-logo {
     width: 36px;
     height: 26px;
@@ -37,6 +38,7 @@
     font: inherit;
     cursor: pointer;
   }
+
   button:disabled {
     cursor: default;
     opacity: 0.5;
@@ -89,6 +91,7 @@
     border-radius: 8px;
     background: theme.$surface-color;
   }
+
   .online-search > .q-icon {
     color: theme.$text-muted-color;
     font-size: 24px;
@@ -317,6 +320,7 @@
   .playback-hints-panel.is-open {
     grid-template-rows: 1fr;
   }
+
   .playback-hints-clip {
     min-height: 0;
     overflow: hidden;
@@ -359,10 +363,12 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+
     .playback-hints-panel,
     .playback-keyboard-hints {
       transition: none;
     }
+
   }
 
   .online-hints {
@@ -397,6 +403,7 @@
   }
 
   @media (max-width: 900px) {
+
     header {
       flex-wrap: wrap;
     }
@@ -410,28 +417,37 @@
       flex-basis: 100%;
       max-width: none;
     }
+
   }
 
   @media (max-width: 600px) {
     padding: 24px 20px 110px;
+
     header {
       align-items: flex-start;
       gap: 12px;
     }
+
     .online-search {
       gap: 8px;
     }
+
     .online-search button {
       padding: 10px;
     }
+
     input {
       font-size: 15px;
     }
+
     .online-hints {
       padding: 10px 20px;
     }
+
     .playback-keyboard-hints {
       padding: 14px 20px;
     }
+
   }
+
 }

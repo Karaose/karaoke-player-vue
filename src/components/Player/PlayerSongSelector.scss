@@ -62,15 +62,19 @@
       color: #ccc;
       font-size: 15px;
     }
+
     .number {
       color: #ffd502;
       font-size: 25px;
       font-variant-numeric: tabular-nums;
     }
+
     .title {
       color: theme.$white-color;
       font-size: 18px;
       overflow-wrap: anywhere;
     }
+
   }
+
 }

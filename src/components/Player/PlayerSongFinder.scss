@@ -1,6 +1,7 @@
 @use "src/scss/common" as theme;
 
 .player-song-finder {
+
   .song-finder-backdrop {
     position: fixed;
     top: 0;
@@ -61,6 +62,7 @@
         &::placeholder {
           color: rgba(255, 255, 255, 0.7);
         }
+
       }
 
       .btn-search {
@@ -74,7 +76,9 @@
           color: theme.$text-table-color;
           font-size: 1.2rem;
         }
+
       }
+
     }
 
     .song-table-container {
@@ -106,12 +110,14 @@
             text-overflow: ellipsis;
             white-space: nowrap;
           }
+
         }
 
         tbody {
           color: theme.$text-table-color;
 
           tr {
+
             &:hover {
               background-color: theme.$surface-raised-color;
             }
@@ -128,7 +134,9 @@
             .action-cell {
               text-align: center;
             }
+
           }
+
         }
 
         .no-data {
@@ -136,7 +144,9 @@
           padding: 24px;
           color: #888;
         }
+
       }
+
     }
 
     .pagination-container {
@@ -163,7 +173,9 @@
           color: theme.$disabled-color;
           cursor: not-allowed;
         }
+
       }
+
     }
 
     .pagination-info {
@@ -180,11 +192,15 @@
         font-size: 1.2rem;
         color: theme.$text-table-color;
       }
+
     }
+
   }
+
 }
 
 .player-song-finder {
+
   .song-finder-dialog {
     color: theme.$text-table-color;
   }
@@ -217,4 +233,5 @@
     background: theme.$background-color;
     font-size: 12px;
   }
+
 }

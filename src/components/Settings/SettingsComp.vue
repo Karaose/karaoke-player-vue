@@ -1,7 +1,20 @@
 <template>
-  <q-dialog v-model="open" @show="focusActiveTab" @hide="emit('closed')">
-    <div ref="settingsRoot" class="settings-comp" style="width: 720px; max-width: 95vw">
-      <q-card dark class="settings-dialog" role="region" :aria-label="t('settings.title')">
+  <q-dialog
+    v-model="open"
+    @show="focusActiveTab"
+    @hide="emit('closed')"
+  >
+    <div
+      ref="settingsRoot"
+      class="settings-comp"
+      style="width: 720px; max-width: 95vw"
+    >
+      <q-card
+        dark
+        class="settings-dialog"
+        role="region"
+        :aria-label="t('settings.title')"
+      >
         <q-card-section class="settings-heading">
           <h2>{{ t("settings.title") }}</h2>
           <q-btn
@@ -17,12 +30,42 @@
         <q-separator dark />
 
         <div class="settings-body">
-          <q-tabs v-model="activeTab" vertical class="settings-tabs" active-color="primary">
-            <q-tab name="general" icon="tune" :label="t('settings.general.tab')" no-caps />
-            <q-tab name="sounds" icon="volume_up" :label="t('settings.sounds.tab')" no-caps />
-            <q-tab name="locales" icon="translate" :label="t('settings.locales')" no-caps />
-            <q-tab name="lyrics" icon="lyrics" :label="t('settings.lyrics.tab')" no-caps />
-            <q-tab name="online" icon="travel_explore" :label="t('settings.online.tab')" no-caps />
+          <q-tabs
+            v-model="activeTab"
+            vertical
+            class="settings-tabs"
+            active-color="primary"
+          >
+            <q-tab
+              name="general"
+              icon="tune"
+              :label="t('settings.general.tab')"
+              no-caps
+            />
+            <q-tab
+              name="sounds"
+              icon="volume_up"
+              :label="t('settings.sounds.tab')"
+              no-caps
+            />
+            <q-tab
+              name="locales"
+              icon="translate"
+              :label="t('settings.locales')"
+              no-caps
+            />
+            <q-tab
+              name="lyrics"
+              icon="lyrics"
+              :label="t('settings.lyrics.tab')"
+              no-caps
+            />
+            <q-tab
+              name="online"
+              icon="travel_explore"
+              :label="t('settings.online.tab')"
+              no-caps
+            />
             <q-tab
               name="directories"
               icon="folder_open"
@@ -31,9 +74,15 @@
             />
           </q-tabs>
 
-          <q-separator dark vertical />
+          <q-separator
+            dark
+            vertical
+          />
 
-          <q-tab-panels v-model="activeTab" class="settings-panel">
+          <q-tab-panels
+            v-model="activeTab"
+            class="settings-panel"
+          >
             <q-tab-panel name="general">
               <h6>{{ t("settings.general.tab") }}</h6>
               <SettingsGeneral />
@@ -61,9 +110,24 @@
           </q-tab-panels>
         </div>
         <footer class="settings-hints">
-          <KeyboardLabel :icons="['keyboard_arrow_left', 'keyboard_arrow_right', 'keyboard_arrow_up', 'keyboard_arrow_down']" :label="t('settings.remote.navigate')" />
-          <KeyboardLabel icon="keyboard_return" :label="t('settings.remote.select')" />
-          <KeyboardLabel icon="arrow_back" :label="t('settings.remote.back')" @click="goBack" />
+          <KeyboardLabel
+            :icons="[
+              'keyboard_arrow_left',
+              'keyboard_arrow_right',
+              'keyboard_arrow_up',
+              'keyboard_arrow_down',
+            ]"
+            :label="t('settings.remote.navigate')"
+          />
+          <KeyboardLabel
+            icon="keyboard_return"
+            :label="t('settings.remote.select')"
+          />
+          <KeyboardLabel
+            icon="arrow_back"
+            :label="t('settings.remote.back')"
+            @click="goBack"
+          />
         </footer>
       </q-card>
     </div>
@@ -73,11 +137,20 @@
 <script lang="ts">
 import type { InjectionKey, Ref } from "vue";
 
-export const settingsPopupKey: InjectionKey<Ref<(() => void) | null>> = Symbol("settingsPopup");
+export const settingsPopupKey: InjectionKey<
+  Ref<(() => void) | null>
+> = Symbol("settingsPopup");
 </script>
 
 <script setup lang="ts">
-import { nextTick, onMounted, onBeforeUnmount, provide, ref, watch } from "vue";
+import {
+  nextTick,
+  onMounted,
+  onBeforeUnmount,
+  provide,
+  ref,
+  watch,
+} from "vue";
 import KeyboardLabel from "src/commons/KeyboardLabel.vue";
 import { useI18n } from "vue-i18n";
 import SettingsDirectories from "./SettingsDirectories.vue";
@@ -92,9 +165,28 @@ const open = defineModel<boolean>({ required: true });
 const emit = defineEmits<{ closed: [] }>();
 const { t } = useI18n();
 const activeTab = ref("general");
-watch([() => props.initialTab, () => open.value], ([tab, isOpen]) => {
-  if (isOpen && tab && ['general', 'sounds', 'locales', 'lyrics', 'directories', 'online'].includes(tab)) activeTab.value = tab;
-}, { immediate: true });
+
+watch(
+  [() => props.initialTab, () => open.value],
+  ([tab, isOpen]) => {
+    if (
+      isOpen &&
+      tab &&
+      [
+        "general",
+        "sounds",
+        "locales",
+        "lyrics",
+        "directories",
+        "online",
+      ].includes(tab)
+    ) {
+      activeTab.value = tab;
+    }
+  },
+  { immediate: true },
+);
+
 const settingsRoot = ref<HTMLElement>();
 const closePopup = ref<(() => void) | null>(null);
 provide(settingsPopupKey, closePopup);
@@ -107,7 +199,9 @@ function consume(event: KeyboardEvent) {
 }
 
 function handleKeyUp(event: KeyboardEvent) {
-  if (event.key === "Tab" || event.keyCode === 9) return;
+  if (event.key === "Tab" || event.keyCode === 9) {
+    return;
+  }
   // Quasar toggles and dialog Escape handlers also act on key release.
   // Suppress releases for actions already handled on keydown.
   if (consumedKeys.delete(event.key)) {
@@ -122,24 +216,37 @@ function focusElement(element?: HTMLElement | null) {
 }
 
 function focusActiveTab() {
-  focusElement(settingsRoot.value?.querySelector<HTMLElement>(".q-tab--active"));
+  focusElement(
+    settingsRoot.value?.querySelector<HTMLElement>(
+      ".q-tab--active",
+    ),
+  );
 }
 
 function panelControls() {
+
   return Array.from(
     settingsRoot.value?.querySelectorAll<HTMLElement>(
       '.q-tab-panel button:not([tabindex="-1"]), .q-tab-panel [data-settings-choice], .q-tab-panel [role="spinbutton"], .q-tab-panel [role="combobox"], .q-tab-panel input[data-hex-input], .q-tab-panel input[data-settings-text]',
     ) ?? [],
   ).filter(
     (element) =>
-      element.getClientRects().length > 0 && !element.matches(':disabled, [aria-disabled="true"]'),
+      element.getClientRects().length > 0 &&
+      !element.matches(':disabled, [aria-disabled="true"]'),
   );
+
 }
 
 function goBack() {
-  const focused = document.activeElement as HTMLElement | null;
-  const colorPicker = focused?.closest<HTMLElement>("[data-color-picker]");
-  const expandedColor = colorPicker?.querySelector<HTMLButtonElement>('[aria-expanded="true"]');
+  const focused =
+    document.activeElement as HTMLElement | null;
+  const colorPicker = focused?.closest<HTMLElement>(
+    "[data-color-picker]",
+  );
+  const expandedColor =
+    colorPicker?.querySelector<HTMLButtonElement>(
+      '[aria-expanded="true"]',
+    );
   if (expandedColor) {
     expandedColor.click();
     focusElement(expandedColor);
@@ -151,83 +258,157 @@ function goBack() {
 }
 
 function handleRemote(event: KeyboardEvent) {
-  if (event.key === "Tab" || event.keyCode === 9) return;
-  if (!open.value || !settingsRoot.value) return;
-  const focused = document.activeElement as HTMLElement | null;
+  if (event.key === "Tab" || event.keyCode === 9) {
+    return;
+  }
+  if (!open.value || !settingsRoot.value) {
+    return;
+  }
+  const focused =
+    document.activeElement as HTMLElement | null;
   // Hex editing keeps caret navigation, digit cycling, deletion and submission local.
   if (
     focused?.matches("[data-settings-text]") &&
-    ["ArrowLeft", "ArrowRight", "Backspace", "Enter"].includes(event.key)
-  )
+    [
+      "ArrowLeft",
+      "ArrowRight",
+      "Backspace",
+      "Enter",
+    ].includes(event.key)
+  ) {
     return;
+  }
   if (
     focused?.matches("[data-hex-input]") &&
-    ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Backspace", "Enter"].includes(event.key)
-  )
+    [
+      "ArrowLeft",
+      "ArrowRight",
+      "ArrowUp",
+      "ArrowDown",
+      "Backspace",
+      "Enter",
+    ].includes(event.key)
+  ) {
     return;
+  }
   const isBack =
-    ["Escape", "Backspace", "BrowserBack", "GoBack"].includes(event.key) ||
+    [
+      "Escape",
+      "Backspace",
+      "BrowserBack",
+      "GoBack",
+    ].includes(event.key) ||
     [10009, 461, 4].includes(event.keyCode);
   // QSelect teleports its menu. Keep its native arrow/Enter handling and
   // dismiss it before navigating back out of the panel.
   if (closePopup.value) {
     if (isBack) {
       consume(event);
-      if (!event.repeat) closePopup.value();
+      if (!event.repeat) {
+        closePopup.value();
+      }
     }
     return;
   }
   if (isBack) {
     consume(event);
-    if (!event.repeat) goBack();
+    if (!event.repeat) {
+      goBack();
+    }
     return;
   }
-  if (!focused || !settingsRoot.value.contains(focused)) return;
-  const tabs = Array.from(settingsRoot.value.querySelectorAll<HTMLElement>(".q-tab"));
+  if (!focused || !settingsRoot.value.contains(focused)) {
+    return;
+  }
+  const tabs = Array.from(
+    settingsRoot.value.querySelectorAll<HTMLElement>(
+      ".q-tab",
+    ),
+  );
   const tab = focused.closest<HTMLElement>(".q-tab");
   const controls = panelControls();
-  const isArrow = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key);
+  const isArrow = [
+    "ArrowUp",
+    "ArrowDown",
+    "ArrowLeft",
+    "ArrowRight",
+  ].includes(event.key);
   if (isArrow) {
     // Left/right adjust values; up/down move between controls.
     if (
-      focused.closest("[data-settings-number], [data-settings-choice]") &&
+      focused.closest(
+        "[data-settings-number], [data-settings-choice]",
+      ) &&
       ["ArrowLeft", "ArrowRight"].includes(event.key)
-    )
+    ) {
       return;
+    }
     consume(event);
     if (tab) {
-      if (event.key === "ArrowRight") focusElement(controls[0]);
-      else if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+      if (event.key === "ArrowRight") {
+        focusElement(controls[0]);
+      } else if (
+        event.key === "ArrowUp" ||
+        event.key === "ArrowDown"
+      ) {
         const index =
-          (tabs.indexOf(tab) + (event.key === "ArrowDown" ? 1 : -1) + tabs.length) % tabs.length;
+          (tabs.indexOf(tab) +
+            (event.key === "ArrowDown" ? 1 : -1) +
+            tabs.length) %
+          tabs.length;
         tabs[index]?.click();
+
         void nextTick(() => focusElement(tabs[index]));
+
       }
     } else if (event.key === "ArrowLeft") {
       focusActiveTab();
-    } else if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+    } else if (
+      event.key === "ArrowUp" ||
+      event.key === "ArrowDown"
+    ) {
       const index = controls.indexOf(
-        focused.closest<HTMLElement>("[data-settings-number], [data-settings-choice]") ?? focused,
+        focused.closest<HTMLElement>(
+          "[data-settings-number], [data-settings-choice]",
+        ) ?? focused,
       );
-      if (index < 0) focusActiveTab();
-      else
+      if (index < 0) {
+        focusActiveTab();
+      } else {
         focusElement(
           controls[
-            (index + (event.key === "ArrowDown" ? 1 : -1) + controls.length) % controls.length
+            (index +
+              (event.key === "ArrowDown" ? 1 : -1) +
+              controls.length) %
+              controls.length
           ],
         );
+      }
     }
     return;
   }
   if (
-    ["Enter", "Accept", "Select", "OK"].includes(event.key) ||
+    ["Enter", "Accept", "Select", "OK"].includes(
+      event.key,
+    ) ||
     [13, 23, 66].includes(event.keyCode)
   ) {
-    if (focused.matches('[role="combobox"]')) return;
+    if (focused.matches('[role="combobox"]')) {
+      return;
+    }
     consume(event);
-    if (event.repeat) return;
-    if (tab) focusElement(controls[0]);
-    else if (!focused.matches('[role="spinbutton"], [data-settings-choice]')) focused.click();
+    if (event.repeat) {
+      return;
+    }
+    if (tab) {
+      focusElement(controls[0]);
+    } else if (
+      !focused.matches(
+        '[role="spinbutton"], [data-settings-choice]',
+      )
+    ) {
+      focused.click();
+    }
   }
 }
 
@@ -235,6 +416,7 @@ onMounted(() => {
   window.addEventListener("keydown", handleRemote, true);
   window.addEventListener("keyup", handleKeyUp, true);
 });
+
 onBeforeUnmount(() => {
   window.removeEventListener("keydown", handleRemote, true);
   window.removeEventListener("keyup", handleKeyUp, true);

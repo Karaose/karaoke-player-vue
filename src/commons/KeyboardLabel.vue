@@ -1,10 +1,25 @@
 <template>
-  <component :is="interactive() ? 'button' : 'span'" :type="interactive() ? 'button' : undefined" class="keyboard-label">
+  <component
+    :is="interactive() ? 'button' : 'span'"
+    :type="interactive() ? 'button' : undefined"
+    class="keyboard-label"
+  >
     <template v-if="icons?.length">
-      <kbd v-for="keyIcon in icons" :key="keyIcon"><q-icon :name="keyIcon" /></kbd>
+      <kbd
+        v-for="keyIcon in icons"
+        :key="keyIcon"
+        ><q-icon :name="keyIcon"
+      /></kbd>
     </template>
-    <kbd v-else><q-icon v-if="icon" :name="icon" /><template v-else>{{ keyLabel }}</template></kbd>
-    <span><slot>{{ label }}</slot></span>
+    <kbd v-else
+      ><q-icon
+        v-if="icon"
+        :name="icon"
+      /><template v-else>{{ keyLabel }}</template></kbd
+    >
+    <span
+      ><slot>{{ label }}</slot></span
+    >
   </component>
 </template>
 
@@ -20,7 +35,17 @@ defineProps<{
 
 // Native listeners fall through to the root, including click and touch events.
 const attrs = useAttrs();
-const interactive = () => !!(attrs.onClick || attrs.onTouchstart || attrs.onTouchend);
+
+const interactive = () =>
+  !!(
+    attrs.onClick ||
+    attrs.onTouchstart ||
+    attrs.onTouchend
+  );
 </script>
 
-<style scoped lang="scss" src="./KeyboardLabel.scss"></style>
+<style
+  scoped
+  lang="scss"
+  src="./KeyboardLabel.scss"
+></style>

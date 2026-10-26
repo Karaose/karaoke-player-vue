@@ -110,10 +110,29 @@
         </div>
       </div>
       <footer class="song-finder-hints">
-        <KeyboardLabel :icons="['keyboard_arrow_up', 'keyboard_arrow_down']" :label="t('player.finder.browse')" />
-        <KeyboardLabel :icons="['keyboard_arrow_left', 'keyboard_arrow_right']" :label="t('player.finder.pages')" />
-        <KeyboardLabel icon="keyboard_return" :label="t('player.finder.select')" />
-        <KeyboardLabel icon="arrow_back" :label="t('settings.remote.back')" @click="handleClose" />
+        <KeyboardLabel
+          :icons="[
+            'keyboard_arrow_up',
+            'keyboard_arrow_down',
+          ]"
+          :label="t('player.finder.browse')"
+        />
+        <KeyboardLabel
+          :icons="[
+            'keyboard_arrow_left',
+            'keyboard_arrow_right',
+          ]"
+          :label="t('player.finder.pages')"
+        />
+        <KeyboardLabel
+          icon="keyboard_return"
+          :label="t('player.finder.select')"
+        />
+        <KeyboardLabel
+          icon="arrow_back"
+          :label="t('settings.remote.back')"
+          @click="handleClose"
+        />
       </footer>
     </div>
   </div>
@@ -164,6 +183,7 @@ async function focusRow(index = 0) {
       searchInput.value,
   );
 }
+
 function handleRemote(event: KeyboardEvent) {
   const key = remoteKey(event);
   if (
@@ -172,15 +192,17 @@ function handleRemote(event: KeyboardEvent) {
     event.ctrlKey ||
     event.altKey ||
     event.metaKey
-  )
+  ) {
     return;
+  }
   const focused =
     document.activeElement as HTMLElement | null;
   if (
     focused === searchInput.value &&
     ["ArrowLeft", "ArrowRight", "Backspace"].includes(key)
-  )
+  ) {
     return;
+  }
   if (
     ![
       "ArrowUp",
@@ -191,29 +213,37 @@ function handleRemote(event: KeyboardEvent) {
       "Escape",
       "Backspace",
     ].includes(key)
-  )
+  ) {
     return;
+  }
   event.preventDefault();
   event.stopImmediatePropagation();
   consumedKeys.add(
     event.code || event.key || String(event.keyCode),
   );
   if (key === "Escape" || key === "Backspace") {
-    if (!event.repeat) handleClose();
+    if (!event.repeat) {
+      handleClose();
+    }
     return;
   }
   if (key === "Enter") {
-    if (event.repeat) return;
+    if (event.repeat) {
+      return;
+    }
     if (focused === searchInput.value) {
-      if (editingSearch.value) applySearch();
-      else {
+      if (editingSearch.value) {
+        applySearch();
+      } else {
         editingSearch.value = true;
         searchInput.value?.focus();
         searchInput.value?.click();
       }
-    } else if (focused && dialog.value?.contains(focused))
+    } else if (focused && dialog.value?.contains(focused)) {
       focused.click();
-    else void focusRow();
+    } else {
+      focusRow();
+    }
     return;
   }
   const rows = rowButtons();
@@ -229,24 +259,26 @@ function handleRemote(event: KeyboardEvent) {
     ) ?? [],
   );
   if (row >= 0) {
-    if (key === "ArrowUp")
+    if (key === "ArrowUp") {
       focusControl(rows[row - 1] ?? searchInput.value);
-    else if (key === "ArrowDown")
+    } else if (key === "ArrowDown") {
       focusControl(rows[row + 1] ?? pages[0] ?? header[0]);
-    else {
+    } else {
       const nextPage =
         currentPage.value + (key === "ArrowRight" ? 1 : -1);
       if (nextPage >= 1 && nextPage <= totalPages.value) {
         currentPage.value = nextPage;
-        void focusRow(row);
+        focusRow(row);
       }
     }
   } else if (header.includes(focused!)) {
     const index = header.indexOf(focused!);
+
     if (key === "ArrowDown") {
       focusControl(rows[0] ?? pages[0] ?? header[0]);
-    } else if (key === "ArrowUp") focusControl(header[0]);
-    else
+    } else if (key === "ArrowUp") {
+      focusControl(header[0]);
+    } else {
       focusControl(
         header[
           (index +
@@ -255,11 +287,12 @@ function handleRemote(event: KeyboardEvent) {
             header.length
         ],
       );
-  } else if (key === "ArrowUp")
+    }
+  } else if (key === "ArrowUp") {
     focusControl(rows.at(-1) ?? searchInput.value);
-  else if (key === "ArrowDown")
+  } else if (key === "ArrowDown") {
     focusControl(searchInput.value);
-  else if (pages.includes(focused as HTMLButtonElement)) {
+  } else if (pages.includes(focused as HTMLButtonElement)) {
     const index = pages.indexOf(
       focused as HTMLButtonElement,
     );
@@ -271,8 +304,11 @@ function handleRemote(event: KeyboardEvent) {
           pages.length
       ],
     );
-  } else void focusRow();
+  } else {
+    focusRow();
+  }
 }
+
 function handleRemoteKeyUp(event: KeyboardEvent) {
   if (
     consumedKeys.delete(
@@ -324,7 +360,7 @@ const columns = [
 
 onMounted(() => {
   songs.value = midiPlayer.getLoadedSongs();
-  void focusRow();
+  focusRow();
   window.addEventListener("keydown", handleRemote, true);
   window.addEventListener("keyup", handleRemoteKeyUp, true);
 });
@@ -336,7 +372,9 @@ onBeforeUnmount(() => {
     handleRemoteKeyUp,
     true,
   );
-  if (previousFocus?.isConnected) previousFocus.focus();
+  if (previousFocus?.isConnected) {
+    previousFocus.focus();
+  }
 });
 
 const handleClose = () => {
@@ -348,7 +386,7 @@ const applySearch = () => {
   editingSearch.value = false;
   appliedSearchTerm.value = searchTerm.value;
   currentPage.value = 1;
-  void focusRow();
+  focusRow();
 };
 
 const handleAddToQueue = (song: Song) => {
@@ -359,10 +397,13 @@ const handleAddToQueue = (song: Song) => {
 };
 
 const filteredSongs = computed(() => {
-  if (!appliedSearchTerm.value) return songs.value;
+  if (!appliedSearchTerm.value) {
+    return songs.value;
+  }
 
   const normalizedSearch =
     appliedSearchTerm.value.toLowerCase();
+
   return songs.value.filter((song: Song) => {
     return (
       song
@@ -383,6 +424,7 @@ const filteredSongs = computed(() => {
         .includes(normalizedSearch)
     );
   });
+
 });
 
 const totalPages = computed(() => {
@@ -401,14 +443,14 @@ const paginatedSongs = computed(() => {
 const handleNextPage = () => {
   if (currentPage.value < totalPages.value) {
     currentPage.value++;
-    void focusRow();
+    focusRow();
   }
 };
 
 const handlePrevPage = () => {
   if (currentPage.value > 1) {
     currentPage.value--;
-    void focusRow();
+    focusRow();
   }
 };
 </script>

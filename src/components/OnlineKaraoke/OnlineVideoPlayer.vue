@@ -46,11 +46,17 @@
             @click="togglePlay"
           />
           <KeyboardLabel
-            :icons="['keyboard_arrow_left', 'keyboard_arrow_right']"
+            :icons="[
+              'keyboard_arrow_left',
+              'keyboard_arrow_right',
+            ]"
             :label="t('online_karaoke.seek')"
           />
           <KeyboardLabel
-            :icons="['keyboard_arrow_up', 'keyboard_arrow_down']"
+            :icons="[
+              'keyboard_arrow_up',
+              'keyboard_arrow_down',
+            ]"
             :label="t('online_karaoke.volume')"
           />
           <KeyboardLabel
@@ -116,39 +122,49 @@ function handleError() {
 function revealHints() {
   hintsVisible.value = true;
   window.clearTimeout(hideHintsTimer);
+
   hideHintsTimer = window.setTimeout(() => {
     hintsVisible.value = false;
   }, 3000);
+
 }
 
 function togglePlay() {
   revealHints();
-  if (!media.value) return;
-  if (media.value.paused)
+  if (!media.value) {
+    return;
+  }
+  if (media.value.paused) {
     void media.value.play().catch(handleError);
-  else media.value.pause();
+  } else {
+    media.value.pause();
+  }
 }
 
 function toggleMute() {
   revealHints();
-  if (media.value) media.value.muted = !media.value.muted;
+  if (media.value) {
+    media.value.muted = !media.value.muted;
+  }
 }
 
 function handlePlaybackKey(key: string, repeat = false) {
   revealHints();
   const video = media.value;
-  if (!video) return;
+  if (!video) {
+    return;
+  }
   if (
     (key === " " ||
       key === "Space" ||
       key === "k" ||
       key === "K") &&
     !repeat
-  )
+  ) {
     togglePlay();
-  else if ((key === "m" || key === "M") && !repeat)
+  } else if ((key === "m" || key === "M") && !repeat) {
     toggleMute();
-  else if (key === "ArrowLeft" || key === "ArrowRight") {
+  } else if (key === "ArrowLeft" || key === "ArrowRight") {
     const limit = Number.isFinite(video.duration)
       ? video.duration
       : Infinity;
@@ -216,8 +232,9 @@ function onKeyDown(event: KeyboardEvent) {
       "ArrowUp",
       "ArrowDown",
     ].includes(key)
-  )
+  ) {
     event.preventDefault();
+  }
   handlePlaybackKey(key, event.repeat);
 }
 
@@ -225,8 +242,9 @@ function keepVueFocus(event: FocusEvent) {
   if (
     media.value &&
     event.composedPath().includes(media.value)
-  )
+  ) {
     container.value?.focus();
+  }
 }
 
 onMounted(() => {
@@ -234,6 +252,7 @@ onMounted(() => {
   window.addEventListener("keydown", onKeyDown, true);
   document.addEventListener("focusin", keepVueFocus, true);
 });
+
 onBeforeUnmount(() => {
   window.clearTimeout(hideHintsTimer);
   window.removeEventListener("keydown", onKeyDown, true);

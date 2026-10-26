@@ -39,8 +39,11 @@
     &:hover {
       background-color: #e0e0e0;
     }
+
   }
+
 }
+
 .confirm-exit .btn-option:focus-visible {
   outline: 3px solid theme.$primary-color;
   outline-offset: 3px;

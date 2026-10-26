@@ -19,6 +19,7 @@
       object-fit: cover;
       background-color: theme.$black-color;
     }
+
   }
 
   .background-cover {
@@ -85,6 +86,7 @@
     &.selected {
       background-color: rgb(70, 70, 70) !important;
     }
+
   }
 
   .footer {
@@ -96,21 +98,28 @@
   }
 
   @media (max-height: 700px) {
+
     .content {
       padding: 12px;
     }
+
     .title-container {
       padding-top: 0;
     }
+
     .button-container {
       gap: 8px;
       padding: 10px 0;
     }
+
     .btn-option {
       font-size: 16px;
     }
+
     .footer {
       padding: 4px;
     }
+
   }
+
 }

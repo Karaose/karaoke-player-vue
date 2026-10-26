@@ -317,6 +317,7 @@ const router = useRouter();
 const config = ref(
   SettingsManager.instance().getOnlineSearchSettings(),
 );
+
 const available = computed(() => {
   try {
     validateSearchSettings(config.value);
@@ -325,6 +326,7 @@ const available = computed(() => {
     return false;
   }
 });
+
 const searchInput = ref<HTMLInputElement>();
 const searchRoot = ref<HTMLElement>();
 const editingSearch = ref(false);
@@ -347,8 +349,9 @@ function beginSearchEditing() {
   if (
     searchInput.value?.readOnly &&
     document.activeElement === searchInput.value
-  )
+  ) {
     searchInput.value.blur();
+  }
   editingSearch.value = true;
   if (searchInput.value) {
     searchInput.value.readOnly = false;
@@ -358,11 +361,13 @@ function beginSearchEditing() {
 
 function finishSearchEditing() {
   editingSearch.value = false;
-  if (searchInput.value) searchInput.value.readOnly = true;
+  if (searchInput.value) {
+    searchInput.value.readOnly = true;
+  }
 }
 
 function openSearchSettings() {
-  void router.push({
+  router.push({
     path: "/",
     query: { settings: "open", settingsTab: "online" },
   });
@@ -379,8 +384,9 @@ async function search() {
     !available.value ||
     loading.value ||
     !query.value.trim()
-  )
+  ) {
     return;
+  }
   const request = ++requestId;
   const term = query.value.trim();
   finishSearchEditing();
@@ -409,7 +415,9 @@ async function search() {
     videos.value = response.videos;
     loading.value = false;
     await nextTick();
-    if (alive && request === requestId) focusResult(0);
+    if (alive && request === requestId) {
+      focusResult(0);
+    }
   } catch (cause) {
     if (alive && request === requestId) {
       const code =
@@ -428,27 +436,32 @@ async function search() {
       );
     }
   } finally {
-    if (alive && request === requestId)
+    if (alive && request === requestId) {
       loading.value = false;
+    }
   }
 }
 
 function play(video: VideoResult) {
-  if (/^[a-zA-Z0-9_-]{11}$/.test(video.id))
+  if (/^[a-zA-Z0-9_-]{11}$/.test(video.id)) {
     selectedVideo.value = video;
+  }
 }
 
 async function closePlayback() {
   const id = selectedVideo.value?.id;
   selectedVideo.value = null;
   await nextTick();
-  if (alive)
+  if (alive) {
+
     focusResult(
       Math.max(
         0,
         videos.value.findIndex((video) => video.id === id),
       ),
     );
+
+  }
 }
 
 function goBack() {
@@ -464,6 +477,7 @@ function focusControl(element?: HTMLElement | null) {
 }
 
 function controls(selector: string) {
+
   return Array.from(
     searchRoot.value?.querySelectorAll<HTMLElement>(
       selector,
@@ -473,15 +487,19 @@ function controls(selector: string) {
       element.getClientRects().length > 0 &&
       !element.matches(':disabled, [aria-disabled="true"]'),
   );
+
 }
 
 function handleBack() {
-  if (selectedVideo.value) void closePlayback();
-  else if (editingSearch.value) {
+  if (selectedVideo.value) {
+    void closePlayback();
+  } else if (editingSearch.value) {
     finishSearchEditing();
     searchInput.value?.blur();
     focusControl(searchInput.value);
-  } else goBack();
+  } else {
+    goBack();
+  }
 }
 
 function handleRemote(event: KeyboardEvent) {
@@ -494,18 +512,23 @@ function handleRemote(event: KeyboardEvent) {
     event.metaKey ||
     event.isComposing ||
     event.keyCode === 229
-  )
+  ) {
     return;
+  }
   if (
     key === "Escape" ||
     (key === "Backspace" && !editingSearch.value)
   ) {
     event.preventDefault();
     event.stopImmediatePropagation();
-    if (!event.repeat) handleBack();
+    if (!event.repeat) {
+      handleBack();
+    }
     return;
   }
-  if (selectedVideo.value) return;
+  if (selectedVideo.value) {
+    return;
+  }
   const active =
     document.activeElement as HTMLElement | null;
   const inSearch = active === searchInput.value;
@@ -529,23 +552,27 @@ function handleRemote(event: KeyboardEvent) {
     } else if (
       active?.matches("button") &&
       !active.matches(":disabled")
-    )
+    ) {
       active.click();
-    else focusControl(searchInput.value);
+    } else {
+      focusControl(searchInput.value);
+    }
     return;
   }
   if (
     inSearch &&
     event.key.length === 1 &&
     !editingSearch.value
-  )
+  ) {
     beginSearchEditing();
+  }
   if (
     inSearch &&
     editingSearch.value &&
     ["ArrowLeft", "ArrowRight"].includes(key)
-  )
+  ) {
     return;
+  }
   if (key === "/" && !inSearch) {
     event.preventDefault();
     beginSearchEditing();
@@ -558,8 +585,9 @@ function handleRemote(event: KeyboardEvent) {
       "ArrowUp",
       "ArrowDown",
     ].includes(key)
-  )
+  ) {
     return;
+  }
   event.preventDefault();
   event.stopImmediatePropagation();
   finishSearchEditing();
@@ -581,8 +609,9 @@ function handleRemote(event: KeyboardEvent) {
             header.length
         ],
       );
-    } else if (key === "ArrowDown")
+    } else if (key === "ArrowDown") {
       focusControl(cards[0] ?? footer[0]);
+    }
     return;
   }
   if (cardIndex >= 0) {
@@ -595,13 +624,13 @@ function handleRemote(event: KeyboardEvent) {
           ).length
         : 1,
     );
-    if (key === "ArrowUp")
+    if (key === "ArrowUp") {
       focusControl(
         cardIndex < columns
           ? searchInput.value
           : cards[cardIndex - columns],
       );
-    else if (key === "ArrowDown") {
+    } else if (key === "ArrowDown") {
       focusControl(cards[cardIndex + columns] ?? footer[0]);
     } else if (
       key === "ArrowLeft" &&
@@ -620,9 +649,12 @@ function handleRemote(event: KeyboardEvent) {
   }
 
   if (footerIndex >= 0) {
-    if (key === "ArrowUp")
+    if (key === "ArrowUp") {
       focusControl(cards.at(-1) ?? header[0]);
-    else if (key === "ArrowLeft" || key === "ArrowRight")
+    } else if (
+      key === "ArrowLeft" ||
+      key === "ArrowRight"
+    ) {
       focusControl(
         footer[
           (footerIndex +
@@ -631,6 +663,7 @@ function handleRemote(event: KeyboardEvent) {
             footer.length
         ],
       );
+    }
     return;
   }
   focusControl(searchInput.value);
@@ -652,12 +685,19 @@ onMounted(() => {
     Capacitor.isNativePlatform() &&
     Capacitor.getPlatform() === "android"
   ) {
+
     void App.addListener("backButton", () => {
-      if (alive) handleBack();
+      if (alive) {
+        handleBack();
+      }
     }).then((listener) => {
-      if (alive) androidBackListener = listener;
-      else void listener.remove();
+      if (alive) {
+        androidBackListener = listener;
+      } else {
+        void listener.remove();
+      }
     });
+
   }
 });
 

@@ -1,93 +1,139 @@
 <template>
-  <div class="settings-directories">
-    <label for="songs-path">{{
-      t("settings.directories.songs_path")
-    }}</label>
-    <input
-      id="songs-path"
-      ref="pathInput"
-      v-model="songsPath"
-      data-settings-text
-      :placeholder="defaultPath"
-      aria-describedby="songs-path-hint"
-      @input="status = ''"
-      @keydown.enter.prevent="savePath"
-    />
-    <p id="songs-path-hint">
-      {{ t("settings.directories.songs_hint") }}
-    </p>
+  <div
+    ref="root"
+    class="settings-directories"
+  >
+    <p>{{ t("settings.directories.folders_hint") }}</p>
+    <section
+      v-for="group in groups"
+      :key="group.key"
+      class="directory-folder"
+    >
+      <label :for="'directory-' + group.key">{{
+        t(group.label)
+      }}</label>
+      <div class="directory-path-row">
+        <input
+          :id="'directory-' + group.key"
+          v-model="paths[group.key]"
+          :data-folder="group.key"
+          data-settings-text
+          :placeholder="defaults[group.key]"
+          :disabled="saving"
+          @input="status = ''"
+          @keydown.enter.prevent="savePaths"
+        />
+        <q-btn
+          v-if="desktop"
+          no-caps
+          outline
+          icon="folder_open"
+          :disable="saving"
+          :aria-label="
+            t('settings.directories.select_folder') +
+            ': ' +
+            t(group.label)
+          "
+          @click="pickFolder(group.key)"
+        />
+        <q-btn
+          no-caps
+          flat
+          icon="restore"
+          :disable="saving"
+          :aria-label="
+            t('settings.directories.reset') +
+            ': ' +
+            t(group.label)
+          "
+          @click="
+            paths[group.key] = '';
+            status = '';
+          "
+        />
+      </div>
+      <p
+        v-if="group.key === 'songs'"
+        role="status"
+      >
+        {{
+          paths.songs.trim() !== savedPaths.songs
+            ? t("settings.directories.save_to_scan")
+            : songCount === null
+              ? t(
+                  songCountError
+                    ? "settings.directories.song_count_error"
+                    : "settings.directories.counting_songs",
+                )
+              : t("settings.directories.loaded_songs", {
+                  count: songCount,
+                })
+        }}
+      </p>
+      <template v-else>
+        <div
+          v-if="
+            paths[group.key].trim() ===
+            savedPaths[group.key]
+          "
+          class="directory-assets"
+        >
+          <SettingsSelect
+            :model-value="selections[group.key]"
+            :options="fileOptions(group.key)"
+            emit-value
+            map-options
+            outlined
+            dense
+            dark
+            :aria-label="
+              t(group.label) +
+              ': ' +
+              t('settings.directories.loaded_files')
+            "
+            @update:model-value="
+              selectAsset(group.key, $event)
+            "
+          />
+          <p>
+            {{ t("settings.directories.loaded_files") }}:
+            {{ filesFor(group.key).length }}
+          </p>
+          <ul v-if="filesFor(group.key).length">
+            <li
+              v-for="file in filesFor(group.key)"
+              :key="file.path"
+            >
+              {{ file.name }}
+            </li>
+          </ul>
+          <p v-else>
+            {{ t("settings.directories.no_files") }}
+          </p>
+        </div>
+        <p v-else>
+          {{ t("settings.directories.save_to_scan") }}
+        </p>
+      </template>
+    </section>
     <div class="directory-actions">
-      <q-btn
-        v-if="desktop"
-        no-caps
-        outline
-        icon="folder_open"
-        :label="t('settings.directories.select_folder')"
-        @click="pickFolder"
-      />
       <q-btn
         no-caps
         color="primary"
         text-color="black"
         :loading="saving"
         :label="t('settings.directories.save')"
-        @click="savePath"
+        @click="savePaths"
       />
       <q-btn
+        v-if="reloadNeeded && !dirty"
         no-caps
-        flat
-        :label="t('settings.directories.reset')"
-        @click="resetPath"
+        outline
+        icon="refresh"
+        :label="t('settings.directories.reload')"
+        @click="reload"
       />
     </div>
-    <q-btn
-      v-if="reloadNeeded && songsPath.trim() === savedPath"
-      no-caps
-      outline
-      icon="refresh"
-      :label="t('settings.directories.reload')"
-      @click="reload"
-    />
-    <section
-      v-for="group in assetGroups"
-      :key="group.key"
-      class="directory-assets"
-    >
-      <h6>
-        {{ group.label }} ({{
-          assets[group.folder].length
-        }})
-      </h6>
-      <SettingsSelect
-        :model-value="selections[group.key]"
-        :options="[
-          {
-            label: t('settings.directories.automatic'),
-            value: '',
-          },
-          ...assets[group.folder].map((file) => ({
-            label: file.name,
-            value: file.name,
-          })),
-        ]"
-        emit-value
-        map-options
-        outlined
-        dense
-        dark
-        :aria-label="group.label"
-        @update:model-value="selectAsset(group.key, $event)"
-      />
-      <ul v-if="assets[group.folder].length">
-        <li
-          v-for="file in assets[group.folder]"
-          :key="file.path"
-        >
-          {{ file.name }}
-        </li>
-      </ul>
-      <p v-else>{{ t("settings.directories.no_files") }}</p>
-    </section>
     <p
       v-if="status"
       role="status"
@@ -100,150 +146,207 @@
 
 <script setup lang="ts">
 import "./SettingsDirectories.scss";
-import { onMounted, ref } from "vue";
-import SettingsSelect from "./SettingsSelect.vue";
-import type {
-  ProjectAsset,
-  ProjectAssetFolder,
-} from "src/cores/managers/directory_manager";
+import { computed, nextTick, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
+import SettingsSelect from "./SettingsSelect.vue";
 import {
-  Directory,
-  Filesystem,
-} from "@capacitor/filesystem";
-import { DirectoryManager } from "src/cores/managers/directory_manager";
-import { SettingsManager } from "src/cores/managers/settings_manager";
+  DirectoryManager,
+  type ProjectAsset,
+  type ProjectAssetFolder,
+} from "src/cores/managers/directory_manager";
 import {
-  isPlatformDesktop,
-  isPlatformPhone,
-} from "src/cores/utils/util_platform";
+  SettingsManager,
+  type DirectoryKind,
+  type DirectoryPaths,
+} from "src/cores/managers/settings_manager";
+import { isPlatformDesktop } from "src/cores/utils/util_platform";
 
 const { t } = useI18n();
+const settings = SettingsManager.instance();
+const directory = DirectoryManager.instance();
 const desktop = isPlatformDesktop();
-const songsPath = ref(
-  SettingsManager.instance().getSongsPath(),
-);
-const defaultPath = ref("songs");
-const pathInput = ref<HTMLInputElement>();
-const saving = ref(false);
-const status = ref("");
-const failed = ref(false);
-const savedPath = ref(songsPath.value);
-const reloadNeeded = ref(
-  sessionStorage.getItem("project-reload-pending") ===
-    savedPath.value,
-);
-const assets = ref<
-  Record<ProjectAssetFolder, ProjectAsset[]>
->({ bg: [], se: [], soundfonts: [] });
-type AssetChoice =
-  | "bg"
-  | "title"
-  | "waiting"
-  | "soundfonts";
-const assetGroups: {
-  key: AssetChoice;
-  folder: ProjectAssetFolder;
-  label: string;
-}[] = [
+const root = ref<HTMLElement>();
+const groups: { key: DirectoryKind; label: string }[] = [
+  {
+    key: "songs",
+    label: "settings.directories.songs_path",
+  },
   {
     key: "bg",
-    folder: "bg",
-    label: t("settings.directories.background_files"),
+    label: "settings.directories.backgrounds_path",
   },
   {
     key: "title",
-    folder: "se",
-    label: t("settings.sounds.homeMusic") + " (se)",
+    label: "settings.directories.home_music_path",
   },
   {
     key: "waiting",
-    folder: "se",
-    label: t("settings.sounds.waitingMusic") + " (se)",
+    label: "settings.directories.waiting_music_path",
   },
   {
     key: "soundfonts",
-    folder: "soundfonts",
-    label: t("settings.sounds.soundfont"),
+    label: "settings.directories.soundfonts_path",
   },
 ];
-const selections = ref<Record<AssetChoice, string>>({
+
+const paths = ref(settings.getDirectoryPaths());
+const savedPaths = ref({ ...paths.value });
+const defaults = ref<DirectoryPaths>({
+  songs: "songs",
+  bg: "bg",
+  title: "se",
+  waiting: "se",
+  soundfonts: "soundfonts",
+});
+
+const snapshot = (value: DirectoryPaths) => {
+
+  return JSON.stringify(
+    groups.map((group) => value[group.key].trim()),
+  );
+
+};
+
+const dirty = computed(
+  () =>
+    snapshot(paths.value) !== snapshot(savedPaths.value),
+);
+
+const reloadNeeded = ref(
+  sessionStorage.getItem("directory-reload-pending") ===
+    snapshot(savedPaths.value) ||
+    sessionStorage.getItem("project-reload-pending") ===
+      savedPaths.value.songs,
+);
+
+const saving = ref(false);
+const status = ref("");
+const failed = ref(false);
+const songCount = ref<number | null>(null);
+const songCountError = ref(false);
+const assets = ref<
+  Record<ProjectAssetFolder, ProjectAsset[]>
+>({ bg: [], title: [], waiting: [], soundfonts: [] });
+
+const selections = ref<Record<ProjectAssetFolder, string>>({
   bg: "",
   title: "",
   waiting: "",
   soundfonts: "",
 });
-async function loadAssets() {
-  assets.value =
-    await DirectoryManager.instance().getProjectAssets();
-  const settings = SettingsManager.instance();
-  selections.value = {
-    bg: settings.getProjectAsset("bg") ?? "",
-    title: settings.getProjectAsset("title") ?? "",
-    waiting: settings.getProjectAsset("waiting") ?? "",
-    soundfonts: settings.getSettingsSoundfontFile() ?? "",
-  };
+
+function filesFor(kind: DirectoryKind) {
+  return kind === "songs" ? [] : assets.value[kind];
 }
-function selectAsset(kind: AssetChoice, value: string) {
+
+function fileOptions(kind: DirectoryKind) {
+
+  return [
+    {
+      label: t("settings.directories.automatic"),
+      value: "",
+    },
+    ...filesFor(kind).map((file) => ({
+      label: file.name,
+      value: file.name,
+    })),
+  ];
+
+}
+
+function selectAsset(kind: DirectoryKind, value: string) {
+  if (kind === "songs") {
+    return;
+  }
   selections.value[kind] = value;
-  if (kind === "soundfonts")
-    SettingsManager.instance().setSettingsSoundfontFile(
-      value || null,
-    );
-  else
-    SettingsManager.instance().setProjectAsset(
+  if (kind === "soundfonts") {
+    settings.setSettingsSoundfontFile(value || null);
+  } else {
+    settings.setProjectAsset(kind, value || null);
+  }
+}
+
+async function loadAssets() {
+  songCount.value = null;
+  songCountError.value = false;
+
+  const count = directory
+    .countSongs()
+    .then((value) => {
+      songCount.value = value;
+    })
+    .catch(() => {
+      songCountError.value = true;
+    });
+
+  assets.value = await directory.getProjectAssets();
+  for (const kind of [
+    "bg",
+    "title",
+    "waiting",
+    "soundfonts",
+  ] as const) {
+    const selected =
+      kind === "soundfonts"
+        ? settings.getSettingsSoundfontFile()
+        : settings.getProjectAsset(kind);
+
+    selectAsset(
       kind,
-      value || null,
+      assets.value[kind].some(
+        (file) => file.name === selected,
+      )
+        ? selected!
+        : "",
     );
-}
-function reload() {
-  sessionStorage.removeItem("project-reload-pending");
-  window.location.reload();
+
+  }
+  defaults.value = await directory.getAssetDirectoryPaths({
+    ...savedPaths.value,
+    bg: "",
+    title: "",
+    waiting: "",
+    soundfonts: "",
+  });
+  await count;
 }
 
-onMounted(async () => {
-  defaultPath.value =
-    await DirectoryManager.getSongsPath("");
-  await loadAssets().catch(console.error);
-});
-
-async function savePath() {
-  if (saving.value) return;
+async function savePaths() {
+  if (saving.value) {
+    return;
+  }
   saving.value = true;
   status.value = "";
   failed.value = false;
   try {
-    const path = await DirectoryManager.getSongsPath(
-      songsPath.value,
+    const resolved = await directory.getAssetDirectoryPaths(
+      paths.value,
     );
-
-    if (desktop) {
-      await window.electronAPI.openDirectory(path);
-    } else if (isPlatformPhone()) {
-      await Filesystem.readdir({
-        path,
-        directory: Directory.External,
-      });
+    // Validate all explicit folders before persisting any of the settings.
+    for (const group of groups) {
+      if (
+        group.key === "songs" ||
+        paths.value[group.key].trim()
+      ) {
+        await directory.validateDirectoryPath(
+          resolved[group.key],
+        );
+      }
     }
-
-    const changed =
-      songsPath.value.trim() !== savedPath.value;
-    SettingsManager.instance().setSongsPath(
-      songsPath.value,
-    );
-    songsPath.value =
-      SettingsManager.instance().getSongsPath();
-    savedPath.value = songsPath.value;
-    reloadNeeded.value ||= changed;
-    if (reloadNeeded.value)
-      sessionStorage.setItem(
-        "project-reload-pending",
-        savedPath.value,
-      );
-    await DirectoryManager.instance().loadProjectAssets(
-      true,
-    );
+    const changed = dirty.value;
+    settings.setDirectoryPaths(paths.value);
+    savedPaths.value = settings.getDirectoryPaths();
+    paths.value = { ...savedPaths.value };
+    await directory.loadProjectAssets(true);
     await loadAssets();
+    reloadNeeded.value ||= changed;
+    if (reloadNeeded.value) {
+      sessionStorage.setItem(
+        "directory-reload-pending",
+        snapshot(savedPaths.value),
+      );
+    }
+    sessionStorage.removeItem("project-reload-pending");
     status.value = t("settings.directories.saved");
   } catch {
     failed.value = true;
@@ -253,22 +356,33 @@ async function savePath() {
   }
 }
 
-async function pickFolder() {
+async function pickFolder(kind: DirectoryKind) {
   try {
     const folder = await window.electronAPI.pickDirectory();
     if (folder) {
-      songsPath.value = folder;
+      paths.value[kind] = folder;
       status.value = "";
     }
   } catch {
     failed.value = true;
     status.value = t("settings.directories.path_error");
   }
-  pathInput.value?.focus();
+
+  await nextTick();
+  root.value
+    ?.querySelector<HTMLInputElement>(
+      'input[data-folder="' + kind + '"]',
+    )
+    ?.focus();
 }
 
-async function resetPath() {
-  songsPath.value = "";
-  await savePath();
+function reload() {
+  sessionStorage.removeItem("directory-reload-pending");
+  sessionStorage.removeItem("project-reload-pending");
+  window.location.reload();
 }
+
+onMounted(() => {
+  loadAssets().catch(console.error);
+});
 </script>

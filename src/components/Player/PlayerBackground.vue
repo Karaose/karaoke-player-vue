@@ -41,28 +41,38 @@ function guardPausedVideo() {
     video.value?.pause();
   }
 }
+
 function syncPlayback() {
-  if (!alive || !video.value) return;
+  if (!alive || !video.value) {
+    return;
+  }
   video.value.muted = true;
   if (player.isPaused()) {
     video.value.pause();
   } else {
+
     video.value.play().catch((error) => {
-      if (error.name !== "AbortError")
+      if (error.name !== "AbortError") {
         console.error("Background playback failed:", error);
+      }
     });
+
   }
 }
 
 async function setSource(url: string, version: number) {
-  if (!alive || generation !== version) return;
+  if (!alive || generation !== version) {
+    return;
+  }
   if (source.value === url && !video.value?.error) {
     syncPlayback();
     return;
   }
   source.value = url;
   await nextTick();
-  if (!alive || generation !== version) return;
+  if (!alive || generation !== version) {
+    return;
+  }
 
   video.value?.load();
   syncPlayback();
@@ -70,6 +80,7 @@ async function setSource(url: string, version: number) {
 
 async function reloadBackground(songBackground = true) {
   const version = ++generation;
+
   const [songURL, projectURLs] = await Promise.all([
     songBackground
       ? player.getCurrentVideoBackground()
@@ -84,7 +95,10 @@ async function reloadBackground(songBackground = true) {
     return [null, []] as const;
   });
 
-  if (!alive || generation !== version) return;
+  if (!alive || generation !== version) {
+    return;
+  }
+
   candidates = [
     ...new Set(
       [songURL, ...projectURLs, defaultBg].filter(
@@ -93,6 +107,7 @@ async function reloadBackground(songBackground = true) {
       ),
     ),
   ];
+
   candidateIndex = 0;
   await setSource(candidates[0] ?? defaultBg, version);
 }
@@ -133,6 +148,7 @@ onMounted(() => {
   );
   reloadBackground();
 });
+
 onBeforeUnmount(() => {
   alive = false;
   generation++;

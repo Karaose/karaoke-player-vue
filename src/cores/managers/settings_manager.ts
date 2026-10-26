@@ -1,5 +1,16 @@
 import { Store } from "src/cores/store";
-import { normalizeCountdownMode, type CountdownMode } from "../player/countdown";
+import {
+  normalizeCountdownMode,
+  type CountdownMode,
+} from "../player/countdown";
+
+export type DirectoryKind =
+  | "songs"
+  | "bg"
+  | "title"
+  | "waiting"
+  | "soundfonts";
+export type DirectoryPaths = Record<DirectoryKind, string>;
 
 export class SettingsManager {
   private static _instance: SettingsManager;
@@ -11,7 +22,10 @@ export class SettingsManager {
     return SettingsManager._instance;
   }
 
-  private setSetting(key: string, value: string | number | boolean | null) {
+  private setSetting(
+    key: string,
+    value: string | number | boolean | null,
+  ) {
     if (value === null) {
       Store.removeStore(key);
       return;
@@ -20,12 +34,18 @@ export class SettingsManager {
     Store.setStore(key, value);
   }
 
-  private getSetting(key: string): string | number | boolean | null {
+  private getSetting(
+    key: string,
+  ): string | number | boolean | null {
     return Store.getStore(key);
   }
 
   public getSettingsHomeMusic(): boolean {
-    return (this.getSetting("settings.general.homeMusic") as boolean) || false;
+    return (
+      (this.getSetting(
+        "settings.general.homeMusic",
+      ) as boolean) || false
+    );
   }
 
   public setSettingsHomeMusic(value: boolean) {
@@ -33,15 +53,26 @@ export class SettingsManager {
   }
 
   public setSettingsHomeMusicVolume(value: number) {
-    this.setSetting("settings.general.homeMusicVolume", value || 1);
+    this.setSetting(
+      "settings.general.homeMusicVolume",
+      value || 1,
+    );
   }
 
   public getSettingsHomeMusicVolume(): number {
-    return (this.getSetting("settings.general.homeMusicVolume") as number) || 1;
+    return (
+      (this.getSetting(
+        "settings.general.homeMusicVolume",
+      ) as number) || 1
+    );
   }
 
   public getSettingsWaitingMusic(): boolean {
-    return (this.getSetting("settings.general.waitingMusic") as boolean) || false;
+    return (
+      (this.getSetting(
+        "settings.general.waitingMusic",
+      ) as boolean) || false
+    );
   }
 
   public setSettingsWaitingMusic(value: boolean) {
@@ -49,11 +80,18 @@ export class SettingsManager {
   }
 
   public setSettingsWaitingMusicVolume(value: number) {
-    this.setSetting("settings.general.waitingMusicVolume", value || 1);
+    this.setSetting(
+      "settings.general.waitingMusicVolume",
+      value || 1,
+    );
   }
 
   public getSettingsWaitingMusicVolume(): number {
-    return (this.getSetting("settings.general.waitingMusicVolume") as number) || 1;
+    return (
+      (this.getSetting(
+        "settings.general.waitingMusicVolume",
+      ) as number) || 1
+    );
   }
 
   public setSettingsSoundfontFile(value: string | null) {
@@ -61,49 +99,148 @@ export class SettingsManager {
   }
 
   public getSettingsSoundfontFile(): string | null {
-    return (this.getSetting("settings.sounds.soundfontPath") as string | null) || null;
+    return (
+      (this.getSetting("settings.sounds.soundfontPath") as
+        | string
+        | null) || null
+    );
   }
 
   public getLyricOutlineColor(): string {
-    return (this.getSetting("settings.lyrics.outlineColor") as string) || "#ffffff";
+    return (
+      (this.getSetting(
+        "settings.lyrics.outlineColor",
+      ) as string) || "#ffffff"
+    );
   }
 
   public getLyricCountdownMode(): CountdownMode {
-    return normalizeCountdownMode(this.getSetting("settings.lyrics.countdownMode"));
+    return normalizeCountdownMode(
+      this.getSetting("settings.lyrics.countdownMode"),
+    );
   }
 
   public setLyricCountdownMode(value: CountdownMode) {
-    this.setSetting("settings.lyrics.countdownMode", normalizeCountdownMode(value));
+    this.setSetting(
+      "settings.lyrics.countdownMode",
+      normalizeCountdownMode(value),
+    );
   }
 
-  public getProjectAsset(kind: "bg" | "title" | "waiting"): string | null {
-    return this.getSetting("settings.directories." + kind) as string | null;
+  public getProjectAsset(
+    kind: "bg" | "title" | "waiting",
+  ): string | null {
+    return this.getSetting(
+      "settings.directories." + kind,
+    ) as string | null;
   }
 
-  public setProjectAsset(kind: "bg" | "title" | "waiting", value: string | null) {
-    this.setSetting("settings.directories." + kind, value || null);
+  public setProjectAsset(
+    kind: "bg" | "title" | "waiting",
+    value: string | null,
+  ) {
+    this.setSetting(
+      "settings.directories." + kind,
+      value || null,
+    );
   }
 
   public getSongsPath(): string {
-    return (this.getSetting("settings.directories.songsPath") as string) || "";
+    return (
+      (this.getSetting(
+        "settings.directories.songsPath",
+      ) as string) || ""
+    );
   }
 
   public setSongsPath(value: string) {
-    this.setSetting("settings.directories.songsPath", value.trim() || null);
+    this.setSetting(
+      "settings.directories.songsPath",
+      value.trim() || null,
+    );
   }
 
-  public getOnlineSearchSettings(): { provider: "youtube" | "json"; apiKey: string; endpoint: string } {
+  public getDirectoryPaths(): DirectoryPaths {
     return {
-      provider: this.getSetting("settings.online.provider") === "json" ? "json" : "youtube",
-      apiKey: (this.getSetting("settings.online.apiKey") as string) || "",
-      endpoint: (this.getSetting("settings.online.endpoint") as string) || "",
+      songs: this.getSongsPath(),
+      bg:
+        (this.getSetting(
+          "settings.directories.backgroundsPath",
+        ) as string) || "",
+      title:
+        (this.getSetting(
+          "settings.directories.homeMusicPath",
+        ) as string) || "",
+      waiting:
+        (this.getSetting(
+          "settings.directories.waitingMusicPath",
+        ) as string) || "",
+      soundfonts:
+        (this.getSetting(
+          "settings.directories.soundfontsPath",
+        ) as string) || "",
     };
   }
 
-  public setOnlineSearchSettings(value: { provider: "youtube" | "json"; apiKey: string; endpoint: string }) {
-    this.setSetting("settings.online.provider", value.provider);
-    this.setSetting("settings.online.apiKey", value.apiKey.trim() || null);
-    this.setSetting("settings.online.endpoint", value.endpoint.trim() || null);
+  public setDirectoryPaths(paths: DirectoryPaths) {
+    this.setSongsPath(paths.songs);
+    this.setSetting(
+      "settings.directories.backgroundsPath",
+      paths.bg.trim() || null,
+    );
+    this.setSetting(
+      "settings.directories.homeMusicPath",
+      paths.title.trim() || null,
+    );
+    this.setSetting(
+      "settings.directories.waitingMusicPath",
+      paths.waiting.trim() || null,
+    );
+    this.setSetting(
+      "settings.directories.soundfontsPath",
+      paths.soundfonts.trim() || null,
+    );
+  }
+
+  public getOnlineSearchSettings(): {
+    provider: "youtube" | "json";
+    apiKey: string;
+    endpoint: string;
+  } {
+    return {
+      provider:
+        this.getSetting("settings.online.provider") ===
+        "json"
+          ? "json"
+          : "youtube",
+      apiKey:
+        (this.getSetting(
+          "settings.online.apiKey",
+        ) as string) || "",
+      endpoint:
+        (this.getSetting(
+          "settings.online.endpoint",
+        ) as string) || "",
+    };
+  }
+
+  public setOnlineSearchSettings(value: {
+    provider: "youtube" | "json";
+    apiKey: string;
+    endpoint: string;
+  }) {
+    this.setSetting(
+      "settings.online.provider",
+      value.provider,
+    );
+    this.setSetting(
+      "settings.online.apiKey",
+      value.apiKey.trim() || null,
+    );
+    this.setSetting(
+      "settings.online.endpoint",
+      value.endpoint.trim() || null,
+    );
   }
 
   public setLyricOutlineColor(value: string) {
@@ -111,7 +248,11 @@ export class SettingsManager {
   }
 
   public getLyricFilledColor(): string {
-    return (this.getSetting("settings.lyrics.filledColor") as string) || "#FF0000";
+    return (
+      (this.getSetting(
+        "settings.lyrics.filledColor",
+      ) as string) || "#FF0000"
+    );
   }
 
   public setLyricFilledColor(value: string) {

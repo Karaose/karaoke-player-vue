@@ -26,6 +26,7 @@ import { useI18n } from "vue-i18n";
 export default {
   components: { SettingsSelect },
   name: "SettingsLanguages",
+
   setup() {
     const { locale, t } = useI18n({ useScope: "global" });
 
@@ -35,14 +36,22 @@ export default {
     ];
 
     const selectedLanguage = ref(
-      languageOptions.find((option) => option.value === locale.value)?.label || "",
+      languageOptions.find(
+        (option) => option.value === locale.value,
+      )?.label || "",
     );
 
-    const handleChangeLanguage = (newLanguage: { label: string; value: string }) => {
+    const handleChangeLanguage = (newLanguage: {
+      label: string;
+      value: string;
+    }) => {
       locale.value = newLanguage.value;
       selectedLanguage.value = newLanguage.label;
 
-      Store.setStore("settings.language.lang", newLanguage.value);
+      Store.setStore(
+        "settings.language.lang",
+        newLanguage.value,
+      );
     };
 
     return {
@@ -52,5 +61,6 @@ export default {
       t,
     };
   },
+
 };
 </script>

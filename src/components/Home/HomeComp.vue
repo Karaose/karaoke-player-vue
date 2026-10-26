@@ -1,12 +1,26 @@
 <template>
-  <div class="home-comp" tabindex="0" ref="homeComp">
+  <div
+    class="home-comp"
+    tabindex="0"
+    ref="homeComp"
+  >
     <div class="background">
-      <video :src="bg" autoplay loop muted playsinline />
+      <video
+        :src="bg"
+        autoplay
+        loop
+        muted
+        playsinline
+      />
     </div>
     <div class="background-cover"></div>
     <div class="content">
       <div class="title-container">
-        <img src="/icons/favicon-96x96.png" alt="Karaoke Player Logo" class="logo" />
+        <img
+          src="/icons/favicon-96x96.png"
+          alt="Karaoke Player Logo"
+          class="logo"
+        />
         <h1>Karaoke Player</h1>
       </div>
       <div class="button-container">
@@ -15,7 +29,11 @@
           :key="index"
           class="btn-option"
           :class="{ selected: selectedIndex === index }"
-          :label="$t(`title.${btn.label.toLowerCase().replace(' ', '_')}`)"
+          :label="
+            $t(
+              `title.${btn.label.toLowerCase().replace(' ', '_')}`,
+            )
+          "
           :to="btn.to"
           @click="btn.action"
           @focus="selectedIndex = index"
@@ -27,8 +45,15 @@
         <p>{{ $t("title.credits") }}</p>
       </div>
     </div>
-    <SettingsComp v-model="showSettings" :initial-tab="settingsTab" @closed="focusButton" />
-    <q-dialog v-model="showEditSongs" @hide="focusButton">
+    <SettingsComp
+      v-model="showSettings"
+      :initial-tab="settingsTab"
+      @closed="focusButton"
+    />
+    <q-dialog
+      v-model="showEditSongs"
+      @hide="focusButton"
+    >
       <q-card
         dark
         style="width: 480px; max-width: 90vw"
@@ -36,9 +61,16 @@
         @keydown.enter.stop.prevent="closeEditSongs"
       >
         <q-card-section>
-          <div id="edit-songs-title" class="text-h6">{{ $t("title.edit_songs") }}</div>
+          <div
+            id="edit-songs-title"
+            class="text-h6"
+          >
+            {{ $t("title.edit_songs") }}
+          </div>
         </q-card-section>
-        <q-card-section>{{ $t("edit_songs_dialog.message") }}</q-card-section>
+        <q-card-section>{{
+          $t("edit_songs_dialog.message")
+        }}</q-card-section>
         <q-card-actions align="right">
           <KeyboardLabel
             autofocus
@@ -54,7 +86,14 @@
 
 <script lang="ts">
 import "./HomeComp.scss";
-import { defineComponent, onMounted, onUnmounted, ref, nextTick, watch } from "vue";
+import {
+  defineComponent,
+  onMounted,
+  onUnmounted,
+  ref,
+  nextTick,
+  watch,
+} from "vue";
 import bg from "../../assets/bg.mp4";
 import { AudioManager } from "src/cores/managers/audio_manager";
 import PlayerPitchDetector from "../Player/PlayerPitchDetector.vue";
@@ -72,12 +111,14 @@ export default defineComponent({
     SettingsComp,
     PlayerPitchDetector,
   },
+
   setup() {
     const router = useRouter();
     const route = useRoute();
     const showSettings = ref(false);
-    const settingsTab = ref('');
+    const settingsTab = ref("");
     const showEditSongs = ref(false);
+
     const closeEditSongs = (event: KeyboardEvent) => {
       if (!event.repeat) {
         showEditSongs.value = false;
@@ -90,16 +131,20 @@ export default defineComponent({
       },
       (value) => {
         if (value === "open") {
-          settingsTab.value = typeof route.query.settingsTab === 'string' ? route.query.settingsTab : '';
+          settingsTab.value =
+            typeof route.query.settingsTab === "string"
+              ? route.query.settingsTab
+              : "";
           showSettings.value = true;
           const query = { ...route.query };
           delete query.settings;
           delete query.settingsTab;
-          void router.replace({ query });
+          router.replace({ query });
         }
       },
       { immediate: true },
     );
+
     const selectedIndex = ref(0);
     const buttons = ref<QBtn[]>([]);
     const homeComp = ref<HTMLElement | null>(null);
@@ -160,7 +205,10 @@ export default defineComponent({
           event.preventDefault();
           event.stopImmediatePropagation();
           consumedKeys.add(event.code || event.key);
-          selectedIndex.value = Math.max(0, selectedIndex.value - 1);
+          selectedIndex.value = Math.max(
+            0,
+            selectedIndex.value - 1,
+          );
           focusButton();
           break;
         case "ArrowRight":
@@ -168,20 +216,26 @@ export default defineComponent({
           event.preventDefault();
           event.stopImmediatePropagation();
           consumedKeys.add(event.code || event.key);
-          selectedIndex.value = Math.min(btnObj.length - 1, selectedIndex.value + 1);
+          selectedIndex.value = Math.min(
+            btnObj.length - 1,
+            selectedIndex.value + 1,
+          );
           focusButton();
           break;
         case "Enter":
           event.preventDefault();
           event.stopImmediatePropagation();
           consumedKeys.add(event.code || event.key);
-          if (event.repeat) return;
+          if (event.repeat) {
+            return;
+          }
           btnObj[selectedIndex.value]?.action();
           break;
       }
     };
 
     const consumedKeys = new Set<string>();
+
     const handleKeyUp = (event: KeyboardEvent) => {
       if (consumedKeys.delete(event.code || event.key)) {
         event.preventDefault();
@@ -199,30 +253,52 @@ export default defineComponent({
     };
 
     const focusButton = () => {
+
       nextTick(() => {
         if (buttons.value[selectedIndex.value]) {
-          (buttons.value[selectedIndex.value]?.$el as HTMLElement)?.focus();
+          (
+            buttons.value[selectedIndex.value]
+              ?.$el as HTMLElement
+          )?.focus();
         }
       });
+
     };
 
     onMounted(() => {
-      window.addEventListener("keydown", handleKeyDown, true);
+      window.addEventListener(
+        "keydown",
+        handleKeyDown,
+        true,
+      );
       window.addEventListener("keyup", handleKeyUp, true);
       playTitleMusic();
       if (homeComp.value && !showSettings.value) {
         homeComp.value.focus();
       }
+
       nextTick(() => {
-        if (buttons.value.length > 0 && !showSettings.value) {
+        if (
+          buttons.value.length > 0 &&
+          !showSettings.value
+        ) {
           (buttons.value[0]?.$el as HTMLElement)?.focus();
         }
       });
+
     });
 
     onUnmounted(() => {
-      window.removeEventListener("keydown", handleKeyDown, true);
-      window.removeEventListener("keyup", handleKeyUp, true);
+      window.removeEventListener(
+        "keydown",
+        handleKeyDown,
+        true,
+      );
+      window.removeEventListener(
+        "keyup",
+        handleKeyUp,
+        true,
+      );
       AudioManager.instance().stopHomeMusic();
     });
 
@@ -243,5 +319,6 @@ export default defineComponent({
       handleMouseOver,
     };
   },
+
 });
 </script>

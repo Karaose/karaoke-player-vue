@@ -85,6 +85,7 @@ export default {
   props: {
     microphoneActive: { type: Boolean, default: false },
   },
+
   setup() {
     const playingSong = ref(null);
     const songs = ref([]);
@@ -94,6 +95,7 @@ export default {
     const midiPlayer = Player.instance();
 
     // Format seconds to MM:ss
+
     const formatTime = (seconds) => {
       const mins = Math.floor(seconds / 60);
       const secs = Math.floor(seconds % 60);
@@ -188,5 +190,6 @@ export default {
       midiPlayer,
     };
   },
+
 };
 </script>

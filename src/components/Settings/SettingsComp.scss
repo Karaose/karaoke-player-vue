@@ -8,6 +8,7 @@
   color: theme.$text-color;
 
   .settings-dialog {
+
     :is(
       button,
       input,
@@ -31,6 +32,7 @@
       font-size: 12px;
       color: theme.$text-secondary-color;
     }
+
     display: flex;
     flex-direction: column;
     width: 720px;
@@ -56,6 +58,7 @@
         font-weight: 500;
         line-height: 32px;
       }
+
     }
 
     .settings-body {
@@ -76,12 +79,14 @@
           &.q-tab--active {
             background: rgba(theme.$white-color, 0.0314);
           }
+
         }
 
         .q-tab__label {
           font-size: 12px;
           white-space: normal;
         }
+
       }
 
       .settings-panel {
@@ -135,7 +140,9 @@
                 rgba(theme.$white-color, 0.3333);
               border-radius: 4px;
             }
+
           }
+
         }
 
         .settings-empty {
@@ -152,17 +159,23 @@
           border-radius: 4px;
           background: theme.$scrollbar-color;
         }
+
       }
+
     }
+
   }
 
   @media (max-width: 500px) {
+
     .settings-dialog .settings-body {
+
       .settings-tabs {
         width: 100px;
       }
 
       .settings-panel {
+
         .q-tab-panel {
           padding: 16px;
         }
@@ -175,8 +188,13 @@
             width: 100%;
             max-width: 100%;
           }
+
         }
+
       }
+
     }
+
   }
+
 }
