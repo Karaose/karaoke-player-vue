@@ -41,7 +41,7 @@ function setupYoutubeEmbedReferrer(ses: Electron.Session) {
         // Packaged file:// pages have no HTTP referrer. Identify the app with
         // the same application ID configured in quasar.config.ts.
         if (refererKey) delete headers[refererKey];
-        headers.Referer = "https://karaoke-player/";
+        headers.Referer = "https://karaose/";
       }
       callback({ requestHeaders: headers });
     },
@@ -148,7 +148,7 @@ async function createWindow(partition: string) {
 app.whenReady().then(() => {
   console.log("Registering protocol...");
 
-  const partition = "persist:karaokeapp";
+  const partition = "persist:karaoseapp";
   const ses = session.fromPartition(partition);
 
   setupCustomProtocol(ses);

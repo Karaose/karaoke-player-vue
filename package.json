@@ -1,8 +1,8 @@
 {
-  "name": "karaoke-player",
+  "name": "karaose",
   "version": "0.0.1",
-  "description": "An open-source karaoke player delivered straight to your house",
-  "productName": "Karaoke Player",
+  "description": "An open-source karaose player delivered straight to your house",
+  "productName": "Karaose",
   "author": "WickyPlays <baottworkspace@gmail.com>",
   "type": "module",
   "private": true,

@@ -1,6 +1,6 @@
 {
-	"appId": "me.wickyplays.app.karaokeplayer",
-	"appName": "Karaoke Player",
+	"appId": "me.wickyplays.app.karaose",
+	"appName": "Karaose",
 	"webDir": "www",
 	"loggingBehavior": "none",
 	"packageClassList": [

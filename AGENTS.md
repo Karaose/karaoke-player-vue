@@ -1,6 +1,6 @@
 # Project Coding Rules
 
-This document defines coding standards that apply to both karaose-editor and karaoke-player-vue projects.
+This document defines coding standards that apply to both karaose-editor and karaose projects.
 
 ## Code Generation Rules
 

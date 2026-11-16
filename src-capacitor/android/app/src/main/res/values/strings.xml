@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Karaoke Player</string>
-    <string name="title_activity_main">Karaoke Player</string>
-    <string name="package_name">me.wickyplays.app.karaokeplayer</string>
-    <string name="custom_url_scheme">me.wickyplays.app.karaokeplayer</string>
+    <string name="app_name">Karaose</string>
+    <string name="title_activity_main">Karaose</string>
+    <string name="package_name">me.wickyplays.app.karaose</string>
+    <string name="custom_url_scheme">me.wickyplays.app.karaose</string>
 </resources>

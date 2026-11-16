@@ -1,4 +1,4 @@
-package me.wickyplays.app.karaokeplayer;
+package me.wickyplays.app.karaose;
 
 import com.getcapacitor.BridgeActivity;
 

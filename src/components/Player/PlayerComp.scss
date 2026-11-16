@@ -11,7 +11,7 @@
   .player-keyboard-hints {
     position: fixed;
     left: max(12px, env(safe-area-inset-left));
-    bottom: max(10px, env(safe-area-inset-bottom));
+    bottom: max(32px, calc(env(safe-area-inset-bottom) + 22px));
     z-index: 101;
     display: flex;
     flex-wrap: wrap;
@@ -34,6 +34,17 @@
       font-size: 10px;
     }
 
+  }
+
+  .player-fps-counter {
+    position: fixed;
+    left: max(12px, env(safe-area-inset-left));
+    bottom: max(10px, env(safe-area-inset-bottom));
+    z-index: 101;
+    color: theme.$white-color;
+    font-size: 12px;
+    line-height: 1.3;
+    pointer-events: none;
   }
 
   .content-container {
