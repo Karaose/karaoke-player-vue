@@ -81,6 +81,7 @@
         </q-card-actions>
       </q-card>
     </q-dialog>
+    <FpsCounter />
   </div>
 </template>
 
@@ -101,6 +102,7 @@ import { AppManager } from "src/cores/managers/app_manager";
 import { useRoute, useRouter } from "vue-router";
 import SettingsComp from "../Settings/SettingsComp.vue";
 import KeyboardLabel from "src/commons/KeyboardLabel.vue";
+import FpsCounter from "src/commons/FpsCounter.vue";
 import { remoteKey } from "src/cores/utils/remote_key";
 import type { QBtn } from "quasar";
 
@@ -108,6 +110,7 @@ export default defineComponent({
   name: "HomeComp",
   components: {
     KeyboardLabel,
+    FpsCounter,
     SettingsComp,
     PlayerPitchDetector,
   },

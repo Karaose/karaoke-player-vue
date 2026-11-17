@@ -55,9 +55,7 @@
       >
         <q-icon name="pause" /> {{ $t("player.paused") }}
       </div>
-      <div class="player-fps-counter">
-        {{ fps }} FPS
-      </div>
+      <FpsCounter />
       <ConfirmExit
         v-if="showExitDialog"
         @confirm="handleConfirm"
@@ -136,6 +134,7 @@ import PlayerPitchDetector from "./PlayerPitchDetector.vue";
 import PlayerScoreView from "./PlayerScoreView.vue";
 import { Song } from "src/cores/player/obj/song";
 import KeyboardLabel from "src/commons/KeyboardLabel.vue";
+import FpsCounter from "src/commons/FpsCounter.vue";
 import { remoteKey } from "src/cores/utils/remote_key";
 import { App } from "@capacitor/app";
 import {
@@ -147,6 +146,7 @@ export default {
   name: "PlayerComp",
   components: {
     KeyboardLabel,
+    FpsCounter,
     PlayerLyricViewer,
     PlayerBackground,
     PlayerSongQueueBar,
@@ -172,23 +172,6 @@ export default {
     };
 
     const microphoneActive = ref(false);
-
-    const fps = ref(0);
-    let fpsFrame = 0;
-    let fpsLastTime = performance.now();
-    let fpsRafId = 0;
-
-    const fpsLoop = (time: number) => {
-      fpsFrame++;
-
-      if (time - fpsLastTime >= 1000) {
-        fps.value = fpsFrame;
-        fpsFrame = 0;
-        fpsLastTime = time;
-      }
-
-      fpsRafId = requestAnimationFrame(fpsLoop);
-    };
 
     let androidBackListener:
       | PluginListenerHandle
@@ -391,7 +374,6 @@ export default {
         true,
       );
       window.addEventListener("keydown", handleKeyDown);
-      fpsRafId = requestAnimationFrame(fpsLoop);
       globalEvent.on("player_load_start", handleLoadStart);
       globalEvent.on("player_load_end", handleLoadEnd);
       globalEvent.on(
@@ -417,7 +399,6 @@ export default {
       );
       window.clearTimeout(hintsTimeout);
       window.removeEventListener("keydown", handleKeyDown);
-      cancelAnimationFrame(fpsRafId);
       globalEvent.off("player_load_start", handleLoadStart);
       globalEvent.off("player_load_end", handleLoadEnd);
       globalEvent.off(
@@ -434,7 +415,6 @@ export default {
     return {
       paused,
       microphoneActive,
-      fps,
       showKeyboardHints,
       showLoading,
       showExitDialog,

@@ -1,0 +1,12 @@
+@use "src/scss/common" as theme;
+
+.fps-counter {
+  position: fixed;
+  left: max(12px, env(safe-area-inset-left));
+  bottom: max(10px, env(safe-area-inset-bottom));
+  z-index: 101;
+  color: theme.$white-color;
+  font-size: 12px;
+  line-height: 1.3;
+  pointer-events: none;
+}
