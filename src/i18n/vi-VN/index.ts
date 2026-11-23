@@ -2,12 +2,12 @@ export default {
   title: {
     online_karaoke: "Karaoke trực tuyến",
     play_songs: "Chơi bài hát",
-    edit_songs: "Chỉnh sửa bài hát",
+    edit_songs: "Chỉnh sửa bài hát",
     pitch_detector: "Phát hiện cao độ",
-    settings: "Cài đặt",
-    quit: "Thoát",
+    settings: "Cài đặt",
+    quit: "Thoát",
     credits:
-      "Lập trình & phát triển bởi Từ Thiên Bảo (Wicky)",
+      "Lập trình & phát triển bởi Từ Thiên Bảo",
   },
   online_karaoke: {
     title: "Karaoke trực tuyến",

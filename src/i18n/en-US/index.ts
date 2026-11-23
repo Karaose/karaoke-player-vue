@@ -6,7 +6,7 @@ export default {
     pitch_detector: "Pitch detector",
     settings: "Settings",
     quit: "Quit",
-    credits: "Made with care by Tu Thien Bao (Wicky)",
+    credits: "Made with care by Tu Thien Bao",
   },
   online_karaoke: {
     title: "Online Karaoke",

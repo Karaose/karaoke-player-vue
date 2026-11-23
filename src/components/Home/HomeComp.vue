@@ -18,10 +18,10 @@
       <div class="title-container">
         <img
           src="/icons/favicon-96x96.png"
-          alt="Karaoke Player Logo"
+          alt="Karaose Logo"
           class="logo"
         />
-        <h1>Karaoke Player</h1>
+        <h1>Karaose</h1>
       </div>
       <div class="button-container">
         <q-btn
