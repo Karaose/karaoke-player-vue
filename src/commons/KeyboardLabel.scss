@@ -10,6 +10,7 @@
   color: inherit;
   font: inherit;
   text-align: inherit;
+  transition: color 180ms ease-out;
 
   kbd {
     display: inline-flex;
@@ -22,6 +23,33 @@
     color: theme.$white-color;
     font: inherit;
     font-weight: 600;
+    transition:
+      background-color 220ms ease-out,
+      border-color 220ms ease-out,
+      color 220ms ease-out,
+      box-shadow 220ms ease-out,
+      transform 120ms ease-out;
+
+    &.is-active {
+      border-color: theme.$primary-color;
+      background: theme.$primary-selection-color;
+      color: theme.$primary-color;
+      box-shadow:
+        0 0 10px rgba(211, 242, 138, 0.7),
+        0 0 20px rgba(211, 242, 138, 0.35);
+      transform: scale(0.95);
+      transition:
+        background-color 40ms ease-out,
+        border-color 40ms ease-out,
+        color 40ms ease-out,
+        box-shadow 40ms ease-out,
+        transform 40ms ease-out;
+    }
+
+  }
+
+  &.is-active > span {
+    color: theme.$primary-color;
   }
 
 }
