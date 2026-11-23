@@ -33,6 +33,27 @@
     font-size: 11px;
   }
 
+  .online-settings-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .online-save-button {
+    transition:
+      background-color 150ms ease,
+      color 150ms ease;
+
+    &:hover,
+    &:focus,
+    &:focus-visible {
+      background: theme.$primary-color !important;
+      color: theme.$black-color !important;
+    }
+
+  }
+
   .online-settings-error {
     color: theme.$error-color;
   }

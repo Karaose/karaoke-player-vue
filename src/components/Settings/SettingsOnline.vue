@@ -60,22 +60,23 @@
       <p>{{ t("settings.online.format_hint") }}</p>
       <pre>{{ formatExample }}</pre>
     </template>
-    <div>
+    <div class="online-settings-actions">
       <q-btn
         type="submit"
+        outline
         no-caps
         color="primary"
-        text-color="black"
+        class="online-save-button"
         :label="t('settings.online.save')"
       />
+      <p
+        v-if="status"
+        role="status"
+        :class="{ 'online-settings-error': failed }"
+      >
+        {{ status }}
+      </p>
     </div>
-    <p
-      v-if="status"
-      role="status"
-      :class="{ 'online-settings-error': failed }"
-    >
-      {{ status }}
-    </p>
   </form>
 </template>
 
