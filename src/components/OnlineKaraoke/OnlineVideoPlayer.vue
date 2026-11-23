@@ -16,6 +16,12 @@
         tabindex="-1"
         referrerpolicy="strict-origin-when-cross-origin"
         @error="handleError"
+        @timeupdate="syncMediaState"
+        @durationchange="syncMediaState"
+        @loadedmetadata="syncMediaState"
+        @play="syncMediaState"
+        @pause="syncMediaState"
+        @volumechange="syncMediaState"
       />
     </video-player>
     <div
@@ -31,6 +37,70 @@
       >
         {{ t("online_karaoke.back_to_results") }}
       </button>
+    </div>
+    <div
+      class="playback-seek-bar"
+      @pointerdown.stop
+    >
+      <div class="playback-seek-row">
+        <button
+          type="button"
+          class="playback-toggle-button"
+          :aria-label="t('online_karaoke.toggle_play')"
+          @click="togglePlay"
+        >
+          <q-icon
+            :name="isPaused ? 'play_arrow' : 'pause'"
+            size="22px"
+          />
+        </button>
+        <span class="playback-time">{{
+          formatTime(displayedTime)
+        }}</span>
+        <input
+          type="range"
+          class="playback-seekbar"
+          min="0"
+          :max="duration > 0 ? duration : 0"
+          step="1"
+          :value="displayedTime"
+          :disabled="duration <= 0"
+          :style="{ '--seek-progress': seekProgress }"
+          :aria-label="t('online_karaoke.seek')"
+          @pointerdown="startSeek"
+          @input="onSeekInput"
+          @change="commitSeek"
+          @pointerup="endSeek"
+          @pointercancel="endSeek"
+        />
+        <span class="playback-time">{{
+          formatTime(duration)
+        }}</span>
+        <div class="playback-volume-group">
+          <button
+            type="button"
+            class="playback-toggle-button"
+            :aria-label="t('online_karaoke.mute')"
+            @click="toggleMute"
+          >
+            <q-icon
+              :name="volumeIcon"
+              size="20px"
+            />
+          </button>
+          <input
+            type="range"
+            class="playback-volume-slider"
+            min="0"
+            max="1"
+            step="0.05"
+            :value="displayedVolume"
+            :style="{ '--volume-progress': volumeProgress }"
+            :aria-label="t('online_karaoke.volume')"
+            @input="onVolumeInput"
+          />
+        </div>
+      </div>
     </div>
     <div
       class="playback-hints-panel"
@@ -100,7 +170,56 @@ const container = ref<HTMLElement>();
 const media = ref<YouTubeVideoElement>();
 const error = ref("");
 const hintsVisible = ref(false);
+const currentTime = ref(0);
+const duration = ref(0);
+const isPaused = ref(false);
+const isSeeking = ref(false);
+const seekValue = ref(0);
+const volume = ref(1);
+const isMuted = ref(false);
 let hideHintsTimer: number | undefined;
+
+const displayedTime = computed(() =>
+  isSeeking.value ? seekValue.value : currentTime.value,
+);
+
+const displayedVolume = computed(() =>
+  isMuted.value ? 0 : volume.value,
+);
+
+const volumeProgress = computed(() => {
+  const ratio = Math.max(
+    0,
+    Math.min(1, displayedVolume.value),
+  );
+
+  return `${ratio * 100}%`;
+});
+
+const volumeIcon = computed(() => {
+  if (isMuted.value || volume.value <= 0) {
+    return "volume_off";
+  }
+
+  if (volume.value < 0.5) {
+    return "volume_down";
+  }
+
+  return "volume_up";
+});
+
+const seekProgress = computed(() => {
+  if (duration.value <= 0) {
+    return "0%";
+  }
+
+  const ratio = Math.max(
+    0,
+    Math.min(1, displayedTime.value / duration.value),
+  );
+
+  return `${ratio * 100}%`;
+});
 
 const source = computed(() => ({
   src: `https://www.youtube.com/watch?v=${props.videoId}`,
@@ -115,6 +234,121 @@ const source = computed(() => ({
   },
 }));
 
+function formatTime(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds <= 0) {
+    return "0:00";
+  }
+
+  const totalSeconds = Math.floor(seconds);
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const remainingSeconds = totalSeconds % 60;
+  const paddedSeconds = String(remainingSeconds).padStart(
+    2,
+    "0",
+  );
+
+  if (hours > 0) {
+    const paddedMinutes = String(minutes).padStart(2, "0");
+
+    return `${hours}:${paddedMinutes}:${paddedSeconds}`;
+  }
+
+  return `${minutes}:${paddedSeconds}`;
+}
+
+function syncMediaState() {
+  const video = media.value;
+
+  if (!video) {
+    return;
+  }
+
+  if (Number.isFinite(video.duration) && video.duration > 0) {
+    duration.value = video.duration;
+  }
+
+  if (
+    !isSeeking.value &&
+    Number.isFinite(video.currentTime) &&
+    video.currentTime >= 0
+  ) {
+    currentTime.value = video.currentTime;
+  }
+
+  isPaused.value = Boolean(video.paused);
+  isMuted.value = Boolean(video.muted);
+
+  if (Number.isFinite(video.volume)) {
+    volume.value = Math.max(0, Math.min(1, video.volume));
+  }
+}
+
+function startSeek() {
+  isSeeking.value = true;
+  seekValue.value = currentTime.value;
+}
+
+function onSeekInput(event: Event) {
+  const target = event.target as HTMLInputElement | null;
+  const nextValue = Number(target?.value ?? 0);
+
+  if (Number.isFinite(nextValue)) {
+    isSeeking.value = true;
+    seekValue.value = nextValue;
+  }
+}
+
+function commitSeek(event: Event) {
+  const target = event.target as HTMLInputElement | null;
+  const nextValue = Number(target?.value ?? seekValue.value);
+
+  if (media.value && Number.isFinite(nextValue)) {
+    const limit =
+      duration.value > 0 ? duration.value : Infinity;
+    const clamped = Math.max(0, Math.min(limit, nextValue));
+    media.value.currentTime = clamped;
+    currentTime.value = clamped;
+    seekValue.value = clamped;
+  }
+
+  isSeeking.value = false;
+}
+
+function endSeek() {
+  if (isSeeking.value) {
+    if (media.value && Number.isFinite(seekValue.value)) {
+      media.value.currentTime = seekValue.value;
+      currentTime.value = seekValue.value;
+    }
+
+    isSeeking.value = false;
+  }
+}
+
+function onVolumeInput(event: Event) {
+  const target = event.target as HTMLInputElement | null;
+  const nextVolume = Number(target?.value ?? volume.value);
+
+  if (!Number.isFinite(nextVolume)) {
+    return;
+  }
+
+  const clamped = Math.max(0, Math.min(1, nextVolume));
+  volume.value = clamped;
+
+  if (media.value) {
+    media.value.volume = clamped;
+
+    if (clamped > 0 && media.value.muted) {
+      media.value.muted = false;
+      isMuted.value = false;
+    } else if (clamped === 0) {
+      isMuted.value = true;
+    }
+  }
+}
+
 function handleError(event?: unknown) {
   console.error("Online video playback failed:", event);
   error.value = t("online_karaoke.play_failed");
@@ -123,6 +357,10 @@ function handleError(event?: unknown) {
 function revealHints() {
   hintsVisible.value = true;
   window.clearTimeout(hideHintsTimer);
+
+  if (isSeeking.value) {
+    return;
+  }
 
   hideHintsTimer = window.setTimeout(() => {
     hintsVisible.value = false;
@@ -146,6 +384,7 @@ function toggleMute() {
   revealHints();
   if (media.value) {
     media.value.muted = !media.value.muted;
+    isMuted.value = Boolean(media.value.muted);
   }
 }
 
@@ -169,7 +408,7 @@ function handlePlaybackKey(key: string, repeat = false) {
     const limit = Number.isFinite(video.duration)
       ? video.duration
       : Infinity;
-    video.currentTime = Math.max(
+    const nextTime = Math.max(
       0,
       Math.min(
         limit,
@@ -177,14 +416,23 @@ function handlePlaybackKey(key: string, repeat = false) {
           (key === "ArrowRight" ? 10 : -10),
       ),
     );
+    video.currentTime = nextTime;
+    currentTime.value = nextTime;
   } else if (key === "ArrowUp" || key === "ArrowDown") {
-    video.volume = Math.max(
+    const nextVolume = Math.max(
       0,
       Math.min(
         1,
         video.volume + (key === "ArrowUp" ? 0.1 : -0.1),
       ),
     );
+    video.volume = nextVolume;
+    volume.value = nextVolume;
+
+    if (nextVolume > 0 && video.muted) {
+      video.muted = false;
+      isMuted.value = false;
+    }
   }
 }
 
