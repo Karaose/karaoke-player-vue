@@ -57,6 +57,12 @@ export default {
       "Vui lòng truy cập trang web để sử dụng tính năng chỉnh sửa bài hát.",
     close: "Đóng",
   },
+  no_songs_dialog: {
+    title: "Chưa có bài hát nào",
+    message:
+      "Không tìm thấy bài hát nào trong thư mục bài hát. Hãy mở Cài đặt > Thư mục và chọn thư mục chứa các bài hát karaoke của bạn để bắt đầu.",
+    ok: "OK",
+  },
   settings: {
     online: {
       tab: "Karaoke trực tuyến",

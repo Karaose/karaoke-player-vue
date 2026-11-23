@@ -55,6 +55,12 @@ export default {
       "Please visit the website to access the song editor.",
     close: "Close",
   },
+  no_songs_dialog: {
+    title: "No song inserted",
+    message:
+      "No songs were found in your songs folder. Open Settings > Directories and select a folder containing your karaoke songs to get started.",
+    ok: "OK",
+  },
   settings: {
     online: {
       tab: "Online Karaoke",

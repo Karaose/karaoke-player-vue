@@ -81,6 +81,37 @@
         </q-card-actions>
       </q-card>
     </q-dialog>
+    <q-dialog
+      v-model="showNoSongs"
+      @hide="focusButton"
+    >
+      <q-card
+        dark
+        style="width: 480px; max-width: 90vw"
+        aria-labelledby="no-songs-title"
+        @keydown.enter.stop.prevent="closeNoSongs"
+      >
+        <q-card-section>
+          <div
+            id="no-songs-title"
+            class="text-h6"
+          >
+            {{ $t("no_songs_dialog.title") }}
+          </div>
+        </q-card-section>
+        <q-card-section>{{
+          $t("no_songs_dialog.message")
+        }}</q-card-section>
+        <q-card-actions align="right">
+          <KeyboardLabel
+            autofocus
+            icon="keyboard_return"
+            :label="$t('no_songs_dialog.ok')"
+            @click="showNoSongs = false"
+          />
+        </q-card-actions>
+      </q-card>
+    </q-dialog>
     <FpsCounter />
   </div>
 </template>
@@ -97,6 +128,7 @@ import {
 } from "vue";
 import bg from "../../assets/bg.mp4";
 import { AudioManager } from "src/cores/managers/audio_manager";
+import { DirectoryManager } from "src/cores/managers/directory_manager";
 import PlayerPitchDetector from "../Player/PlayerPitchDetector.vue";
 import { AppManager } from "src/cores/managers/app_manager";
 import { useRoute, useRouter } from "vue-router";
@@ -121,11 +153,35 @@ export default defineComponent({
     const showSettings = ref(false);
     const settingsTab = ref("");
     const showEditSongs = ref(false);
+    const showNoSongs = ref(false);
 
     const closeEditSongs = (event: KeyboardEvent) => {
       if (!event.repeat) {
         showEditSongs.value = false;
       }
+    };
+
+    const closeNoSongs = (event: KeyboardEvent) => {
+      if (!event.repeat) {
+        showNoSongs.value = false;
+      }
+    };
+
+    const openPlayer = async () => {
+      try {
+        const songCount =
+          await DirectoryManager.instance().countSongs();
+
+        if (songCount <= 0) {
+          showNoSongs.value = true;
+          return;
+        }
+      } catch {
+        showNoSongs.value = true;
+        return;
+      }
+
+      void router.push("/player");
     };
 
     watch(
@@ -159,8 +215,10 @@ export default defineComponent({
     const btnObj = [
       {
         label: "play_songs",
-        action: () => router.push("/player"),
-        to: "/player",
+        action: () => {
+          void openPlayer();
+        },
+        to: undefined,
       },
       {
         label: "online_karaoke",
@@ -198,6 +256,22 @@ export default defineComponent({
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (showNoSongs.value) {
+        const key = remoteKey(event);
+
+        if (key === "Enter" || key === "Escape") {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          consumedKeys.add(event.code || event.key);
+
+          if (!event.repeat) {
+            showNoSongs.value = false;
+          }
+        }
+
+        return;
+      }
+
       if (showSettings.value || showEditSongs.value) {
         return;
       }
@@ -247,7 +321,11 @@ export default defineComponent({
     };
 
     const handleMouseOver = (index: number) => {
-      if (showSettings.value || showEditSongs.value) {
+      if (
+        showSettings.value ||
+        showEditSongs.value ||
+        showNoSongs.value
+      ) {
         return;
       }
 
@@ -311,6 +389,8 @@ export default defineComponent({
       settingsTab,
       showEditSongs,
       closeEditSongs,
+      showNoSongs,
+      closeNoSongs,
       focusButton,
       quitApp,
       PlayerPitchDetector,
