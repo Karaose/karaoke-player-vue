@@ -115,7 +115,8 @@ const source = computed(() => ({
   },
 }));
 
-function handleError() {
+function handleError(event?: unknown) {
+  console.error("Online video playback failed:", event);
   error.value = t("online_karaoke.play_failed");
 }
 
