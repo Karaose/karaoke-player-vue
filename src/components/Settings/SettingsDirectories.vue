@@ -20,11 +20,12 @@
           data-settings-text
           :placeholder="defaults[group.key]"
           :disabled="saving"
+          :inputmode="phone ? 'none' : 'text'"
           @input="status = ''"
           @keydown.enter.prevent="savePaths"
         />
         <q-btn
-          v-if="desktop"
+          v-if="desktop || native"
           no-caps
           outline
           icon="folder_open"
@@ -149,6 +150,8 @@ import "./SettingsDirectories.scss";
 import { computed, nextTick, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import SettingsSelect from "./SettingsSelect.vue";
+import { Capacitor } from "@capacitor/core";
+import { FilePicker } from "@capawesome/capacitor-file-picker";
 import {
   DirectoryManager,
   type ProjectAsset,
@@ -159,12 +162,17 @@ import {
   type DirectoryKind,
   type DirectoryPaths,
 } from "src/cores/managers/settings_manager";
-import { isPlatformDesktop } from "src/cores/utils/util_platform";
+import {
+  isPlatformDesktop,
+  isPlatformPhone,
+} from "src/cores/utils/util_platform";
 
 const { t } = useI18n();
 const settings = SettingsManager.instance();
 const directory = DirectoryManager.instance();
 const desktop = isPlatformDesktop();
+const phone = isPlatformPhone();
+const native = Capacitor.isNativePlatform();
 const root = ref<HTMLElement>();
 const groups: { key: DirectoryKind; label: string }[] = [
   {
@@ -358,14 +366,18 @@ async function savePaths() {
 
 async function pickFolder(kind: DirectoryKind) {
   try {
-    const folder = await window.electronAPI.pickDirectory();
+    const folder = native
+      ? (await FilePicker.pickDirectory()).path
+      : await window.electronAPI.pickDirectory();
     if (folder) {
       paths.value[kind] = folder;
       status.value = "";
     }
-  } catch {
-    failed.value = true;
-    status.value = t("settings.directories.path_error");
+  } catch (error) {
+    if (!String(error).includes("cancel")) {
+      failed.value = true;
+      status.value = t("settings.directories.path_error");
+    }
   }
 
   await nextTick();

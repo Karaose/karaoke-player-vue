@@ -299,6 +299,7 @@ import { remoteKey } from "src/cores/utils/remote_key.js";
 import { App } from "@capacitor/app";
 import {
   Capacitor,
+  CapacitorHttp,
   type PluginListenerHandle,
 } from "@capacitor/core";
 
@@ -379,7 +380,60 @@ function focusResult(index: number) {
   target?.scrollIntoView({ block: "nearest" });
 }
 
+const onlineSearchFetcher: typeof fetch = async (
+  input,
+  init,
+) => {
+  const url =
+    typeof input === "string"
+      ? input
+      : input instanceof URL
+        ? input.href
+        : input.url;
+
+  if (
+    typeof window !== "undefined" &&
+    typeof window.electronAPI?.fetchJson === "function"
+  ) {
+    const result = await window.electronAPI.fetchJson(url);
+
+    return {
+      ok: Boolean(result.ok),
+      status: Number(result.status) || 0,
+      async json() {
+        return JSON.parse(result.text);
+      },
+    } as Response;
+  }
+
+  if (Capacitor.isNativePlatform()) {
+    const response = await CapacitorHttp.get({
+      url,
+      headers: { Accept: "application/json" },
+      connectTimeout: 20000,
+      readTimeout: 20000,
+    });
+
+    return {
+      ok: response.status >= 200 && response.status < 300,
+      status: response.status,
+      async json() {
+        if (typeof response.data === "string") {
+          return JSON.parse(response.data);
+        }
+
+        return response.data;
+      },
+    } as Response;
+  }
+
+  return globalThis.fetch(input, init);
+};
+
 async function search() {
+  config.value =
+    SettingsManager.instance().getOnlineSearchSettings();
+
   if (
     !available.value ||
     loading.value ||
@@ -404,6 +458,7 @@ async function search() {
       config.value,
       term,
       {
+        fetcher: onlineSearchFetcher,
         signal: searchController.signal,
       },
     );
@@ -419,6 +474,8 @@ async function search() {
       focusResult(0);
     }
   } catch (cause) {
+    console.error("Online karaoke search failed:", cause);
+
     if (alive && request === requestId) {
       const code =
         cause instanceof Error ? cause.message : "";

@@ -264,3 +264,32 @@ ipcMain.handle("get-file-url", async (event, filePath) => {
     throw error;
   }
 });
+
+ipcMain.handle("fetch-json", async (_event, targetUrl: string) => {
+  if (typeof targetUrl !== "string") {
+    throw new Error("Invalid URL");
+  }
+
+  const parsed = new URL(targetUrl);
+
+  if (
+    !["http:", "https:"].includes(parsed.protocol) ||
+    parsed.username ||
+    parsed.password
+  ) {
+    throw new Error("Unsupported URL");
+  }
+
+  const response = await fetch(parsed.href, {
+    headers: { Accept: "application/json" },
+    signal: AbortSignal.timeout(20000),
+  });
+
+  const text = await response.text();
+
+  return {
+    ok: response.ok,
+    status: response.status,
+    text,
+  };
+});

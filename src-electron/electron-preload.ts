@@ -27,5 +27,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
   },
   getFileURL: (filePath: string) => {
     return ipcRenderer.invoke('get-file-url', filePath);
+  },
+  fetchJson: (url: string) => {
+    return ipcRenderer.invoke('fetch-json', url);
   }
 });

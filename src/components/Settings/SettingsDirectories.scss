@@ -71,6 +71,22 @@
   .directory-path-row input {
     flex: 1;
     min-width: 0;
+
+    &:focus {
+      border-color: theme.$primary-color;
+    }
+
+  }
+
+  .directory-path-row .q-btn:focus {
+    outline: 3px solid theme.$primary-color;
+    outline-offset: -3px;
+    border-radius: 4px;
+
+    .q-icon {
+      color: theme.$primary-color;
+    }
+
   }
 
   .directory-assets {
