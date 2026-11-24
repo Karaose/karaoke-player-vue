@@ -30,28 +30,33 @@ import { Player } from "src/cores/player/init";
 import globalEvent from "src/cores/global_events";
 import type { Song } from "src/cores/player/obj/song";
 
+const MAX_SONG_NUMBER_DIGITS = 10;
+
 const props = withDefaults(
   defineProps<{ disabled?: boolean }>(),
   { disabled: false },
 );
 const player = Player.instance();
-const digits = ref<string[]>(Array(6).fill("0"));
+const digits = ref<string[]>(
+  Array(MAX_SONG_NUMBER_DIGITS).fill("0"),
+);
 const hasInput = ref(false);
 const isPlaying = ref(player.getPlayingSong() !== null);
 
-const title = computed(
-  () =>
+const title = computed(() => {
+  return (
     player
       .getSongByNumber(digits.value.join(""))
-      ?.getTitle() ?? "",
-);
+      ?.getTitle() ?? ""
+  );
+});
 
 let inactivityTimeout: number | undefined;
 
 const resetSelection = () => {
   window.clearTimeout(inactivityTimeout);
   inactivityTimeout = undefined;
-  digits.value = Array(6).fill("0");
+  digits.value = Array(MAX_SONG_NUMBER_DIGITS).fill("0");
   hasInput.value = false;
 };
 
@@ -86,15 +91,29 @@ const handleKeyDown = (event: KeyboardEvent) => {
     hasInput.value = true;
     digits.value = [...digits.value.slice(1), event.key];
     refreshInactivity();
+  } else if (event.key === "Backspace" && hasInput.value) {
+    event.preventDefault();
+    digits.value = ["0", ...digits.value.slice(0, -1)];
+
+    if (digits.value.every((digit) => digit === "0")) {
+      hasInput.value = false;
+    }
+
+    refreshInactivity();
   } else if (
     event.key === "Enter" &&
     hasInput.value &&
     !event.repeat
   ) {
     const number = digits.value.join("");
-    if (!player.getSongByNumber(number)) {
+
+    if (
+      !/^\d{1,10}$/.test(number) ||
+      !player.getSongByNumber(number)
+    ) {
       return;
     }
+
     event.preventDefault();
     // addSongByNumber already starts playback when adding to an idle queue.
     player.addSongByNumber(number);

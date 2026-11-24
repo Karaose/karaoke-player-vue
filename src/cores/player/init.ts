@@ -121,7 +121,20 @@ export class Player {
                 : songFile.content,
             );
             const song = new Song();
-            song.setNumber(songJson.number);
+            const rawNumber =
+              songJson.number === undefined ||
+              songJson.number === null
+                ? ""
+                : String(songJson.number).trim();
+
+            if (rawNumber && !/^\d{1,10}$/.test(rawNumber)) {
+              console.warn(
+                `Invalid song number "${rawNumber}" in ${songFolder.path ?? songFolder.name} (expected 1-10 digits)`,
+              );
+              continue;
+            }
+
+            song.setNumber(rawNumber);
             song.setParentFolder(
               isPlatformPhone()
                 ? `${songsPath}/${songFolder.name}`
@@ -251,10 +264,32 @@ export class Player {
       this.playSongInQueue();
   }
 
+  private static normalizeSongNumber(value: string): string | null {
+    const trimmed = String(value ?? "").trim();
+
+    if (!/^\d{1,10}$/.test(trimmed)) {
+      return null;
+    }
+
+    const stripped = trimmed.replace(/^0+/, "");
+
+    return stripped || null;
+  }
+
   public getSongByNumber(number: string): Song | undefined {
-    return this.songs.find(
-      (song) => song.getNumber() == number,
-    );
+    const target = Player.normalizeSongNumber(number);
+
+    if (!target) {
+      return undefined;
+    }
+
+    return this.songs.find((song) => {
+      const candidate = Player.normalizeSongNumber(
+        song.getNumber(),
+      );
+
+      return candidate === target;
+    });
   }
 
   public addSongByNumber(number: string) {
