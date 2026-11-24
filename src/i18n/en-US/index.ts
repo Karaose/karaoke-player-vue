@@ -2,6 +2,7 @@ export default {
   title: {
     play_songs: "Play songs",
     online_karaoke: "Online Karaoke",
+    get_more_songs: "Get more songs",
     edit_songs: "Edit songs",
     pitch_detector: "Pitch detector",
     settings: "Settings",
@@ -60,6 +61,13 @@ export default {
     message:
       "No songs were found in your songs folder. Open Settings > Directories and select a folder containing your karaoke songs to get started.",
     ok: "OK",
+  },
+  get_more_songs: {
+    title: "Get more songs",
+    menu: "Back to menu",
+    empty_title: "Song downloads",
+    empty_description:
+      "Browse and download karaoke songs to your library here.",
   },
   settings: {
     online: {

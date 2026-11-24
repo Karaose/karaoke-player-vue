@@ -22,6 +22,11 @@ const routes: RouteRecordRaw[] = [
   },
 
   {
+    path: "/get-more-songs",
+    component: () => import("pages/GetMoreSongsPage.vue"),
+  },
+
+  {
     path: "/pitch-detector",
     component: () => import("pages/PitchDetectorPage.vue"),
   },

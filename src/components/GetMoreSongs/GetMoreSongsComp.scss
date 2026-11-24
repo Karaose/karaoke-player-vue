@@ -1,0 +1,117 @@
+@use "src/scss/common" as theme;
+
+.get-more-songs {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding: 2rem 3rem 5rem;
+  background: theme.$black-color;
+  color: theme.$text-color;
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    margin-bottom: 28px;
+  }
+
+  .get-more-songs-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .download-icon {
+    color: theme.$primary-color;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(20px, 2vw, 26px);
+    line-height: 1.2;
+    font-weight: 600;
+  }
+
+  .back-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border: 1px solid theme.$border-subtle-color;
+    border-radius: 6px;
+    background: theme.$surface-raised-color;
+    color: theme.$text-color;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    transition:
+      border-color 150ms ease,
+      color 150ms ease;
+
+    &:hover,
+    &:focus-visible {
+      border-color: theme.$primary-color;
+      color: theme.$primary-color;
+      outline: none;
+    }
+
+  }
+
+  .get-more-songs-content {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .get-more-songs-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    max-width: 460px;
+    text-align: center;
+    color: theme.$text-muted-color;
+
+    h2 {
+      margin: 4px 0 0;
+      font-size: 20px;
+      font-weight: 600;
+      color: theme.$text-color;
+    }
+
+    p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+  }
+
+  .get-more-songs-hints {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 18px;
+    padding: 12px 3rem;
+    background: theme.$black-color;
+    color: theme.$text-muted-color;
+    font-size: 11px;
+    border-top: 1px solid theme.$border-subtle-color;
+  }
+
+  @media (max-width: 600px) {
+    padding: 24px 20px 96px;
+
+    .get-more-songs-hints {
+      padding: 10px 20px;
+    }
+
+  }
+
+}

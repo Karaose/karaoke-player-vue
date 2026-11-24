@@ -45,6 +45,26 @@
         <p>{{ $t("title.credits") }}</p>
       </div>
     </div>
+    <div class="edit-songs-corner">
+      <div
+        class="edit-songs-message"
+        :class="{ 'is-visible': selectedIndex === editButtonIndex }"
+        role="tooltip"
+      >
+        {{ $t("title.edit_songs") }}
+      </div>
+      <q-btn
+        ref="editButton"
+        round
+        icon="edit"
+        class="edit-icon-btn"
+        :class="{ selected: selectedIndex === editButtonIndex }"
+        :aria-label="$t('title.edit_songs')"
+        @click="openEditSongs"
+        @focus="selectedIndex = editButtonIndex"
+        @mouseover="handleMouseOver(editButtonIndex)"
+      />
+    </div>
     <SettingsComp
       v-model="showSettings"
       :initial-tab="settingsTab"
@@ -205,11 +225,17 @@ export default defineComponent({
     );
 
     const selectedIndex = ref(0);
+    const lastMenuIndex = ref(0);
     const buttons = ref<QBtn[]>([]);
+    const editButton = ref<QBtn | null>(null);
     const homeComp = ref<HTMLElement | null>(null);
 
     const quitApp = () => {
       AppManager.quitApp();
+    };
+
+    const openEditSongs = () => {
+      showEditSongs.value = true;
     };
 
     const btnObj = [
@@ -226,11 +252,9 @@ export default defineComponent({
         to: "/online-karaoke",
       },
       {
-        label: "edit_songs",
-        action: () => {
-          showEditSongs.value = true;
-        },
-        to: undefined,
+        label: "get_more_songs",
+        action: () => router.push("/get-more-songs"),
+        to: "/get-more-songs",
       },
       {
         label: "pitch_detector",
@@ -250,6 +274,8 @@ export default defineComponent({
         to: undefined,
       },
     ];
+
+    const editButtonIndex = btnObj.length;
 
     const playTitleMusic = () => {
       AudioManager.instance().playHomeMusic();
@@ -278,6 +304,22 @@ export default defineComponent({
 
       switch (remoteKey(event)) {
         case "ArrowLeft":
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          consumedKeys.add(event.code || event.key);
+
+          if (selectedIndex.value === editButtonIndex) {
+            selectedIndex.value = lastMenuIndex.value;
+          } else {
+            selectedIndex.value = Math.max(
+              0,
+              selectedIndex.value - 1,
+            );
+            lastMenuIndex.value = selectedIndex.value;
+          }
+
+          focusButton();
+          break;
         case "ArrowUp":
           event.preventDefault();
           event.stopImmediatePropagation();
@@ -286,17 +328,38 @@ export default defineComponent({
             0,
             selectedIndex.value - 1,
           );
+
+          if (selectedIndex.value < editButtonIndex) {
+            lastMenuIndex.value = selectedIndex.value;
+          }
+
           focusButton();
           break;
         case "ArrowRight":
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          consumedKeys.add(event.code || event.key);
+
+          if (selectedIndex.value < editButtonIndex) {
+            lastMenuIndex.value = selectedIndex.value;
+            selectedIndex.value = editButtonIndex;
+          }
+
+          focusButton();
+          break;
         case "ArrowDown":
           event.preventDefault();
           event.stopImmediatePropagation();
           consumedKeys.add(event.code || event.key);
           selectedIndex.value = Math.min(
-            btnObj.length - 1,
+            editButtonIndex,
             selectedIndex.value + 1,
           );
+
+          if (selectedIndex.value < editButtonIndex) {
+            lastMenuIndex.value = selectedIndex.value;
+          }
+
           focusButton();
           break;
         case "Enter":
@@ -306,7 +369,13 @@ export default defineComponent({
           if (event.repeat) {
             return;
           }
-          btnObj[selectedIndex.value]?.action();
+
+          if (selectedIndex.value === editButtonIndex) {
+            openEditSongs();
+          } else {
+            btnObj[selectedIndex.value]?.action();
+          }
+
           break;
       }
     };
@@ -329,6 +398,10 @@ export default defineComponent({
         return;
       }
 
+      if (index < editButtonIndex) {
+        lastMenuIndex.value = index;
+      }
+
       selectedIndex.value = index;
       focusButton();
     };
@@ -336,6 +409,11 @@ export default defineComponent({
     const focusButton = () => {
 
       nextTick(() => {
+        if (selectedIndex.value === editButtonIndex) {
+          (editButton.value?.$el as HTMLElement)?.focus();
+          return;
+        }
+
         if (buttons.value[selectedIndex.value]) {
           (
             buttons.value[selectedIndex.value]
@@ -393,10 +471,13 @@ export default defineComponent({
       closeNoSongs,
       focusButton,
       quitApp,
+      openEditSongs,
       PlayerPitchDetector,
       selectedIndex,
+      editButtonIndex,
       btnObj,
       buttons,
+      editButton,
       homeComp,
       handleKeyDown,
       handleMouseOver,

@@ -2,6 +2,7 @@ export default {
   title: {
     online_karaoke: "Karaoke trực tuyến",
     play_songs: "Chơi bài hát",
+    get_more_songs: "Tải thêm bài hát",
     edit_songs: "Chỉnh sửa bài hát",
     pitch_detector: "Phát hiện cao độ",
     settings: "Cài đặt",
@@ -62,6 +63,13 @@ export default {
     message:
       "Không tìm thấy bài hát nào trong thư mục bài hát. Hãy mở Cài đặt > Thư mục và chọn thư mục chứa các bài hát karaoke của bạn để bắt đầu.",
     ok: "OK",
+  },
+  get_more_songs: {
+    title: "Tải thêm bài hát",
+    menu: "Về menu",
+    empty_title: "Tải bài hát",
+    empty_description:
+      "Duyệt và tải thêm bài hát karaoke về thư viện của bạn tại đây.",
   },
   settings: {
     online: {
