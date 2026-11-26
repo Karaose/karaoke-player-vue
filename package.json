@@ -4,6 +4,7 @@
   "description": "An open-source karaose player delivered straight to your house",
   "productName": "Karaose",
   "author": "WickyPlays <baottworkspace@gmail.com>",
+  "license": "Apache-2.0",
   "type": "module",
   "private": true,
   "scripts": {
