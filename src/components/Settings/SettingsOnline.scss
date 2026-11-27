@@ -16,6 +16,36 @@
     font: inherit;
   }
 
+  .password-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+
+    input {
+      padding-right: 40px;
+    }
+
+    .password-toggle-button {
+      position: absolute;
+      right: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      border: none;
+      background: transparent;
+      color: theme.$text-muted-color;
+      cursor: pointer;
+
+      &:hover,
+      &:focus-visible {
+        color: theme.$primary-color;
+      }
+
+    }
+
+  }
+
   p {
     margin: 0;
     font-size: 13px;

@@ -24,16 +24,29 @@
       <label for="youtube-api-key">{{
         t("settings.online.api_key")
       }}</label>
-      <input
-        id="youtube-api-key"
-        v-model="apiKey"
-        data-settings-text
-        type="password"
-        autocomplete="new-password"
-        spellcheck="false"
-        autocapitalize="none"
-        @input="status = ''"
-      />
+      <div class="password-input-wrap">
+        <input
+          id="youtube-api-key"
+          v-model="apiKey"
+          data-settings-text
+          :type="showApiKey ? 'text' : 'password'"
+          autocomplete="new-password"
+          spellcheck="false"
+          autocapitalize="none"
+          @input="status = ''"
+        />
+        <button
+          type="button"
+          class="password-toggle-button"
+          :aria-label="showApiKey ? 'Hide API key' : 'Show API key'"
+          @click="showApiKey = !showApiKey"
+        >
+          <q-icon
+            :name="showApiKey ? 'visibility_off' : 'visibility'"
+            size="18px"
+          />
+        </button>
+      </div>
       <p>{{ t("settings.online.key_hint") }}</p>
     </template>
     <template v-else>
@@ -92,6 +105,7 @@ const settings = SettingsManager.instance();
 const saved = settings.getOnlineSearchSettings();
 const provider = ref(saved.provider);
 const apiKey = ref(saved.apiKey);
+const showApiKey = ref(false);
 const endpoint = ref(saved.endpoint);
 const status = ref("");
 const failed = ref(false);
