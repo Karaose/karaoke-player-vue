@@ -178,7 +178,7 @@ export default {
       | undefined;
     let alive = true;
     const showExitDialog = ref(false);
-    const showLoading = ref(false);
+    const showLoading = ref(true);
     const showSongFinder = ref(false);
     const showLyricViewer = ref<boolean>(false);
     const showJudgement = ref(false);
@@ -380,7 +380,26 @@ export default {
         "player_song_stopped",
         handleSongStopped,
       );
-      Player.instance().setup();
+
+      requestAnimationFrame(() => {
+        if (!alive) {
+          return;
+        }
+
+        void Player.instance()
+          .setup()
+          .then(() => {
+            if (!alive) {
+              return;
+            }
+
+            if (Player.instance().songs.length === 0) {
+              sessionStorage.setItem("show-no-songs", "1");
+              Player.instance().cleanup();
+              void router.replace("/");
+            }
+          });
+      });
     });
 
     onUnmounted(() => {

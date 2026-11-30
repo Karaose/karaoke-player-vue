@@ -34,7 +34,9 @@
               `title.${btn.label.toLowerCase().replace(' ', '_')}`,
             )
           "
-          :to="btn.to"
+          :disable="isOpeningPlayer"
+          :loading="isOpeningPlayer && index === 0"
+          :to="isOpeningPlayer ? undefined : btn.to"
           @click="btn.action"
           @focus="selectedIndex = index"
           @mouseover="handleMouseOver(index)"
@@ -59,6 +61,7 @@
         icon="edit"
         class="edit-icon-btn"
         :class="{ selected: selectedIndex === editButtonIndex }"
+        :disable="isOpeningPlayer"
         :aria-label="$t('title.edit_songs')"
         @click="openEditSongs"
         @focus="selectedIndex = editButtonIndex"
@@ -148,7 +151,6 @@ import {
 } from "vue";
 import bg from "../../assets/bg.mp4";
 import { AudioManager } from "src/cores/managers/audio_manager";
-import { DirectoryManager } from "src/cores/managers/directory_manager";
 import PlayerPitchDetector from "../Player/PlayerPitchDetector.vue";
 import { AppManager } from "src/cores/managers/app_manager";
 import { useRoute, useRouter } from "vue-router";
@@ -174,6 +176,7 @@ export default defineComponent({
     const settingsTab = ref("");
     const showEditSongs = ref(false);
     const showNoSongs = ref(false);
+    const isOpeningPlayer = ref(false);
 
     const reopenSettingsTab = sessionStorage.getItem(
       "reopen-settings-tab",
@@ -183,6 +186,11 @@ export default defineComponent({
       sessionStorage.removeItem("reopen-settings-tab");
       settingsTab.value = reopenSettingsTab;
       showSettings.value = true;
+    }
+
+    if (sessionStorage.getItem("show-no-songs")) {
+      sessionStorage.removeItem("show-no-songs");
+      showNoSongs.value = true;
     }
 
     const closeEditSongs = (event: KeyboardEvent) => {
@@ -198,20 +206,18 @@ export default defineComponent({
     };
 
     const openPlayer = async () => {
-      try {
-        const songCount =
-          await DirectoryManager.instance().countSongs();
-
-        if (songCount <= 0) {
-          showNoSongs.value = true;
-          return;
-        }
-      } catch {
-        showNoSongs.value = true;
+      if (isOpeningPlayer.value) {
         return;
       }
 
-      void router.push("/player");
+      isOpeningPlayer.value = true;
+      selectedIndex.value = 0;
+
+      try {
+        await router.push("/player");
+      } catch {
+        isOpeningPlayer.value = false;
+      }
     };
 
     watch(
@@ -241,10 +247,18 @@ export default defineComponent({
     const homeComp = ref<HTMLElement | null>(null);
 
     const quitApp = () => {
+      if (isOpeningPlayer.value) {
+        return;
+      }
+
       AppManager.quitApp();
     };
 
     const openEditSongs = () => {
+      if (isOpeningPlayer.value) {
+        return;
+      }
+
       showEditSongs.value = true;
     };
 
@@ -258,22 +272,44 @@ export default defineComponent({
       },
       {
         label: "online_karaoke",
-        action: () => router.push("/online-karaoke"),
+        action: () => {
+          if (isOpeningPlayer.value) {
+            return;
+          }
+
+          void router.push("/online-karaoke");
+        },
         to: "/online-karaoke",
       },
       {
         label: "get_more_songs",
-        action: () => router.push("/get-more-songs"),
+        action: () => {
+          if (isOpeningPlayer.value) {
+            return;
+          }
+
+          void router.push("/get-more-songs");
+        },
         to: "/get-more-songs",
       },
       {
         label: "pitch_detector",
-        action: () => router.push("/pitch-detector"),
+        action: () => {
+          if (isOpeningPlayer.value) {
+            return;
+          }
+
+          void router.push("/pitch-detector");
+        },
         to: "/pitch-detector",
       },
       {
         label: "settings",
         action: () => {
+          if (isOpeningPlayer.value) {
+            return;
+          }
+
           showSettings.value = true;
         },
         to: undefined,
@@ -292,6 +328,12 @@ export default defineComponent({
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (isOpeningPlayer.value) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        return;
+      }
+
       if (showNoSongs.value) {
         const key = remoteKey(event);
 
@@ -401,6 +443,7 @@ export default defineComponent({
 
     const handleMouseOver = (index: number) => {
       if (
+        isOpeningPlayer.value ||
         showSettings.value ||
         showEditSongs.value ||
         showNoSongs.value
@@ -479,6 +522,7 @@ export default defineComponent({
       closeEditSongs,
       showNoSongs,
       closeNoSongs,
+      isOpeningPlayer,
       focusButton,
       quitApp,
       openEditSongs,

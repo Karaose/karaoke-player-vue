@@ -61,6 +61,17 @@ export class Player {
     };
     globalEvent.emit("player_load_start");
     await this.loadAllSongs();
+
+    if (this.songs.length === 0) {
+      this.updateLoadingProgress({
+        percentage: 100,
+        queuedSongs: 0,
+        preparingAudio: false,
+      });
+      globalEvent.emit("player_load_end");
+      return;
+    }
+
     if (
       this.songs.some(
         (song) => song.getSongType() === SongType.MIDI,
@@ -481,6 +492,12 @@ export class Player {
     this.synth = null;
     this.totalSongs = 0;
     this.audioContext = null;
+    this.loadingProgress = {
+      songName: "",
+      queuedSongs: 0,
+      percentage: 0,
+      preparingAudio: false,
+    };
   }
 
   public async getBackgroundsItems(): Promise<string[]> {
