@@ -160,6 +160,36 @@ export class SettingsManager {
     );
   }
 
+  public getSongsHostApiUrl(): string {
+    return (
+      (this.getSetting(
+        "settings.directories.songsHostApiUrl",
+      ) as string) || ""
+    );
+  }
+
+  public setSongsHostApiUrl(value: string) {
+    this.setSetting(
+      "settings.directories.songsHostApiUrl",
+      value.trim() || null,
+    );
+  }
+
+  public getSongsHostIgnoreSsl(): boolean {
+    return (
+      (this.getSetting(
+        "settings.directories.songsHostIgnoreSsl",
+      ) as boolean) || false
+    );
+  }
+
+  public setSongsHostIgnoreSsl(value: boolean) {
+    this.setSetting(
+      "settings.directories.songsHostIgnoreSsl",
+      Boolean(value),
+    );
+  }
+
   public getDirectoryPaths(): DirectoryPaths {
     return {
       songs: this.getSongsPath(),
@@ -206,6 +236,7 @@ export class SettingsManager {
     provider: "youtube" | "json";
     apiKey: string;
     endpoint: string;
+    ignoreSsl: boolean;
   } {
     return {
       provider:
@@ -221,6 +252,10 @@ export class SettingsManager {
         (this.getSetting(
           "settings.online.endpoint",
         ) as string) || "",
+      ignoreSsl:
+        (this.getSetting(
+          "settings.online.ignoreSsl",
+        ) as boolean) || false,
     };
   }
 
@@ -228,6 +263,7 @@ export class SettingsManager {
     provider: "youtube" | "json";
     apiKey: string;
     endpoint: string;
+    ignoreSsl?: boolean;
   }) {
     this.setSetting(
       "settings.online.provider",
@@ -240,6 +276,10 @@ export class SettingsManager {
     this.setSetting(
       "settings.online.endpoint",
       value.endpoint.trim() || null,
+    );
+    this.setSetting(
+      "settings.online.ignoreSsl",
+      Boolean(value.ignoreSsl),
     );
   }
 

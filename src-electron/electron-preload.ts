@@ -28,7 +28,10 @@ contextBridge.exposeInMainWorld('electronAPI', {
   getFileURL: (filePath: string) => {
     return ipcRenderer.invoke('get-file-url', filePath);
   },
-  fetchJson: (url: string) => {
-    return ipcRenderer.invoke('fetch-json', url);
+  fetchJson: (url: string, options?: { ignoreSsl?: boolean }) => {
+    return ipcRenderer.invoke('fetch-json', url, options);
+  },
+  installSongZip: (payload: { url: string; targetDir: string; folderName: string; ignoreSsl?: boolean }) => {
+    return ipcRenderer.invoke('install-song-zip', payload);
   }
 });

@@ -395,7 +395,12 @@ const onlineSearchFetcher: typeof fetch = async (
     typeof window !== "undefined" &&
     typeof window.electronAPI?.fetchJson === "function"
   ) {
-    const result = await window.electronAPI.fetchJson(url);
+    const ignoreSsl =
+      config.value.provider === "json" &&
+      Boolean(config.value.ignoreSsl);
+    const result = await window.electronAPI.fetchJson(url, {
+      ignoreSsl,
+    });
 
     return {
       ok: Boolean(result.ok),

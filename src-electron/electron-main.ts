@@ -11,6 +11,9 @@ import path from "path";
 import os from "os";
 import { fileURLToPath } from "url";
 import fs from "fs";
+import http from "http";
+import https from "https";
+import { unzipSync } from "fflate";
 
 // needed in case process is undefined under Linux
 const platform = process.platform || os.platform();
@@ -265,11 +268,15 @@ ipcMain.handle("get-file-url", async (event, filePath) => {
   }
 });
 
-ipcMain.handle("fetch-json", async (_event, targetUrl: string) => {
-  if (typeof targetUrl !== "string") {
-    throw new Error("Invalid URL");
-  }
-
+function requestWithOptionalIgnoreSsl(
+  targetUrl: string,
+  options: {
+    accept?: string;
+    timeoutMs: number;
+    ignoreSsl?: boolean;
+  },
+  redirectsLeft = 5,
+): Promise<{ ok: boolean; status: number; buffer: Buffer }> {
   const parsed = new URL(targetUrl);
 
   if (
@@ -280,16 +287,231 @@ ipcMain.handle("fetch-json", async (_event, targetUrl: string) => {
     throw new Error("Unsupported URL");
   }
 
-  const response = await fetch(parsed.href, {
-    headers: { Accept: "application/json" },
-    signal: AbortSignal.timeout(20000),
+  if (!options.ignoreSsl) {
+    return fetch(parsed.href, {
+      headers: options.accept ? { Accept: options.accept } : undefined,
+      signal: AbortSignal.timeout(options.timeoutMs),
+    }).then(async (response) => {
+      const buffer = Buffer.from(await response.arrayBuffer());
+
+      return {
+        ok: response.ok,
+        status: response.status,
+        buffer,
+      };
+    });
+  }
+
+  return new Promise((resolve, reject) => {
+    const isHttps = parsed.protocol === "https:";
+    const transport = isHttps ? https : http;
+    const req = transport.request(
+      parsed,
+      {
+        method: "GET",
+        headers: options.accept ? { Accept: options.accept } : undefined,
+        timeout: options.timeoutMs,
+        ...(isHttps ? { rejectUnauthorized: false } : {}),
+      },
+      (res) => {
+        const status = res.statusCode ?? 0;
+        const location = res.headers.location;
+
+        if (
+          location &&
+          [301, 302, 303, 307, 308].includes(status) &&
+          redirectsLeft > 0
+        ) {
+          res.resume();
+          const nextUrl = new URL(location, parsed).href;
+          requestWithOptionalIgnoreSsl(
+            nextUrl,
+            options,
+            redirectsLeft - 1,
+          ).then(resolve, reject);
+          return;
+        }
+
+        const chunks: Buffer[] = [];
+
+        res.on("data", (chunk: Buffer | Uint8Array) => {
+          chunks.push(Buffer.from(chunk));
+        });
+
+        res.on("end", () => {
+          resolve({
+            ok: status >= 200 && status < 300,
+            status,
+            buffer: Buffer.concat(chunks),
+          });
+        });
+
+        res.on("error", reject);
+      },
+    );
+
+    req.on("timeout", () => {
+      req.destroy(new Error("Request timed out"));
+    });
+
+    req.on("error", reject);
+    req.end();
   });
+}
 
-  const text = await response.text();
+ipcMain.handle(
+  "fetch-json",
+  async (
+    _event,
+    targetUrl: string,
+    options?: { ignoreSsl?: boolean },
+  ) => {
+    if (typeof targetUrl !== "string") {
+      throw new Error("Invalid URL");
+    }
 
-  return {
-    ok: response.ok,
-    status: response.status,
-    text,
-  };
-});
+    const result = await requestWithOptionalIgnoreSsl(targetUrl, {
+      accept: "application/json",
+      timeoutMs: 20000,
+      ignoreSsl: Boolean(options?.ignoreSsl),
+    });
+
+    return {
+      ok: result.ok,
+      status: result.status,
+      text: result.buffer.toString("utf-8"),
+    };
+  },
+);
+
+function sanitizeFolderName(name: string): string {
+  const cleaned = name
+    .replace(/[<>:"/\\|?*\x00-\x1f]+/g, "-")
+    .replace(/\.+$/g, "")
+    .replace(/^-+|-+$/g, "")
+    .trim();
+
+  if (!cleaned || cleaned === "." || cleaned === "..") {
+    return "song";
+  }
+
+  return cleaned.slice(0, 100);
+}
+
+function normalizeZipEntries(
+  rawEntries: Record<string, Uint8Array>,
+): Array<{ relativePath: string; bytes: Uint8Array }> {
+  const files: Array<{ parts: string[]; bytes: Uint8Array }> = [];
+
+  for (const [entryName, bytes] of Object.entries(rawEntries)) {
+    const normalized = entryName.replace(/\\/g, "/");
+
+    if (
+      !normalized ||
+      normalized.endsWith("/") ||
+      normalized.startsWith("__MACOSX/")
+    ) {
+      continue;
+    }
+
+    const parts = normalized.split("/").filter(Boolean);
+
+    if (
+      parts.length === 0 ||
+      parts.some((part) => part === "." || part === "..")
+    ) {
+      throw new Error("Invalid archive entry path");
+    }
+
+    files.push({ parts, bytes });
+  }
+
+  if (files.length === 0) {
+    throw new Error("Archive contains no files");
+  }
+
+  const firstDir = files[0]?.parts.length && files[0].parts.length > 1
+    ? files[0].parts[0]
+    : null;
+
+  const shouldStripRoot =
+    Boolean(firstDir) &&
+    files.every(
+      (file) => file.parts.length > 1 && file.parts[0] === firstDir,
+    );
+
+  return files.map((file) => ({
+    relativePath: (shouldStripRoot ? file.parts.slice(1) : file.parts).join("/"),
+    bytes: file.bytes,
+  }));
+}
+
+ipcMain.handle(
+  "install-song-zip",
+  async (
+    _event,
+    payload: {
+      url: string;
+      targetDir: string;
+      folderName: string;
+      ignoreSsl?: boolean;
+    },
+  ) => {
+    if (
+      !payload ||
+      typeof payload.url !== "string" ||
+      typeof payload.targetDir !== "string" ||
+      typeof payload.folderName !== "string"
+    ) {
+      throw new Error("Invalid download request");
+    }
+
+    const targetDir = path.resolve(payload.targetDir);
+
+    if (!fs.existsSync(targetDir) || !fs.statSync(targetDir).isDirectory()) {
+      throw new Error("Songs directory does not exist");
+    }
+
+    const response = await requestWithOptionalIgnoreSsl(payload.url, {
+      timeoutMs: 120000,
+      ignoreSsl: Boolean(payload.ignoreSsl),
+    });
+
+    if (!response.ok) {
+      throw new Error(`Download failed with status ${response.status}`);
+    }
+
+    const zipBytes = new Uint8Array(response.buffer);
+    const extracted = normalizeZipEntries(unzipSync(zipBytes));
+
+    const safeFolder = sanitizeFolderName(payload.folderName);
+    const destRoot = path.resolve(targetDir, safeFolder);
+
+    if (!destRoot.startsWith(targetDir + path.sep)) {
+      throw new Error("Invalid destination folder");
+    }
+
+    await fs.promises.mkdir(destRoot, { recursive: true });
+
+    const writtenFiles: string[] = [];
+
+    for (const entry of extracted) {
+      const filePath = path.resolve(destRoot, entry.relativePath);
+
+      if (!filePath.startsWith(destRoot + path.sep)) {
+        throw new Error("Invalid archive entry path");
+      }
+
+      await fs.promises.mkdir(path.dirname(filePath), { recursive: true });
+      await fs.promises.writeFile(filePath, entry.bytes);
+      writtenFiles.push(entry.relativePath);
+    }
+
+    return {
+      success: true,
+      installedPath: destRoot,
+      folderName: safeFolder,
+      files: writtenFiles,
+    };
+  },
+);

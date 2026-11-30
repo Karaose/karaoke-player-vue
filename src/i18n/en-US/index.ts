@@ -68,6 +68,47 @@ export default {
     empty_title: "Song downloads",
     empty_description:
       "Browse and download karaoke songs to your library here.",
+    search_placeholder: "Filter by title, artist, or number...",
+    navigate: "Navigate",
+    select: "Select / download",
+    search: "Search",
+    refresh: "Refresh list",
+    open_settings: "Directory settings",
+    missing_host_title: "Host API link required",
+    missing_host_description:
+      "No song host API link is configured. Open Settings > Directories and enter your host API link (for example http://localhost:3000/api/v1/songs) to browse and download songs.",
+    loading: "Loading songs from host...",
+    load_failed_title: "Could not load songs",
+    retry: "Retry",
+    no_songs_title: "No songs available",
+    no_songs_description:
+      "The host API returned an empty song list.",
+    no_matches_title: "No matching songs",
+    no_matches_description:
+      "Try a different song title, artist, or number.",
+    installed: "Installed",
+    download: "Download",
+    redownload: "Re-download",
+    downloading: "Installing...",
+    unavailable: "No package",
+    download_success:
+      'Installed "{title}" into your songs folder.',
+    invalid_host_error:
+      "The host API link is invalid. Check Settings > Directories and enter a valid HTTP or HTTPS URL.",
+    missing_songs_dir_error:
+      "No songs folder is configured. Open Settings > Directories and select your songs folder before downloading.",
+    invalid_songs_dir_error:
+      "The configured songs folder could not be accessed. Open Settings > Directories and select a valid songs folder.",
+    missing_download_url_error:
+      "This song does not have a downloadable package.",
+    unsupported_platform_error:
+      "Song installation is only supported on the desktop or mobile app.",
+    invalid_response_error:
+      "The host API returned an unexpected response format.",
+    network_error:
+      "Could not reach the host API. Check the URL and your network connection.",
+    install_failed_error:
+      "Failed to download or extract this song package.",
   },
   settings: {
     online: {
@@ -81,6 +122,9 @@ export default {
       endpoint: "JSON search URL",
       endpoint_hint:
         "Include {placeholder} in the URL path or query. It is replaced with your URL-encoded search text. The endpoint must allow CORS.",
+      ignore_ssl: "Ignore SSL certificate errors",
+      ignore_ssl_hint:
+        "Allow self-signed or unverified HTTPS certificates for this custom JSON endpoint (desktop app).",
       format_hint:
         "Return an array in this format. Title and a YouTube link are required; description, thumbnail, channel, and duration are optional.",
       save: "Save search settings",
@@ -124,7 +168,7 @@ export default {
       loaded_files: "Loaded files",
       save_to_scan: "Save to scan this folder.",
       folders_hint:
-        "Choose each folder independently. Blank background, music and soundfont fields use the songs project’s bg, se and soundfonts folders. Songs accepts a songs folder or a project containing songs. On mobile, use paths relative to external app storage. Save, then Reload to apply.",
+        "Choose each folder independently. Blank background, music and soundfont fields use the songs project’s bg, se and soundfonts folders. Songs accepts a songs folder or a project containing songs. On mobile, use paths relative to external app storage. Press Save to apply.",
       reload: "Reload",
       automatic: "Automatic / Default",
       no_files: "No supported files found.",
@@ -136,11 +180,25 @@ export default {
         "Choose your songs folder, or a content folder containing a songs subfolder. Leave blank for the default songs folder. The bg, se and soundfonts folders are loaded from this project. Save changes, then press Reload to apply. On mobile, use a path relative to external app storage.",
       save: "Save",
       reset: "Use default",
-      saved:
-        "Folders saved. Press Reload to apply the changes.",
+      reset_confirm_title: 'Reset "{target}"?',
+      reset_confirm_message:
+        "Clear this field and restore its default value?",
+      reset_cancel: "Cancel",
+      reset_confirm: "Reset",
+      saved: "Folders saved and reloaded.",
       path_error:
         "Could not access this folder. Check the path and permissions.",
       select_folder: "Select folder",
+      songs_host_api: "Songs host API link",
+      songs_host_api_placeholder:
+        "http://localhost:3000/api/v1/songs",
+      songs_host_api_hint:
+        "Enter your Karaose host URL or /songs endpoint to pull downloadable songs in Get more songs.",
+      songs_host_ignore_ssl: "Ignore SSL certificate errors",
+      songs_host_ignore_ssl_hint:
+        "Allow self-signed or unverified HTTPS certificates when fetching or downloading songs from this host (desktop app).",
+      songs_host_api_error:
+        "Enter a valid HTTP or HTTPS URL for the songs host API link.",
     },
     lyrics: {
       countdown: "Countdown",

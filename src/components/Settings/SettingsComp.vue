@@ -237,6 +237,42 @@ function panelControls() {
 
 }
 
+function rowControls(row: HTMLElement): HTMLElement[] {
+  return Array.from(
+    row.querySelectorAll<HTMLElement>(
+      'button:not([tabindex="-1"]), input[data-settings-text], [role="combobox"]',
+    ),
+  ).filter((element) => {
+    return (
+      element.getClientRects().length > 0 &&
+      !element.matches(':disabled, [aria-disabled="true"]')
+    );
+  });
+}
+
+function verticalStops(): HTMLElement[] {
+  const seenRows = new Set<HTMLElement>();
+  const stops: HTMLElement[] = [];
+
+  for (const control of panelControls()) {
+    const row = control.closest<HTMLElement>(
+      "[data-settings-row]",
+    );
+
+    if (row) {
+      if (seenRows.has(row)) {
+        continue;
+      }
+
+      seenRows.add(row);
+    }
+
+    stops.push(control);
+  }
+
+  return stops;
+}
+
 function goBack() {
   const focused =
     document.activeElement as HTMLElement | null;
@@ -266,9 +302,13 @@ function handleRemote(event: KeyboardEvent) {
   }
   const focused =
     document.activeElement as HTMLElement | null;
-  // Hex editing keeps caret navigation, digit cycling, deletion and submission local.
-  if (
+  // Active text editing keeps caret navigation, deletion and submission local.
+  const isEditingText =
     focused?.matches("[data-settings-text]") &&
+    !(focused as HTMLInputElement).readOnly;
+
+  if (
+    isEditingText &&
     [
       "ArrowLeft",
       "ArrowRight",
@@ -361,26 +401,59 @@ function handleRemote(event: KeyboardEvent) {
         void nextTick(() => focusElement(tabs[index]));
 
       }
-    } else if (event.key === "ArrowLeft") {
-      focusActiveTab();
+    } else if (
+      event.key === "ArrowLeft" ||
+      event.key === "ArrowRight"
+    ) {
+      const row = focused.closest<HTMLElement>(
+        "[data-settings-row]",
+      );
+
+      if (row) {
+        const items = rowControls(row);
+        const rowIndex = items.indexOf(focused);
+
+        if (event.key === "ArrowLeft") {
+          if (rowIndex > 0) {
+            focusElement(items[rowIndex - 1]);
+          } else {
+            focusActiveTab();
+          }
+        } else if (
+          rowIndex >= 0 &&
+          rowIndex < items.length - 1
+        ) {
+          focusElement(items[rowIndex + 1]);
+        }
+      } else if (event.key === "ArrowLeft") {
+        focusActiveTab();
+      }
     } else if (
       event.key === "ArrowUp" ||
       event.key === "ArrowDown"
     ) {
-      const index = controls.indexOf(
-        focused.closest<HTMLElement>(
-          "[data-settings-number], [data-settings-choice]",
-        ) ?? focused,
+      const stops = verticalStops();
+      const row = focused.closest<HTMLElement>(
+        "[data-settings-row]",
       );
+      const currentStop = row
+        ? rowControls(row)[0]
+        : (focused.closest<HTMLElement>(
+            "[data-settings-number], [data-settings-choice]",
+          ) ?? focused);
+      const index = currentStop
+        ? stops.indexOf(currentStop)
+        : -1;
+
       if (index < 0) {
         focusActiveTab();
       } else {
         focusElement(
-          controls[
+          stops[
             (index +
               (event.key === "ArrowDown" ? 1 : -1) +
-              controls.length) %
-              controls.length
+              stops.length) %
+              stops.length
           ],
         );
       }

@@ -2,6 +2,7 @@ export interface OnlineSearchSettings {
   provider: "youtube" | "json";
   apiKey?: string;
   endpoint?: string;
+  ignoreSsl?: boolean;
 }
 type SearchConfig = { provider: "youtube"; apiKey: string } | { provider: "json"; endpoint: string };
 export interface OnlineVideo {

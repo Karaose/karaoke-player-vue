@@ -70,6 +70,17 @@
           })
         }}
       </p>
+      <div class="setting-row">
+        <label class="label">{{
+          t("settings.online.ignore_ssl")
+        }}</label>
+        <SettingsOnOff
+          v-model="ignoreSsl"
+          :label="t('settings.online.ignore_ssl')"
+          @update:model-value="status = ''"
+        />
+      </div>
+      <p>{{ t("settings.online.ignore_ssl_hint") }}</p>
       <p>{{ t("settings.online.format_hint") }}</p>
       <pre>{{ formatExample }}</pre>
     </template>
@@ -99,6 +110,7 @@ import { useI18n } from "vue-i18n";
 import { SettingsManager } from "src/cores/managers/settings_manager";
 import { validateSearchSettings } from "src/cores/online_karaoke/youtube_search";
 import SettingsSelect from "./SettingsSelect.vue";
+import SettingsOnOff from "./SettingsOnOff.vue";
 
 const { t } = useI18n();
 const settings = SettingsManager.instance();
@@ -107,6 +119,7 @@ const provider = ref(saved.provider);
 const apiKey = ref(saved.apiKey);
 const showApiKey = ref(false);
 const endpoint = ref(saved.endpoint);
+const ignoreSsl = ref(saved.ignoreSsl);
 const status = ref("");
 const failed = ref(false);
 
@@ -140,6 +153,7 @@ function save() {
       provider: provider.value,
       apiKey: apiKey.value,
       endpoint: endpoint.value,
+      ignoreSsl: ignoreSsl.value,
     };
     validateSearchSettings(value);
     settings.setOnlineSearchSettings(value);

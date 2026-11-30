@@ -78,6 +78,7 @@
     border: none !important;
     transition:
       background-color 0.2s ease,
+      color 0.2s ease,
       box-shadow 0.2s ease;
 
     &:focus {
@@ -86,7 +87,8 @@
     }
 
     &.selected {
-      background-color: rgb(70, 70, 70) !important;
+      background-color: theme.$primary-color !important;
+      color: theme.$black-color !important;
       box-shadow:
         0 0 0 2px theme.$primary-color,
         0 0 12px rgba(theme.$primary-color, 0.7),
@@ -160,6 +162,7 @@
     border: 1px solid theme.$border-subtle-color !important;
     transition:
       background-color 0.2s ease,
+      color 0.2s ease,
       box-shadow 0.2s ease,
       border-color 0.2s ease;
 
@@ -168,9 +171,9 @@
     }
 
     &.selected {
-      background-color: rgb(70, 70, 70) !important;
+      background-color: theme.$primary-color !important;
       border-color: theme.$primary-color !important;
-      color: theme.$primary-color !important;
+      color: theme.$black-color !important;
       box-shadow:
         0 0 0 2px theme.$primary-color,
         0 0 12px rgba(theme.$primary-color, 0.7),

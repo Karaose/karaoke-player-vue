@@ -175,6 +175,16 @@ export default defineComponent({
     const showEditSongs = ref(false);
     const showNoSongs = ref(false);
 
+    const reopenSettingsTab = sessionStorage.getItem(
+      "reopen-settings-tab",
+    );
+
+    if (reopenSettingsTab) {
+      sessionStorage.removeItem("reopen-settings-tab");
+      settingsTab.value = reopenSettingsTab;
+      showSettings.value = true;
+    }
+
     const closeEditSongs = (event: KeyboardEvent) => {
       if (!event.repeat) {
         showEditSongs.value = false;

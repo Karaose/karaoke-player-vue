@@ -28,6 +28,24 @@
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
+
+    .directory-primary-btn {
+      color: theme.$primary-color !important;
+      border-color: theme.$primary-color !important;
+
+      &:hover,
+      &:focus,
+      &:focus-visible {
+        background: theme.$primary-color !important;
+        color: theme.$black-color !important;
+        box-shadow:
+          0 0 0 2px theme.$primary-color,
+          0 0 12px rgba(theme.$primary-color, 0.5);
+        outline: none;
+      }
+
+    }
+
   }
 
   .directory-error {
@@ -68,6 +86,14 @@
     gap: 6px;
   }
 
+  .directory-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 4px;
+  }
+
   .directory-path-row input {
     flex: 1;
     min-width: 0;
@@ -78,13 +104,30 @@
 
   }
 
-  .directory-path-row .q-btn:focus {
-    outline: 3px solid theme.$primary-color;
-    outline-offset: -3px;
+  .directory-path-row .q-btn {
+    color: theme.$primary-color !important;
+    border: 1px solid theme.$primary-color !important;
     border-radius: 4px;
 
     .q-icon {
-      color: theme.$primary-color;
+      color: theme.$primary-color !important;
+    }
+
+    &:hover,
+    &:focus,
+    &:focus-visible {
+      background: theme.$primary-color !important;
+      color: theme.$black-color !important;
+      border-color: theme.$primary-color !important;
+      outline: none;
+      box-shadow:
+        0 0 0 2px theme.$primary-color,
+        0 0 12px rgba(theme.$primary-color, 0.5);
+
+      .q-icon {
+        color: theme.$black-color !important;
+      }
+
     }
 
   }
@@ -98,6 +141,35 @@
   .directory-assets ul {
     max-height: 140px;
     overflow: auto;
+  }
+
+}
+
+.directory-reset-dialog {
+  width: 420px;
+  max-width: 90vw;
+
+  .directory-reset-actions {
+    gap: 8px;
+
+    .directory-primary-btn {
+      background: theme.$black-color !important;
+      color: theme.$primary-color !important;
+      border-color: theme.$primary-color !important;
+    }
+
+    .q-btn:hover,
+    .q-btn:focus,
+    .q-btn:focus-visible {
+      background: theme.$primary-color !important;
+      color: theme.$black-color !important;
+      outline: none;
+      box-shadow:
+        0 0 0 2px theme.$primary-color,
+        0 0 12px rgba(theme.$primary-color, 0.5);
+      border-radius: 4px;
+    }
+
   }
 
 }

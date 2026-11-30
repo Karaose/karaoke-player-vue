@@ -70,6 +70,47 @@ export default {
     empty_title: "Tải bài hát",
     empty_description:
       "Duyệt và tải thêm bài hát karaoke về thư viện của bạn tại đây.",
+    search_placeholder: "Lọc theo tên bài, ca sĩ hoặc mã số...",
+    navigate: "Di chuyển",
+    select: "Chọn / tải về",
+    search: "Tìm kiếm",
+    refresh: "Làm mới danh sách",
+    open_settings: "Cài đặt thư mục",
+    missing_host_title: "Chưa nhập đường dẫn Host API",
+    missing_host_description:
+      "Chưa có đường dẫn Host API bài hát. Hãy mở Cài đặt > Thư mục và nhập đường dẫn Host API (ví dụ http://localhost:3000/api/v1/songs) để xem và tải bài hát.",
+    loading: "Đang tải danh sách bài hát từ máy chủ...",
+    load_failed_title: "Không thể tải danh sách bài hát",
+    retry: "Thử lại",
+    no_songs_title: "Chưa có bài hát nào",
+    no_songs_description:
+      "Host API không trả về bài hát nào.",
+    no_matches_title: "Không tìm thấy bài hát phù hợp",
+    no_matches_description:
+      "Thử tìm với tên bài hát, ca sĩ hoặc mã số khác.",
+    installed: "Đã cài",
+    download: "Tải về",
+    redownload: "Tải lại",
+    downloading: "Đang cài đặt...",
+    unavailable: "Không có gói tải",
+    download_success:
+      'Đã cài đặt "{title}" vào thư mục bài hát.',
+    invalid_host_error:
+      "Đường dẫn Host API không hợp lệ. Kiểm tra Cài đặt > Thư mục và nhập URL HTTP hoặc HTTPS hợp lệ.",
+    missing_songs_dir_error:
+      "Chưa thiết lập thư mục bài hát. Hãy mở Cài đặt > Thư mục và chọn thư mục bài hát trước khi tải về.",
+    invalid_songs_dir_error:
+      "Không thể truy cập thư mục bài hát đã cấu hình. Hãy mở Cài đặt > Thư mục và chọn thư mục bài hát hợp lệ.",
+    missing_download_url_error:
+      "Bài hát này không có tệp gói để tải về.",
+    unsupported_platform_error:
+      "Tính năng cài đặt bài hát chỉ hỗ trợ trên ứng dụng máy tính hoặc di động.",
+    invalid_response_error:
+      "Host API trả về định dạng dữ liệu không hợp lệ.",
+    network_error:
+      "Không thể kết nối đến Host API. Hãy kiểm tra đường dẫn và kết nối mạng.",
+    install_failed_error:
+      "Không thể tải xuống hoặc giải nén gói bài hát này.",
   },
   settings: {
     online: {
@@ -83,6 +124,9 @@ export default {
       endpoint: "Địa chỉ tìm kiếm JSON",
       endpoint_hint:
         "Đặt {placeholder} trong đường dẫn hoặc tham số URL. Ứng dụng thay bằng nội dung tìm kiếm đã mã hóa URL. Nguồn phải cho phép CORS.",
+      ignore_ssl: "Bỏ qua lỗi chứng chỉ SSL",
+      ignore_ssl_hint:
+        "Cho phép chứng chỉ HTTPS tự ký hoặc chưa xác minh cho địa chỉ JSON tùy chỉnh này (ứng dụng máy tính).",
       format_hint:
         "Trả về một mảng theo mẫu này. Tên và liên kết YouTube là bắt buộc; mô tả, ảnh, kênh và thời lượng là tùy chọn.",
       save: "Lưu cài đặt tìm kiếm",
@@ -125,7 +169,7 @@ export default {
       loaded_files: "Tệp đã tải",
       save_to_scan: "Lưu để quét thư mục này.",
       folders_hint:
-        "Chọn từng thư mục riêng biệt. Để trống nền, nhạc và soundfont để dùng bg, se và soundfonts trong dự án bài hát. Có thể chọn thư mục songs hoặc dự án chứa songs. Trên điện thoại, dùng đường dẫn tương đối trong bộ nhớ ngoài của ứng dụng. Lưu rồi chọn Tải lại để áp dụng.",
+        "Chọn từng thư mục riêng biệt. Để trống nền, nhạc và soundfont để dùng bg, se và soundfonts trong dự án bài hát. Có thể chọn thư mục songs hoặc dự án chứa songs. Trên điện thoại, dùng đường dẫn tương đối trong bộ nhớ ngoài của ứng dụng. Nhấn Lưu để áp dụng.",
       reload: "Tải lại",
       automatic: "Tự động / Mặc định",
       no_files: "Không tìm thấy tệp được hỗ trợ.",
@@ -138,9 +182,24 @@ export default {
         "Chọn thư mục bài hát hoặc thư mục nội dung chứa thư mục con songs. Để trống để dùng thư mục songs mặc định. Các thư mục bg, se và soundfonts được tải từ dự án này. Lưu rồi chọn Tải lại để áp dụng. Trên điện thoại, dùng đường dẫn tương đối trong bộ nhớ ngoài của ứng dụng.",
       save: "Lưu",
       reset: "Dùng mặc định",
-      saved: "Đã lưu các thư mục. Chọn Tải lại để áp dụng.",
+      reset_confirm_title: 'Đặt lại "{target}"?',
+      reset_confirm_message:
+        "Xóa trường này và khôi phục về giá trị mặc định?",
+      reset_cancel: "Hủy",
+      reset_confirm: "Đặt lại",
+      saved: "Đã lưu và tải lại các thư mục.",
       path_error:
         "Không thể truy cập thư mục. Hãy kiểm tra đường dẫn và quyền truy cập.",
+      songs_host_api: "Đường dẫn Host API bài hát",
+      songs_host_api_placeholder:
+        "http://localhost:3000/api/v1/songs",
+      songs_host_api_hint:
+        "Nhập URL máy chủ Karaose hoặc endpoint /songs để lấy danh sách bài hát tải về trong mục Tải thêm bài hát.",
+      songs_host_ignore_ssl: "Bỏ qua lỗi chứng chỉ SSL",
+      songs_host_ignore_ssl_hint:
+        "Cho phép chứng chỉ HTTPS tự ký hoặc chưa xác minh khi tải danh sách hoặc tải bài hát từ máy chủ này (ứng dụng máy tính).",
+      songs_host_api_error:
+        "Nhập URL HTTP hoặc HTTPS hợp lệ cho đường dẫn Host API bài hát.",
     },
     lyrics: {
       countdown: "Đếm ngược",
