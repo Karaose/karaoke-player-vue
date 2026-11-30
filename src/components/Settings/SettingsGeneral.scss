@@ -3,6 +3,29 @@
 .settings-general {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 12px;
   overflow: hidden;
+
+  .setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .label {
+    font-size: 14px;
+    color: theme.$text-color;
+  }
+
+  .visual-choice {
+    min-width: 240px;
+  }
+
+  .setting-hint {
+    margin: 0;
+    font-size: 13px;
+    color: theme.$text-secondary-color;
+  }
+
 }

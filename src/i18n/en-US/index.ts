@@ -147,6 +147,12 @@ export default {
     general: {
       tab: "General",
       empty: "No settings available at the moment",
+      judgement_visual: "Judgement visual",
+      judgement_visual_1: "Visual 1 (Scrolling piano roll)",
+      judgement_visual_2: "Visual 2 (Full song overview)",
+      judgement_visual_3: "Visual 3 (Paged scan bar)",
+      judgement_visual_hint:
+        "Visual 1 scrolls the piano roll with synced lyrics along the bottom. Visual 2 displays the full-song overview. Visual 3 snaps to each phrase chunk and sweeps the scan bar across it.",
     },
     sounds: {
       tab: "Sounds",

@@ -149,6 +149,12 @@ export default {
     general: {
       tab: "Cài đặt chung",
       empty: "Không có cài đặt nào",
+      judgement_visual: "Kiểu hiển thị chấm điểm",
+      judgement_visual_1: "Kiểu 1 (Cuộn theo nhịp)",
+      judgement_visual_2: "Kiểu 2 (Toàn bài hát)",
+      judgement_visual_3: "Kiểu 3 (Quét từng đoạn)",
+      judgement_visual_hint:
+        "Kiểu 1 cuộn thanh cao độ cùng lời hát đồng bộ ở phía dưới. Kiểu 2 hiển thị tổng quan toàn bộ bài hát. Kiểu 3 cố định từng đoạn cao độ và cho thanh quét chạy qua trước khi chuyển đoạn kế tiếp.",
     },
     sounds: {
       tab: "Âm thanh",

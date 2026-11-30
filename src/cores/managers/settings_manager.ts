@@ -11,6 +11,7 @@ export type DirectoryKind =
   | "waiting"
   | "soundfonts";
 export type DirectoryPaths = Record<DirectoryKind, string>;
+export type JudgementVisual = "visual1" | "visual2" | "visual3";
 
 export class SettingsManager {
   private static _instance: SettingsManager;
@@ -50,6 +51,30 @@ export class SettingsManager {
 
   public setSettingsHomeMusic(value: boolean) {
     this.setSetting("settings.general.homeMusic", value);
+  }
+
+  public getJudgementVisual(): JudgementVisual {
+    const value = this.getSetting(
+      "settings.general.judgementVisual",
+    );
+
+    if (value === "visual2" || value === "visual3") {
+      return value;
+    }
+
+    return "visual1";
+  }
+
+  public setJudgementVisual(value: JudgementVisual) {
+    const normalized: JudgementVisual =
+      value === "visual2" || value === "visual3"
+        ? value
+        : "visual1";
+
+    this.setSetting(
+      "settings.general.judgementVisual",
+      normalized,
+    );
   }
 
   public setSettingsHomeMusicVolume(value: number) {
