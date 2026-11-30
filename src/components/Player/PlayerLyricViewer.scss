@@ -129,10 +129,16 @@
           color: #ffeb3b;
         }
 
+        .lyric-ruby {
+          ruby-position: over;
+          ruby-align: center;
+
+          rt {
+            font-size: 0.55em;
+            line-height: 1.1;
+          }
+        }
       }
-
     }
-
   }
-
 }

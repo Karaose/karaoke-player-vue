@@ -72,9 +72,9 @@ function resetTimeline() {
   bottomLine = [];
 }
 
-function drawLine(nodes: LyricNodeGroup, y: number) {
+function drawLine(nodes: LyricNodeGroup, y: number): number {
   if (!layer || !stage || nodes.length === 0) {
-    return;
+    return 0;
   }
 
   const group = new Konva.Group({ listening: false });
@@ -82,13 +82,28 @@ function drawLine(nodes: LyricNodeGroup, y: number) {
     55,
     Math.max(24, stage.width() * 0.045),
   );
+  const hasRuby = nodes.some((node) => Boolean(node.ru));
+  const rubyFontSize = Math.max(
+    12,
+    Math.round(fontSize * 0.42),
+  );
+  const rubyBand = hasRuby
+    ? Math.round(rubyFontSize * 1.25) + 2
+    : 0;
   let x = 15;
 
   for (const node of nodes) {
+    const hasWhitespaceSuffix = Boolean(
+      node.sf && /^\s+$/u.test(node.sf),
+    );
+    const displayText =
+      node.sf && !hasWhitespaceSuffix
+        ? `${node.t}${node.sf}`
+        : node.t;
     const text = new Konva.Text({
       x,
-      y: 2,
-      text: node.t,
+      y: rubyBand + 2,
+      text: displayText,
       fontSize,
       fontFamily,
       fontStyle: "bold",
@@ -98,19 +113,56 @@ function drawLine(nodes: LyricNodeGroup, y: number) {
       listening: false,
     });
 
+    const mainWidth = displayText === " " ? 10 : text.width();
+    let slotWidth = mainWidth;
+
+    if (node.ru) {
+      const rubyText = new Konva.Text({
+        x,
+        y: 2,
+        text: node.ru,
+        fontSize: rubyFontSize,
+        fontFamily,
+        fontStyle: "bold",
+        fill: unfilledColor,
+        lineHeight: 1.15,
+        wrap: "none",
+        listening: false,
+      });
+
+      const rubyWidth = rubyText.width();
+      slotWidth = Math.max(mainWidth, rubyWidth);
+      text.x(x + (slotWidth - mainWidth) / 2);
+      rubyText.x(x + (slotWidth - rubyWidth) / 2);
+
+      rubyText.fillLinearGradientStartPoint({ x: 0, y: 0 });
+      rubyText.fillLinearGradientEndPoint({
+        x: Math.max(1, rubyWidth),
+        y: 0,
+      });
+      group.add(rubyText);
+      renderedNodes.push({
+        text: rubyText,
+        node,
+        progress: -1,
+      });
+    }
+
     group.add(text);
-    const width = node.t === " " ? 10 : text.width();
     text.fillLinearGradientStartPoint({ x: 0, y: 0 });
     text.fillLinearGradientEndPoint({
-      x: Math.max(1, width),
+      x: Math.max(1, mainWidth),
       y: 0,
     });
     renderedNodes.push({ text, node, progress: -1 });
-    x += width + 1 + (node.sp ? fontSize * 0.3 : 0);
+    const trailingSpace = hasWhitespaceSuffix
+      ? fontSize * 0.3
+      : 0;
+    x += slotWidth + 1 + trailingSpace;
   }
 
   const width = x + 14;
-  const height = fontSize * 1.25 + 4;
+  const height = rubyBand + fontSize * 1.25 + 4;
   group.add(
     new Konva.Rect({
       width,
@@ -132,6 +184,7 @@ function drawLine(nodes: LyricNodeGroup, y: number) {
     y,
   });
   layer.add(group);
+  return height * scale;
 }
 
 function drawCaption(
@@ -188,12 +241,14 @@ function rebuildScene() {
   const lyricY = stage.height() * 0.7;
 
   if (!inCooldown) {
-    drawLine(topLine, lyricY);
-    const lineHeight =
+    const topHeight = drawLine(topLine, lyricY);
+    const defaultLineHeight =
       Math.min(55, Math.max(24, stage.width() * 0.045)) *
         1.25 +
       19;
-    drawLine(bottomLine, lyricY + lineHeight);
+    const lineGap =
+      topHeight > 0 ? topHeight + 15 : defaultLineHeight;
+    drawLine(bottomLine, lyricY + lineGap);
   } else {
     drawCaption(
       t("player.cooldown"),
@@ -242,7 +297,7 @@ function rebuildScene() {
     : [topLine, bottomLine]
         .map((line) =>
           line
-            .map((node) => node.t + (node.sp ? " " : ""))
+            .map((node) => node.t + (node.sf ?? ""))
             .join(""),
         )
         .filter(Boolean)

@@ -8,8 +8,8 @@ import { Directory } from "@capacitor/filesystem";
 import { Encoding } from "@capacitor/filesystem";
 
 export interface LyricNode {
-  /** Insert a space after this unit. */
-  sp?: boolean;
+  sf?: string;
+  ru?: string;
   t: string;
   s: number;
   e: number;

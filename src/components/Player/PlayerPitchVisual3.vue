@@ -633,7 +633,13 @@ function rebuildCanvas() {
             continue;
           }
 
-          const word = lyric.t;
+          const hasWhitespaceSuffix = Boolean(
+            lyric.sf && /^\s+$/u.test(lyric.sf),
+          );
+          const word =
+            lyric.sf && !hasWhitespaceSuffix
+              ? `${lyric.t}${lyric.sf}`
+              : lyric.t;
 
           if (!word) {
             continue;
@@ -642,7 +648,10 @@ function rebuildCanvas() {
           const wordWidth = context.measureText(word).width;
           const idealX = timeToX(lyric.s);
           const drawX = Math.max(idealX, lastRightX + 2);
-          lastRightX = drawX + wordWidth + (lyric.sp ? 3 : 0);
+          lastRightX =
+            drawX +
+            wordWidth +
+            (hasWhitespaceSuffix ? 4 : 0);
 
           if (drawX > width || drawX + wordWidth < KEY_WIDTH) {
             continue;

@@ -48,7 +48,10 @@
             class="lyric-word"
             :class="{ active: isWordActive(word) }"
           >
-            {{ word.t }}{{ word.sp ? "\u00a0" : "" }}
+            <ruby v-if="word.ru" class="lyric-ruby"
+              >{{ word.t }}<rt>{{ word.ru }}</rt></ruby
+            ><template v-else>{{ word.t }}</template
+            >{{ word.sf ?? "" }}
           </span>
         </div>
       </div>
@@ -71,7 +74,8 @@ import { LyricParser } from "src/cores/player/parsers/lyricParser";
 
 interface LyricWord {
   t: string;
-  sp?: boolean;
+  sf?: string;
+  ru?: string;
   s: number;
   e: number;
 }

@@ -15,6 +15,8 @@ export interface ISong {
 }
 
 export type LyricNode = {
+  sf?: string;
+  ru?: string;
   t: string;
   s: number;
   e: number;
