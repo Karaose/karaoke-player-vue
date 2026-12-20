@@ -24,7 +24,14 @@ export class Player {
   public songs: Song[];
   public queueSongs: Song[];
   public playingSong: Song | null = null;
+  private selectedTranslationLang: string | null = null;
+  private pendingTranslationResolve:
+    | ((lang: string | null) => void)
+    | null = null;
+  private playRequestId: number = 0;
+  private muted: boolean = false;
   private audioContext: AudioContext | null = null;
+  private synthGain: GainNode | null = null;
   private synth: Synthetizer | null = null;
   private currentProcessor: IKaraokePlayerProcessor | null =
     null;
@@ -156,6 +163,20 @@ export class Player {
             song.setArtist(songJson.artist);
             song.setSongPath(songJson?.song_path);
             song.setLyricPath(songJson?.lyric_path);
+            const rawTranslation = songJson?.translation;
+            if (
+              rawTranslation &&
+              typeof rawTranslation === "object" &&
+              !Array.isArray(rawTranslation)
+            ) {
+              song.setTranslationPaths(
+                rawTranslation as Record<string, string>,
+              );
+            } else if (typeof rawTranslation === "string") {
+              song.setTranslationPaths({
+                en: rawTranslation,
+              });
+            }
             song.setBgPath(songJson?.bg_path);
             song.setJudgementPath(songJson?.judgement_path);
             song.setSongType(
@@ -244,8 +265,11 @@ export class Player {
       await this.audioContext.audioWorklet.addModule(
         "worklet_processor.min.js",
       );
+      this.synthGain = this.audioContext.createGain();
+      this.synthGain.gain.value = this.muted ? 0 : 1;
+      this.synthGain.connect(this.audioContext.destination);
       this.synth = new Synthetizer(
-        this.audioContext.destination,
+        this.synthGain as unknown as AudioDestinationNode,
         sfontBuffer,
       );
     } catch (error) {
@@ -308,9 +332,62 @@ export class Player {
     if (song) this.addSongToQueue(song, true);
   }
 
+  public getSelectedTranslationLang(): string | null {
+    return this.selectedTranslationLang;
+  }
+
+  private resolvePendingTranslation(
+    lang: string | null,
+  ): void {
+    if (this.pendingTranslationResolve) {
+      const resolve = this.pendingTranslationResolve;
+      this.pendingTranslationResolve = null;
+      resolve(lang);
+    }
+  }
+
   public async playSong(song: Song) {
     if (!song) {
       return;
+    }
+
+    const requestId = ++this.playRequestId;
+    this.resolvePendingTranslation(null);
+
+    const translationEntries = Object.entries(
+      song.getTranslationPaths() ?? {},
+    ).filter(
+      ([, filePath]) =>
+        typeof filePath === "string" &&
+        filePath.trim().length > 0,
+    );
+
+    if (translationEntries.length > 1) {
+      const chosenLang = await new Promise<string | null>(
+        (resolve) => {
+          this.pendingTranslationResolve = resolve;
+          globalEvent.emit("player_translation_select", {
+            song,
+            languages: translationEntries.map(
+              ([lang]) => lang,
+            ),
+            resolve: (lang: string | null) => {
+              this.resolvePendingTranslation(lang);
+            },
+          });
+        },
+      );
+
+      if (requestId !== this.playRequestId) {
+        return;
+      }
+
+      this.selectedTranslationLang = chosenLang;
+    } else if (translationEntries.length === 1) {
+      this.selectedTranslationLang =
+        translationEntries[0]?.[0] ?? null;
+    } else {
+      this.selectedTranslationLang = null;
     }
 
     AudioManager.instance().stopWaitingMusic();
@@ -351,6 +428,7 @@ export class Player {
           : new KaraokePlayerAudioProcessor();
 
       await this.currentProcessor?.processSong(song);
+      this.currentProcessor?.setMuted(this.muted);
       this.currentProcessor?.start();
       globalEvent.emit("player_song_played", {
         song,
@@ -457,6 +535,41 @@ export class Player {
   public togglePause(): void {
     this.setPaused(!this.isPaused());
   }
+
+  public isMuted(): boolean {
+    return this.muted;
+  }
+
+  public setSynthMuted(muted: boolean): void {
+    if (this.audioContext && this.synthGain) {
+      this.synthGain.gain.setTargetAtTime(
+        muted ? 0 : 1,
+        this.audioContext.currentTime,
+        0.015,
+      );
+    }
+  }
+
+  public setMuted(muted: boolean): void {
+    if (!this.playingSong || !this.currentProcessor?.isRunning()) {
+      return;
+    }
+
+    if (this.muted === muted) {
+      return;
+    }
+
+    this.muted = muted;
+    this.currentProcessor.setMuted(muted);
+    globalEvent.emit("player_song_mute_changed", {
+      muted: this.muted,
+    });
+  }
+
+  public toggleMute(): void {
+    this.setMuted(!this.muted);
+  }
+
   public getSynth() {
     return this.synth;
   }
@@ -483,12 +596,19 @@ export class Player {
   }
 
   public cleanup() {
+    this.playRequestId++;
+    this.resolvePendingTranslation(null);
+    this.selectedTranslationLang = null;
+    this.muted = false;
+    this.setSynthMuted(false);
     this.playingSong = null;
     this.currentProcessor?.cleanup();
     this.currentProcessor = null;
     this.queueSongs = [];
     this.songs = [];
     this.lyricFrames = [];
+    this.synthGain?.disconnect();
+    this.synthGain = null;
     this.synth = null;
     this.totalSongs = 0;
     this.audioContext = null;

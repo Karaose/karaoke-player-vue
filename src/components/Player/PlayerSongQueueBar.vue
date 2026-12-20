@@ -29,42 +29,68 @@
           </div>
         </div>
       </div>
-      <div class="meta-container">
-        <div class="current-song">
-          <p v-if="playingSong">
-            {{ $t("player.current_song") }}
-            <q-icon
-              class="microphone-status"
-              :name="microphoneActive ? 'mic' : 'mic_off'"
-              role="img"
-              :aria-label="
-                $t(
-                  microphoneActive
-                    ? 'player.microphone_active'
-                    : 'player.microphone_inactive',
-                )
-              "
-              :title="
-                $t(
-                  microphoneActive
-                    ? 'player.microphone_active'
-                    : 'player.microphone_inactive',
-                )
-              "
-            />: {{ playingSong.getTitle() }} ({{
-              formatTime(currentTime)
-            }}
-            /
-            {{ formatTime(midiPlayer.getDuration() || 0) }})
+      <div class="meta-row">
+        <div class="meta-container">
+          <div class="current-song">
+            <p v-if="playingSong">
+              {{ $t("player.current_song") }}
+              <q-icon
+                class="microphone-status"
+                :name="
+                  microphoneActive ? 'mic' : 'mic_off'
+                "
+                role="img"
+                :aria-label="
+                  $t(
+                    microphoneActive
+                      ? 'player.microphone_active'
+                      : 'player.microphone_inactive',
+                  )
+                "
+                :title="
+                  $t(
+                    microphoneActive
+                      ? 'player.microphone_active'
+                      : 'player.microphone_inactive',
+                  )
+                "
+              />: {{ playingSong.getTitle() }} ({{
+                formatTime(currentTime)
+              }}
+              /
+              {{ formatTime(midiPlayer.getDuration() || 0) }})
+            </p>
+            <p v-else>None</p>
+          </div>
+          <p
+            v-if="speed > 1"
+            class="speed"
+          >
+            {{ speed }}x
           </p>
-          <p v-else>None</p>
+          <p
+            v-if="playingSong && muted"
+            class="muted-badge"
+            role="status"
+          >
+            <q-icon name="volume_off" />
+            {{ $t("player.muted") }}
+          </p>
         </div>
-        <p
-          v-if="speed > 1"
-          class="speed"
+        <div
+          v-if="currentTranslation"
+          class="translation-container"
         >
-          {{ speed }}x
-        </p>
+          <span
+            v-if="translationLang"
+            class="translation-badge"
+          >
+            {{ translationLang }}
+          </span>
+          <span class="translation-text">
+            {{ currentTranslation }}
+          </span>
+        </div>
       </div>
       <div
         id="player-song-selection"
@@ -75,8 +101,14 @@
 </template>
 
 <script>
-import { ref, onMounted, onUnmounted } from "vue";
+import {
+  computed,
+  ref,
+  onMounted,
+  onUnmounted,
+} from "vue";
 import { Player } from "src/cores/player/init";
+import { TranslationParser } from "src/cores/player/parsers/translationParser";
 import "./PlayerSongQueueBar.scss";
 import globalEvent from "src/cores/global_events";
 
@@ -89,10 +121,58 @@ export default {
   setup() {
     const playingSong = ref(null);
     const songs = ref([]);
+    const translations = ref([]);
+    const translationLang = ref("");
     const currentTime = ref(0);
     const speed = ref(1);
+    const muted = ref(false);
     const animationRef = ref(null);
     const midiPlayer = Player.instance();
+    let translationLoadToken = 0;
+
+    const currentTranslation = computed(() => {
+      if (translations.value.length === 0) {
+        return "";
+      }
+
+      const active = translations.value.find(
+        (item) =>
+          currentTime.value >= item.s &&
+          currentTime.value <= item.e,
+      );
+
+      return active ? active.t : "";
+    });
+
+    const loadTranslations = async (song) => {
+      const token = ++translationLoadToken;
+
+      if (!song) {
+        translations.value = [];
+        translationLang.value = "";
+        return;
+      }
+
+      const selectedLang =
+        midiPlayer.getSelectedTranslationLang();
+
+      if (!selectedLang) {
+        translations.value = [];
+        translationLang.value = "";
+        return;
+      }
+
+      const track =
+        await TranslationParser.getTranslationTrackFromSong(
+          song,
+          selectedLang,
+        );
+
+      if (token === translationLoadToken) {
+        translations.value = track ? track.lines : [];
+        translationLang.value = track ? track.lang : "";
+      }
+    };
 
     // Format seconds to MM:ss
 
@@ -131,15 +211,23 @@ export default {
     const onSongPlay = (event) => {
       playingSong.value = event.song;
       songs.value = event.queueSongs;
+      void loadTranslations(event.song);
     };
 
     const onSpeedChanged = (event) => {
       speed.value = event.speed;
     };
 
+    const onMuteChanged = (event) => {
+      muted.value = event.muted;
+    };
+
     const onSongStopped = (event) => {
       playingSong.value = null;
       songs.value = event.queueSongs || [];
+      translationLoadToken++;
+      translations.value = [];
+      translationLang.value = "";
     };
 
     onMounted(() => {
@@ -152,10 +240,17 @@ export default {
         "player_song_speed_changed",
         onSpeedChanged,
       );
+      globalEvent.on(
+        "player_song_mute_changed",
+        onMuteChanged,
+      );
+
+      muted.value = Boolean(midiPlayer?.isMuted());
 
       const currentSong = midiPlayer?.getPlayingSong();
       if (currentSong) {
         playingSong.value = currentSong;
+        void loadTranslations(currentSong);
       }
 
       animationRef.value =
@@ -172,6 +267,10 @@ export default {
         "player_song_speed_changed",
         onSpeedChanged,
       );
+      globalEvent.off(
+        "player_song_mute_changed",
+        onMuteChanged,
+      );
 
       if (animationRef.value) {
         cancelAnimationFrame(animationRef.value);
@@ -179,13 +278,19 @@ export default {
 
       playingSong.value = null;
       songs.value = [];
+      translationLoadToken++;
+      translations.value = [];
+      translationLang.value = "";
     });
 
     return {
       playingSong,
       songs,
+      currentTranslation,
+      translationLang,
       currentTime,
       speed,
+      muted,
       formatTime,
       midiPlayer,
     };

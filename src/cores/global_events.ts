@@ -11,6 +11,13 @@ interface AppEvents {
   };
 
   player_toggle_judgement: { show: boolean };
+  player_toggle_judgement_cue: { enabled: boolean };
+
+  player_translation_select: {
+    song: Song;
+    languages: string[];
+    resolve: (lang: string | null) => void;
+  };
 
   player_song_stopped: {
     song: Song | null;
@@ -22,6 +29,7 @@ interface AppEvents {
   };
   player_song_speed_changed: { speed: number };
   player_song_pause_changed: { paused: boolean };
+  player_song_mute_changed: { muted: boolean };
 
   song_queue_added: {
     song: Song;

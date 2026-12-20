@@ -10,6 +10,7 @@ export class KaraokePlayerAudioProcessor implements IKaraokePlayerProcessor {
   private rejectLoad: ((error: Error) => void) | null = null;
   private isPlaying = false;
   private isPaused = false;
+  private muted = false;
   private speed = 1;
 
   async processSong(song: Song): Promise<Song> {
@@ -41,7 +42,11 @@ export class KaraokePlayerAudioProcessor implements IKaraokePlayerProcessor {
             this.stop(true);
           },
           onend: () => this.stop(false),
-          onplay: () => { this.isPlaying = true; this.isPaused = false; },
+          onplay: () => {
+            this.isPlaying = true;
+            this.isPaused = false;
+            this.howl?.mute(this.muted);
+          },
         });
         this.howl.load();
       });
@@ -102,6 +107,7 @@ export class KaraokePlayerAudioProcessor implements IKaraokePlayerProcessor {
     // Unloading a replaced song must not emit an end event and advance the queue.
     this.isPlaying = false;
     this.isPaused = false;
+    this.muted = false;
     this.howl?.unload();
     this.howl = null;
 
@@ -114,4 +120,10 @@ export class KaraokePlayerAudioProcessor implements IKaraokePlayerProcessor {
 
   isRunning(): boolean { return this.isPlaying; }
   isPausedState(): boolean { return this.isPaused; }
+  isMuted(): boolean { return this.muted; }
+
+  setMuted(muted: boolean): void {
+    this.muted = muted;
+    this.howl?.mute(muted);
+  }
 }

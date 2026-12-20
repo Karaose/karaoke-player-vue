@@ -23,6 +23,7 @@ export class KaraokePlayerMidiProcessor implements IKaraokePlayerProcessor {
   private animationFrameId: number | null = null;
   private isPlaying = false;
   private isPaused = false;
+  private muted = false;
   private speed = 1.0;
   private sequencer: Sequencer | null = null;
 
@@ -280,9 +281,19 @@ export class KaraokePlayerMidiProcessor implements IKaraokePlayerProcessor {
 
   public cleanup() {
     this.stop();
+    this.muted = false;
     this.events = [];
     this.song = null;
     this.totalTime = 0;
     this.sequencer = null;
+  }
+
+  public isMuted(): boolean {
+    return this.muted;
+  }
+
+  public setMuted(muted: boolean): void {
+    this.muted = muted;
+    Player.instance().setSynthMuted(muted);
   }
 }

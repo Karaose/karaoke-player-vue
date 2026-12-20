@@ -13,4 +13,6 @@ export interface IKaraokePlayerProcessor {
   cleanup(): void;
   isRunning(): boolean;
   isPausedState(): boolean;
+  isMuted(): boolean;
+  setMuted(muted: boolean): void;
 }

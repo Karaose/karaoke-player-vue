@@ -43,6 +43,7 @@ import {
 import type { Song } from "src/cores/player/obj/song";
 import globalEvent from "src/cores/global_events";
 import { Player } from "src/cores/player/init";
+import { JudgementCuePlayer } from "src/cores/player/judgementCue";
 import { PitchDetectorCore } from "src/cores/pitch_detector/init";
 import {
   SettingsManager,
@@ -61,6 +62,10 @@ const MAX_NOTE = 95; // B6
 const MIC_DELAY = 1;
 
 const player = Player.instance();
+const cuePlayer = new JudgementCuePlayer(
+  () => player.getCurrentTime(),
+  () => player.isPaused(),
+);
 
 const showJudgement = ref(false);
 const completion = ref(0);
@@ -146,6 +151,7 @@ function clearJudgements() {
   totalDuration.value = 0;
   detectedNote.value = null;
   dataVersion.value++;
+  cuePlayer.setNotes([]);
   pitchDetector.stopDetection();
 }
 
@@ -199,6 +205,7 @@ async function loadJudgements(song: Song | null) {
     completion.value = 0;
     player.setScore(0);
     dataVersion.value++;
+    cuePlayer.setNotes(judgements.value);
 
     if (judgements.value.length > 0) {
       await pitchDetector.startDetection();
@@ -218,19 +225,33 @@ const onToggle = (event: { show: boolean }) => {
   showJudgement.value = event.show;
 };
 
+const onToggleCue = (event: { enabled: boolean }) => {
+  cuePlayer.setVolume(200);
+  cuePlayer.setEnabled(event.enabled);
+};
+
 onMounted(() => {
   alive = true;
   globalEvent.on("player_song_played", onSongPlayed);
   globalEvent.on("player_song_stopped", clearJudgements);
   globalEvent.on("player_toggle_judgement", onToggle);
+  globalEvent.on(
+    "player_toggle_judgement_cue",
+    onToggleCue,
+  );
   void loadJudgements(player.getPlayingSong());
 });
 
 onBeforeUnmount(() => {
   alive = false;
   clearJudgements();
+  cuePlayer.dispose();
   globalEvent.off("player_song_played", onSongPlayed);
   globalEvent.off("player_song_stopped", clearJudgements);
   globalEvent.off("player_toggle_judgement", onToggle);
+  globalEvent.off(
+    "player_toggle_judgement_cue",
+    onToggleCue,
+  );
 });
 </script>

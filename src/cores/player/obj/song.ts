@@ -9,6 +9,7 @@ export interface ISong {
   songPath: string;
   bgPath?: string | undefined;
   lyricPath?: string | undefined;
+  translationPaths?: Record<string, string> | undefined;
   judgementPath?: string | undefined;
   fileBuffer?: ArrayBuffer | undefined;
   songType: SongType;
@@ -41,6 +42,9 @@ export class Song implements ISong {
   private _songPath: string;
   private _bgPath?: string | undefined;
   private _lyricPath?: string | undefined;
+  private _translationPaths?:
+    | Record<string, string>
+    | undefined;
   private _judgementPath?: string | undefined;
   private _fileBuffer?: ArrayBuffer | undefined;
   private _songType: SongType;
@@ -56,6 +60,7 @@ export class Song implements ISong {
     this._songPath = init?.songPath ?? "";
     this._bgPath = init?.bgPath ?? "";
     this._lyricPath = init?.lyricPath;
+    this._translationPaths = init?.translationPaths;
     this._judgementPath = init?.judgementPath;
     this._fileBuffer = init?.fileBuffer;
     this._songType = init?.songType ?? SongType.NONE;
@@ -136,8 +141,22 @@ export class Song implements ISong {
   getLyricPath(): string | undefined {
     return this._lyricPath;
   }
+
   setLyricPath(value: string | undefined): this {
     this._lyricPath = value;
+    return this;
+  }
+
+  getTranslationPaths():
+    | Record<string, string>
+    | undefined {
+    return this._translationPaths;
+  }
+
+  setTranslationPaths(
+    value: Record<string, string> | undefined,
+  ): this {
+    this._translationPaths = value;
     return this;
   }
 
@@ -180,6 +199,7 @@ export class Song implements ISong {
       lyricist: this._lyricist,
       songPath: this._songPath,
       lyricPath: this._lyricPath,
+      translationPaths: this._translationPaths,
       judgementPath: this._judgementPath,
       songType: this._songType,
     };

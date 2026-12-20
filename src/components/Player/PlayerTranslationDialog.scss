@@ -1,0 +1,92 @@
+@use "src/scss/common" as theme;
+
+.translation-dialog {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(theme.$black-color, 0.5373);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+
+  .translation-dialog-content {
+    background-color: #161616;
+    border: 2px solid theme.$white-color;
+    padding: 24px 28px;
+    border-radius: 10px;
+    text-align: center;
+    max-width: min(90vw, 560px);
+  }
+
+  .subtitle {
+    color: theme.$white-color;
+    font-size: 22px;
+    font-weight: 600;
+    margin: 0 0 8px;
+  }
+
+  .song-name {
+    color: theme.$text-secondary-color;
+    font-size: 16px;
+    margin: 0 0 20px;
+  }
+
+  .translation-dialog-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .btn-option {
+    background-color: theme.$white-color;
+    color: theme.$black-color;
+    border: none;
+    padding: 8px 18px;
+    cursor: pointer;
+    border-radius: 6px;
+    font-size: 17px;
+    font-weight: 600;
+    text-transform: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    &:hover {
+      background-color: #e0e0e0;
+    }
+
+  }
+
+  .lang-badge {
+    background-color: theme.$primary-color;
+    color: theme.$black-color;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+    line-height: 1.2;
+  }
+
+  .btn-none {
+    background-color: theme.$surface-raised-color;
+    color: theme.$white-color;
+    border: 1px solid theme.$border-color;
+
+    &:hover {
+      background-color: theme.$surface-hover-color;
+    }
+
+  }
+
+}
+
+.translation-dialog .btn-option:focus-visible {
+  outline: 3px solid theme.$primary-color;
+  outline-offset: 3px;
+  background-color: theme.$primary-color;
+  color: theme.$black-color;
+}

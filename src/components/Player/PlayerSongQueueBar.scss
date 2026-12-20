@@ -40,6 +40,45 @@
     color: #fff200;
   }
 
+  .meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 16px;
+    width: 100%;
+  }
+
+  .translation-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .translation-badge {
+    background-color: theme.$primary-color;
+    color: theme.$black-color;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+    line-height: 1.2;
+    flex-shrink: 0;
+  }
+
+  .translation-text {
+    color: theme.$white-color;
+    font-size: 20px;
+    font-weight: 600;
+    text-align: left;
+    text-shadow: 0 2px 6px rgba(theme.$black-color, 0.85);
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   .meta-container {
     box-sizing: border-box;
     background-color: theme.$white-color;
@@ -49,6 +88,7 @@
     border-top-left-radius: 0px;
     border-top-right-radius: 0px;
     display: inline-flex;
+    flex-shrink: 0;
     gap: 10px;
 
     .speed {
@@ -60,6 +100,18 @@
       display: flex;
       align-items: center;
       justify-content: center;
+    }
+
+    .muted-badge {
+      color: theme.$white-color;
+      background-color: theme.$negative-color;
+      padding: 0 10px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
 
     .current-song {

@@ -29,7 +29,8 @@
                 showExitDialog ||
                 showSongFinder ||
                 showLyricViewer ||
-                showScoreView
+                showScoreView ||
+                showTranslationDialog
               "
             />
           </div>
@@ -61,13 +62,20 @@
         @confirm="handleConfirm"
         @cancel="closeExitDialog"
       />
+      <PlayerTranslationDialog
+        v-if="showTranslationDialog"
+        :song-title="translationPromptTitle"
+        :languages="translationPromptLanguages"
+        @select="handleTranslationSelect"
+      />
       <footer
         v-if="
           showKeyboardHints &&
           !showExitDialog &&
           !showSongFinder &&
           !showLyricViewer &&
-          !showScoreView
+          !showScoreView &&
+          !showTranslationDialog
         "
         class="player-keyboard-hints"
         :aria-label="$t('player.shortcuts.controls')"
@@ -107,6 +115,20 @@
           :label="$t('player.shortcuts.judgement')"
         />
         <KeyboardLabel
+          key-label="S"
+          :label="$t('player.shortcuts.piano_cue')"
+        />
+        <KeyboardLabel
+          key-label="M"
+          :label="
+            $t(
+              muted
+                ? 'player.shortcuts.unmute'
+                : 'player.shortcuts.mute',
+            )
+          "
+        />
+        <KeyboardLabel
           key-label="Esc"
           :label="$t('player.shortcuts.exit')"
         />
@@ -132,6 +154,7 @@ import globalEvent from "src/cores/global_events";
 import { AudioManager } from "src/cores/managers/audio_manager";
 import PlayerPitchDetector from "./PlayerPitchDetector.vue";
 import PlayerScoreView from "./PlayerScoreView.vue";
+import PlayerTranslationDialog from "./PlayerTranslationDialog.vue";
 import { Song } from "src/cores/player/obj/song";
 import KeyboardLabel from "src/commons/KeyboardLabel.vue";
 import FpsCounter from "src/commons/FpsCounter.vue";
@@ -156,15 +179,21 @@ export default {
     PlayerLoading,
     PlayerPitchDetector,
     PlayerScoreView,
+    PlayerTranslationDialog,
     ConfirmExit,
   },
 
   setup() {
     const router = useRouter();
     const paused = ref(false);
+    const muted = ref(false);
 
     const onPauseChanged = (event: { paused: boolean }) => {
       paused.value = event.paused;
+    };
+
+    const onMuteChanged = (event: { muted: boolean }) => {
+      muted.value = event.muted;
     };
 
     const resetPause = () => {
@@ -182,8 +211,43 @@ export default {
     const showSongFinder = ref(false);
     const showLyricViewer = ref<boolean>(false);
     const showJudgement = ref(false);
+    const showJudgementCue = ref(false);
     const showScoreView = ref(false);
     const currentScore = ref(0);
+    const showTranslationDialog = ref(false);
+    const translationPromptTitle = ref("");
+    const translationPromptLanguages = ref<string[]>([]);
+    let translationPromptResolve:
+      | ((lang: string | null) => void)
+      | null = null;
+
+    const handleTranslationSelectRequest = (event: {
+      song: Song;
+      languages: string[];
+      resolve: (lang: string | null) => void;
+    }) => {
+      translationPromptTitle.value =
+        event.song.getTitle() || "";
+      translationPromptLanguages.value = [
+        ...event.languages,
+      ];
+      translationPromptResolve = event.resolve;
+      showTranslationDialog.value = true;
+    };
+
+    const handleTranslationSelect = (
+      lang: string | null,
+    ) => {
+      showTranslationDialog.value = false;
+      translationPromptTitle.value = "";
+      translationPromptLanguages.value = [];
+
+      if (translationPromptResolve) {
+        const resolve = translationPromptResolve;
+        translationPromptResolve = null;
+        resolve(lang);
+      }
+    };
 
     const showKeyboardHints = ref(false);
     let hintsTimeout: number | undefined;
@@ -286,7 +350,8 @@ export default {
         !mediaKey &&
         (showExitDialog.value ||
           showSongFinder.value ||
-          showLyricViewer.value)
+          showLyricViewer.value ||
+          showTranslationDialog.value)
       ) {
         return;
       }
@@ -331,6 +396,31 @@ export default {
         globalEvent.emit("player_toggle_judgement", {
           show: showJudgement.value,
         });
+      } else if (e.key === "s" || e.key === "S") {
+        if (
+          e.repeat ||
+          e.ctrlKey ||
+          e.altKey ||
+          e.metaKey
+        ) {
+          return;
+        }
+
+        showJudgementCue.value = !showJudgementCue.value;
+        globalEvent.emit("player_toggle_judgement_cue", {
+          enabled: showJudgementCue.value,
+        });
+      } else if (e.key === "m" || e.key === "M") {
+        if (
+          e.repeat ||
+          e.ctrlKey ||
+          e.altKey ||
+          e.metaKey
+        ) {
+          return;
+        }
+
+        Player.instance().toggleMute();
       }
     };
 
@@ -339,6 +429,11 @@ export default {
         "player_song_pause_changed",
         onPauseChanged,
       );
+      globalEvent.on(
+        "player_song_mute_changed",
+        onMuteChanged,
+      );
+      muted.value = Player.instance().isMuted();
       globalEvent.on("player_song_played", resetPause);
       globalEvent.on("player_song_stopped", resetPause);
       if (
@@ -352,6 +447,8 @@ export default {
           }
           if (showExitDialog.value) {
             closeExitDialog();
+          } else if (showTranslationDialog.value) {
+            handleTranslationSelect(null);
           } else if (showSongFinder.value) {
             closeSongFinder();
           } else if (showLyricViewer.value) {
@@ -380,6 +477,10 @@ export default {
         "player_song_stopped",
         handleSongStopped,
       );
+      globalEvent.on(
+        "player_translation_select",
+        handleTranslationSelectRequest,
+      );
 
       requestAnimationFrame(() => {
         if (!alive) {
@@ -407,6 +508,10 @@ export default {
         "player_song_pause_changed",
         onPauseChanged,
       );
+      globalEvent.off(
+        "player_song_mute_changed",
+        onMuteChanged,
+      );
       globalEvent.off("player_song_played", resetPause);
       globalEvent.off("player_song_stopped", resetPause);
       alive = false;
@@ -424,6 +529,11 @@ export default {
         "player_song_stopped",
         handleSongStopped,
       );
+      globalEvent.off(
+        "player_translation_select",
+        handleTranslationSelectRequest,
+      );
+      handleTranslationSelect(null);
       if (scoreTimeout) {
         clearTimeout(scoreTimeout);
       }
@@ -433,6 +543,7 @@ export default {
 
     return {
       paused,
+      muted,
       microphoneActive,
       showKeyboardHints,
       showLoading,
@@ -441,6 +552,10 @@ export default {
       showLyricViewer,
       showScoreView,
       currentScore,
+      showTranslationDialog,
+      translationPromptTitle,
+      translationPromptLanguages,
+      handleTranslationSelect,
       closeLyricViewer,
       openExitDialog,
       closeExitDialog,
