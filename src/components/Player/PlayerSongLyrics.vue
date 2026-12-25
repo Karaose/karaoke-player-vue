@@ -96,10 +96,18 @@ function drawLine(nodes: LyricNodeGroup, y: number): number {
     const hasWhitespaceSuffix = Boolean(
       node.sf && /^\s+$/u.test(node.sf),
     );
-    const displayText =
-      node.sf && !hasWhitespaceSuffix
-        ? `${node.t}${node.sf}`
-        : node.t;
+    const hasWhitespacePrefix = Boolean(
+      node.pf && /^\s+$/u.test(node.pf),
+    );
+    const prefix =
+      node.pf && !hasWhitespacePrefix ? node.pf : "";
+    const suffix =
+      node.sf && !hasWhitespaceSuffix ? node.sf : "";
+    if (hasWhitespacePrefix) {
+      x += 4;
+    }
+
+    const displayText = `${prefix}${node.t}${suffix}`;
     const text = new Konva.Text({
       x,
       y: rubyBand + 2,
@@ -297,7 +305,7 @@ function rebuildScene() {
     : [topLine, bottomLine]
         .map((line) =>
           line
-            .map((node) => node.t + (node.sf ?? ""))
+            .map((node) => (node.pf ?? "") + node.t + (node.sf ?? ""))
             .join(""),
         )
         .filter(Boolean)

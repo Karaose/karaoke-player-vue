@@ -8,6 +8,7 @@ import { Directory } from "@capacitor/filesystem";
 import { Encoding } from "@capacitor/filesystem";
 
 export interface LyricNode {
+  pf?: string;
   sf?: string;
   ru?: string;
   t: string;

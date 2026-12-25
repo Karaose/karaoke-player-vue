@@ -636,10 +636,14 @@ function rebuildCanvas() {
           const hasWhitespaceSuffix = Boolean(
             lyric.sf && /^\s+$/u.test(lyric.sf),
           );
-          const word =
-            lyric.sf && !hasWhitespaceSuffix
-              ? `${lyric.t}${lyric.sf}`
-              : lyric.t;
+          const hasWhitespacePrefix = Boolean(
+            lyric.pf && /^\s+$/u.test(lyric.pf),
+          );
+          const prefix =
+            lyric.pf && !hasWhitespacePrefix ? lyric.pf : "";
+          const suffix =
+            lyric.sf && !hasWhitespaceSuffix ? lyric.sf : "";
+          const word = `${prefix}${lyric.t}${suffix}`;
 
           if (!word) {
             continue;

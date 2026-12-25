@@ -31,7 +31,7 @@ export default {
     search_timeout:
       "Tìm kiếm quá thời gian chờ. Vui lòng thử lại.",
     results: "Kết quả karaoke trên YouTube",
-    results_for: "Kết quả karaoke cho “{query}”",
+    results_for: "Kết quả karaoke cho "{query}"",
     play_video: "Phát {title}",
     opening: "Đang mở video YouTube...",
     no_results: "Không tìm thấy video karaoke",
