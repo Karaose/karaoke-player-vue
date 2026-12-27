@@ -155,6 +155,12 @@ export default {
       judgement_visual_3: "Kiểu 3 (Quét từng đoạn)",
       judgement_visual_hint:
         "Kiểu 1 cuộn thanh cao độ cùng lời hát đồng bộ ở phía dưới. Kiểu 2 hiển thị tổng quan toàn bộ bài hát. Kiểu 3 cố định từng đoạn cao độ và cho thanh quét chạy qua trước khi chuyển đoạn kế tiếp.",
+      hide_empty_queue: "Ẩn hàng chờ khi trống",
+      hide_empty_queue_hint:
+        "Tự động ẩn danh sách hàng chờ khi không có bài hát nào đang đợi.",
+      show_fps: "Hiện bộ đếm FPS",
+      show_fps_hint:
+        "Hiển thị số khung hình mỗi giây (FPS) theo thời gian thực.",
     },
     sounds: {
       tab: "Âm thanh",

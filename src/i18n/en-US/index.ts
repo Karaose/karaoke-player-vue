@@ -153,6 +153,12 @@ export default {
       judgement_visual_3: "Visual 3 (Paged scan bar)",
       judgement_visual_hint:
         "Visual 1 scrolls the piano roll with synced lyrics along the bottom. Visual 2 displays the full-song overview. Visual 3 snaps to each phrase chunk and sweeps the scan bar across it.",
+      hide_empty_queue: "Hide queue when empty",
+      hide_empty_queue_hint:
+        "Automatically hides the song queue list when no songs are waiting in the queue.",
+      show_fps: "Show FPS counter",
+      show_fps_hint:
+        "Displays the real-time frames-per-second counter overlay.",
     },
     sounds: {
       tab: "Sounds",

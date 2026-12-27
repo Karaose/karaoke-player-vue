@@ -20,6 +20,32 @@
     <p class="setting-hint">
       {{ t("settings.general.judgement_visual_hint") }}
     </p>
+    <div class="setting-row">
+      <label class="label">{{
+        t("settings.general.hide_empty_queue")
+      }}</label>
+      <SettingsOnOff
+        v-model="hideEmptyQueue"
+        :label="t('settings.general.hide_empty_queue')"
+        @update:model-value="updateHideEmptyQueue"
+      />
+    </div>
+    <p class="setting-hint">
+      {{ t("settings.general.hide_empty_queue_hint") }}
+    </p>
+    <div class="setting-row">
+      <label class="label">{{
+        t("settings.general.show_fps")
+      }}</label>
+      <SettingsOnOff
+        v-model="showFps"
+        :label="t('settings.general.show_fps')"
+        @update:model-value="updateShowFps"
+      />
+    </div>
+    <p class="setting-hint">
+      {{ t("settings.general.show_fps_hint") }}
+    </p>
   </div>
 </template>
 
@@ -30,13 +56,19 @@ import {
   SettingsManager,
   type JudgementVisual,
 } from "src/cores/managers/settings_manager";
+import globalEvent from "src/cores/global_events";
 import SettingsSelect from "./SettingsSelect.vue";
+import SettingsOnOff from "./SettingsOnOff.vue";
 
 const { t } = useI18n();
 const settings = SettingsManager.instance();
 const judgementVisual = ref<JudgementVisual>(
   settings.getJudgementVisual(),
 );
+const hideEmptyQueue = ref<boolean>(
+  settings.getHideEmptyQueue(),
+);
+const showFps = ref<boolean>(settings.getShowFps());
 
 const visualOptions = computed(() => {
   return [
@@ -57,6 +89,20 @@ const visualOptions = computed(() => {
 
 function updateJudgementVisual(value: JudgementVisual) {
   settings.setJudgementVisual(value);
+}
+
+function updateHideEmptyQueue(value: boolean) {
+  settings.setHideEmptyQueue(value);
+  globalEvent.emit("player_hide_empty_queue_changed", {
+    enabled: Boolean(value),
+  });
+}
+
+function updateShowFps(value: boolean) {
+  settings.setShowFps(value);
+  globalEvent.emit("player_show_fps_changed", {
+    enabled: Boolean(value),
+  });
 }
 </script>
 

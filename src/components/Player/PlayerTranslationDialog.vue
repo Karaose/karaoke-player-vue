@@ -22,6 +22,12 @@
         </p>
         <div class="translation-dialog-buttons">
           <button
+            class="btn-option btn-none"
+            @click="emit('select', null)"
+          >
+            {{ $t("player.translation_dialog.none") }}
+          </button>
+          <button
             v-for="lang in languages"
             :key="lang"
             class="btn-option"
@@ -33,12 +39,6 @@
             <span class="lang-label">
               {{ formatLanguageLabel(lang) }}
             </span>
-          </button>
-          <button
-            class="btn-option btn-none"
-            @click="emit('select', null)"
-          >
-            {{ $t("player.translation_dialog.none") }}
           </button>
         </div>
       </div>

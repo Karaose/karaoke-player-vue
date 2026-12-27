@@ -8,14 +8,14 @@
       <div class="time-override-top">
         <span class="time-label">{{ t("player.time_override.label") }}</span>
         <span class="time-readout">
-          {{ formatTime(currentTime) }} /
+          {{ formatTime(displayTime) }} /
           {{ formatTime(duration) }}
         </span>
       </div>
 
       <div class="time-override-seek">
         <q-slider
-          :model-value="currentTime"
+          :model-value="displayTime"
           :min="0"
           :max="Math.max(0.01, duration)"
           :step="0.1"
@@ -24,7 +24,9 @@
           track-size="4px"
           thumb-size="12px"
           :aria-label="t('player.seek.bar_label')"
-          @update:model-value="onSliderSeek"
+          @pan="onSliderPan"
+          @update:model-value="onSliderDrag"
+          @change="onSliderCommit"
         />
       </div>
 
@@ -60,7 +62,12 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from "vue";
+import {
+  computed,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+} from "vue";
 import { useI18n } from "vue-i18n";
 import KeyboardLabel from "src/commons/KeyboardLabel.vue";
 import { Player } from "src/cores/player/init";
@@ -72,8 +79,15 @@ const { t } = useI18n();
 const player = Player.instance();
 
 const currentTime = ref(0);
+const dragTime = ref(0);
+const isDragging = ref(false);
 const duration = ref(0);
 const activeKey = ref<"left" | "right" | null>(null);
+const displayTime = computed(() => {
+  return isDragging.value
+    ? dragTime.value
+    : currentTime.value;
+});
 let frameId: number | undefined;
 let glowTimer: number | undefined;
 
@@ -95,21 +109,49 @@ function triggerGlow(side: "left" | "right") {
 }
 
 function syncTime() {
-  currentTime.value = player.getCurrentTime();
+  if (!isDragging.value) {
+    currentTime.value = player.getCurrentTime();
+  }
+
   duration.value = player.getDuration();
   frameId = requestAnimationFrame(syncTime);
 }
 
 function seekBy(delta: number, side: "left" | "right") {
+  isDragging.value = false;
   player.seekBy(delta);
   currentTime.value = player.getCurrentTime();
   triggerGlow(side);
 }
 
-function onSliderSeek(value: number | null) {
+function onSliderPan(phase: "start" | "end") {
+  if (phase === "start") {
+    isDragging.value = true;
+    dragTime.value = currentTime.value;
+  } else {
+    isDragging.value = false;
+  }
+}
+
+function onSliderDrag(value: number | null) {
   if (typeof value === "number" && Number.isFinite(value)) {
-    player.seek(value);
-    currentTime.value = player.getCurrentTime();
+    dragTime.value = Math.max(
+      0,
+      Math.min(duration.value, value),
+    );
+  }
+}
+
+function onSliderCommit(value: number) {
+  isDragging.value = false;
+
+  if (Number.isFinite(value)) {
+    const target = Math.max(
+      0,
+      Math.min(duration.value, value),
+    );
+    player.seek(target);
+    currentTime.value = target;
   }
 }
 

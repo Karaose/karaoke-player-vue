@@ -229,10 +229,14 @@ const onSongSeeked = ({ time }: { time: number }) => {
         : Math.min(duration, time)
       : Math.max(0, time);
 
-  try {
-    el.currentTime = Math.max(0, target);
-  } catch {
-    // Ignore seek errors before metadata is loaded.
+  const clamped = Math.max(0, target);
+
+  if (Math.abs(el.currentTime - clamped) > 0.15) {
+    try {
+      el.currentTime = clamped;
+    } catch {
+      // Ignore seek errors before metadata is loaded.
+    }
   }
 
   syncPlayback();

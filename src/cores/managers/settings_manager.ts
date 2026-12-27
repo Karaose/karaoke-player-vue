@@ -77,6 +77,36 @@ export class SettingsManager {
     );
   }
 
+  public getHideEmptyQueue(): boolean {
+    const value = this.getSetting(
+      "settings.general.hideEmptyQueue",
+    );
+
+    return typeof value === "boolean" ? value : true;
+  }
+
+  public setHideEmptyQueue(value: boolean) {
+    this.setSetting(
+      "settings.general.hideEmptyQueue",
+      Boolean(value),
+    );
+  }
+
+  public getShowFps(): boolean {
+    const value = this.getSetting(
+      "settings.general.showFps",
+    );
+
+    return typeof value === "boolean" ? value : true;
+  }
+
+  public setShowFps(value: boolean) {
+    this.setSetting(
+      "settings.general.showFps",
+      Boolean(value),
+    );
+  }
+
   public setSettingsHomeMusicVolume(value: number) {
     this.setSetting(
       "settings.general.homeMusicVolume",

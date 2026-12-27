@@ -61,7 +61,10 @@
           </span>
         </div>
       </div>
-      <div class="below-meta-row">
+      <div
+        v-if="songs.length > 0 || !hideEmptyQueue"
+        class="below-meta-row"
+      >
         <div class="queue-window">
           <div class="queue-window-header">
             {{
@@ -138,6 +141,9 @@ export default {
     const translationLang = ref("");
     const showTranslationBackground = ref(
       SettingsManager.instance().getTranslationBackground(),
+    );
+    const hideEmptyQueue = ref(
+      SettingsManager.instance().getHideEmptyQueue(),
     );
     const currentTime = ref(0);
     const speed = ref(1);
@@ -266,6 +272,10 @@ export default {
       showTranslationBackground.value = Boolean(enabled);
     };
 
+    const onHideEmptyQueueChanged = ({ enabled }) => {
+      hideEmptyQueue.value = Boolean(enabled);
+    };
+
     onMounted(() => {
       globalEvent.on("player_song_played", onSongPlay);
       globalEvent.on("player_song_stopped", onSongStopped);
@@ -284,10 +294,16 @@ export default {
         "player_translation_background_changed",
         onTranslationBackgroundChanged,
       );
+      globalEvent.on(
+        "player_hide_empty_queue_changed",
+        onHideEmptyQueueChanged,
+      );
 
       muted.value = Boolean(midiPlayer?.isMuted());
       showTranslationBackground.value =
         SettingsManager.instance().getTranslationBackground();
+      hideEmptyQueue.value =
+        SettingsManager.instance().getHideEmptyQueue();
 
       const currentSong = midiPlayer?.getPlayingSong();
       if (currentSong) {
@@ -317,6 +333,10 @@ export default {
         "player_translation_background_changed",
         onTranslationBackgroundChanged,
       );
+      globalEvent.off(
+        "player_hide_empty_queue_changed",
+        onHideEmptyQueueChanged,
+      );
 
       if (animationRef.value) {
         cancelAnimationFrame(animationRef.value);
@@ -335,6 +355,7 @@ export default {
       currentTranslation,
       translationLang,
       showTranslationBackground,
+      hideEmptyQueue,
       currentTime,
       speed,
       muted,
