@@ -1,0 +1,11 @@
+.window-titlebar-drag-strip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--window-titlebar-height, 36px);
+  z-index: 2000;
+  -webkit-app-region: drag;
+  user-select: none;
+  background: transparent;
+}

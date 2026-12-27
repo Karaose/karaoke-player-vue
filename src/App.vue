@@ -1,9 +1,11 @@
 <template>
+  <WindowTitleBar />
   <router-view />
 </template>
 
 <script lang="ts">
 import "./App.scss";
+import WindowTitleBar from "src/commons/WindowTitleBar.vue";
 import { DirectoryManager } from "src/cores/managers/directory_manager";
 import { StatusBar } from "@capacitor/status-bar";
 import { isPlatformPhone } from "./cores/utils/util_platform";
@@ -12,6 +14,10 @@ import { onMounted, onBeforeUnmount } from "vue";
 
 export default {
   name: "App",
+
+  components: {
+    WindowTitleBar,
+  },
 
   setup() {
 

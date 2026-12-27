@@ -35,3 +35,32 @@ contextBridge.exposeInMainWorld('electronAPI', {
     return ipcRenderer.invoke('install-song-zip', payload);
   }
 });
+
+contextBridge.exposeInMainWorld('windowFrame', {
+  getState: () => {
+    return ipcRenderer.invoke('window-frame:get-state');
+  },
+  minimize: () => {
+    return ipcRenderer.invoke('window-frame:minimize');
+  },
+  toggleMaximize: () => {
+    return ipcRenderer.invoke('window-frame:toggle-maximize');
+  },
+  close: () => {
+    return ipcRenderer.invoke('window-frame:close');
+  },
+  setOverlay: (options: { color?: string; symbolColor?: string; height?: number }) => {
+    return ipcRenderer.invoke('window-frame:set-overlay', options);
+  },
+  onStateChange: (callback: (state: unknown) => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, state: unknown) => {
+      callback(state);
+    };
+
+    ipcRenderer.on('window-frame:state-changed', listener);
+
+    return () => {
+      ipcRenderer.removeListener('window-frame:state-changed', listener);
+    };
+  },
+});

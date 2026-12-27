@@ -15,7 +15,7 @@
   .container {
     background: rgba(theme.$black-color, 0.6392);
     padding: 10px 20px;
-    margin-top: 20px;
+    margin-top: calc(20px + var(--window-titlebar-height, 0px));
     border-radius: 10px;
     border-bottom-left-radius: 0px;
     border: 2px solid theme.$black-color;

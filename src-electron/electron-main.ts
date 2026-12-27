@@ -18,9 +18,45 @@ import { unzipSync } from "fflate";
 // needed in case process is undefined under Linux
 const platform = process.platform || os.platform();
 
+const DEFAULT_TITLEBAR_OVERLAY_HEIGHT = 36;
+const DEFAULT_TITLEBAR_OVERLAY_COLOR = "#00000000";
+const DEFAULT_TITLEBAR_OVERLAY_SYMBOL_COLOR = "#f4f2ed";
+
 const currentDir = fileURLToPath(new URL(".", import.meta.url));
 
 let mainWindow: BrowserWindow | undefined;
+
+function buildWindowFrameState(win: BrowserWindow) {
+  return {
+    isElectron: true,
+    platform,
+    isMaximized: win.isMaximized(),
+    isFullScreen: win.isFullScreen(),
+    overlayHeight: DEFAULT_TITLEBAR_OVERLAY_HEIGHT,
+  };
+}
+
+function getBlendedWindowOptions(): Pick<
+  Electron.BrowserWindowConstructorOptions,
+  "backgroundColor" | "titleBarStyle" | "titleBarOverlay"
+> {
+  if (platform === "darwin") {
+    return {
+      backgroundColor: "#000000",
+      titleBarStyle: "hiddenInset",
+    };
+  }
+
+  return {
+    backgroundColor: "#000000",
+    titleBarStyle: "hidden",
+    titleBarOverlay: {
+      color: DEFAULT_TITLEBAR_OVERLAY_COLOR,
+      symbolColor: DEFAULT_TITLEBAR_OVERLAY_SYMBOL_COLOR,
+      height: DEFAULT_TITLEBAR_OVERLAY_HEIGHT,
+    },
+  };
+}
 
 protocol.registerSchemesAsPrivileged([
   {
@@ -111,6 +147,7 @@ async function createWindow(partition: string) {
     height: 600,
     maximizable: true,
     useContentSize: true,
+    ...getBlendedWindowOptions(),
     webPreferences: {
       backgroundThrottling: false,
       contextIsolation: true,
@@ -125,6 +162,22 @@ async function createWindow(partition: string) {
       ),
     },
   });
+
+  const emitWindowFrameState = () => {
+    if (!mainWindow || mainWindow.isDestroyed()) {
+      return;
+    }
+
+    mainWindow.webContents.send(
+      "window-frame:state-changed",
+      buildWindowFrameState(mainWindow),
+    );
+  };
+
+  mainWindow.on("maximize", emitWindowFrameState);
+  mainWindow.on("unmaximize", emitWindowFrameState);
+  mainWindow.on("enter-full-screen", emitWindowFrameState);
+  mainWindow.on("leave-full-screen", emitWindowFrameState);
 
   mainWindow.setMenu(null);
   mainWindow.maximize();
@@ -168,6 +221,76 @@ app.on("window-all-closed", () => {
 ipcMain.on("close-app", () => {
   app.quit();
 });
+
+ipcMain.handle("window-frame:get-state", (event) => {
+  const win = BrowserWindow.fromWebContents(event.sender) ?? mainWindow;
+
+  if (!win) {
+    return {
+      isElectron: true,
+      platform,
+      isMaximized: false,
+      isFullScreen: false,
+      overlayHeight: DEFAULT_TITLEBAR_OVERLAY_HEIGHT,
+    };
+  }
+
+  return buildWindowFrameState(win);
+});
+
+ipcMain.handle("window-frame:minimize", (event) => {
+  const win = BrowserWindow.fromWebContents(event.sender) ?? mainWindow;
+
+  if (win) {
+    win.minimize();
+  }
+});
+
+ipcMain.handle("window-frame:toggle-maximize", (event) => {
+  const win = BrowserWindow.fromWebContents(event.sender) ?? mainWindow;
+
+  if (!win) {
+    return;
+  }
+
+  if (win.isMaximized()) {
+    win.unmaximize();
+  } else {
+    win.maximize();
+  }
+});
+
+ipcMain.handle("window-frame:close", (event) => {
+  const win = BrowserWindow.fromWebContents(event.sender) ?? mainWindow;
+
+  if (win) {
+    win.close();
+  }
+});
+
+ipcMain.handle(
+  "window-frame:set-overlay",
+  (
+    event,
+    options?: { color?: string; symbolColor?: string; height?: number },
+  ) => {
+    if (platform === "darwin") {
+      return;
+    }
+
+    const win = BrowserWindow.fromWebContents(event.sender) ?? mainWindow;
+
+    if (!win || typeof win.setTitleBarOverlay !== "function") {
+      return;
+    }
+
+    win.setTitleBarOverlay({
+      color: options?.color ?? DEFAULT_TITLEBAR_OVERLAY_COLOR,
+      symbolColor: options?.symbolColor ?? DEFAULT_TITLEBAR_OVERLAY_SYMBOL_COLOR,
+      height: options?.height ?? DEFAULT_TITLEBAR_OVERLAY_HEIGHT,
+    });
+  },
+);
 
 ipcMain.handle("get-app-path", async () => {
   const appDir = process.resourcesPath;
