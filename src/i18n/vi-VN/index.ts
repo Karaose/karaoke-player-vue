@@ -273,6 +273,7 @@ export default {
       speed: "Tốc độ 1x / 3x",
       next_song: "Bài tiếp theo",
       lyrics: "Xem lời hát",
+      seek_override: "Tua thời gian",
       judgement: "Hướng dẫn cao độ",
       piano_cue: "Nhắc nốt piano (200%)",
       mute: "Tắt nhạc",
@@ -311,6 +312,12 @@ export default {
       unknown_lyricist: "Không có",
     },
     cooldown: "Bài hát đang chờ",
+    seek: {
+      title: "Điều chỉnh thời gian",
+      close: "Đóng điều chỉnh thời gian",
+      bar_label: "Thanh tua thời gian",
+      hint: "← -5s  ·  → +5s  ·  Esc Đóng  ·  Tua lùi trừ điểm, tua tới bỏ qua nốt chưa đạt",
+    },
     score_view: {
       score_result: "Kết Quả Điểm",
       rank_prefix: "Xếp hạng: ",
@@ -331,6 +338,9 @@ export default {
         C: "C",
         D: "D",
       },
+    },
+    time_override: {
+      label: "Điều chỉnh thời gian",
     },
   },
   quit_dialog: {

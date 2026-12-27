@@ -711,6 +711,52 @@ export class Player {
   public getDuration() {
     return this.currentProcessor?.getTotalTime() || 0;
   }
+
+  public seek(timeSeconds: number): void {
+    if (!this.playingSong || !this.currentProcessor) {
+      return;
+    }
+
+    const previousTime = this.getCurrentTime();
+    const target = Math.max(
+      0,
+      Math.min(this.getDuration(), timeSeconds),
+    );
+
+    this.currentProcessor.seek(target);
+
+    if (target < previousTime) {
+      this.resetWebsocketTriggers();
+    } else if (target > previousTime) {
+      for (const [index, node] of this.wsLyricNodes.entries()) {
+        if (node.e < target) {
+          this.firedLyricIndices.add(index);
+        }
+      }
+
+      for (const [
+        index,
+        node,
+      ] of this.wsJudgementNodes.entries()) {
+        if (node.e < target) {
+          this.firedJudgementIndices.add(index);
+        }
+      }
+
+      for (const [
+        index,
+        node,
+      ] of this.wsMessageNodes.entries()) {
+        if (node.e < target) {
+          this.firedMessageIndices.add(index);
+        }
+      }
+    }
+  }
+
+  public seekBy(deltaSeconds: number): void {
+    this.seek(this.getCurrentTime() + deltaSeconds);
+  }
   public getProcessor() {
     return this.currentProcessor;
   }

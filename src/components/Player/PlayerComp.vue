@@ -52,6 +52,10 @@
           v-if="showSongFinder"
           @close="closeSongFinder"
         />
+        <PlayerTimeOverride
+          v-if="showTimeOverride"
+          @close="closeTimeOverride"
+        />
         <div class="content">
           <PlayerSongQueueBar
             :microphone-active="microphoneActive"
@@ -62,6 +66,7 @@
               :disabled="
                 showExitDialog ||
                 showSongFinder ||
+                showTimeOverride ||
                 showScoreView ||
                 showTranslationDialog
               "
@@ -127,11 +132,8 @@
         v-if="
           showKeyboardHints &&
           !showExitDialog &&
-          !showSongFinder &&
-          !showLyricViewer &&
           !showScoreView &&
-          !showTranslationDialog &&
-          !showSongNumpad
+          !showTranslationDialog
         "
         class="player-keyboard-hints"
         :aria-label="$t('player.shortcuts.controls')"
@@ -165,6 +167,10 @@
         <KeyboardLabel
           key-label="L"
           :label="$t('player.shortcuts.lyrics')"
+        />
+        <KeyboardLabel
+          key-label="D"
+          :label="$t('player.shortcuts.seek_override')"
         />
         <KeyboardLabel
           key-label="J"
@@ -205,6 +211,7 @@ import { Player } from "src/cores/player/init";
 import PlayerSongFinder from "./PlayerSongFinder.vue";
 import PlayerSongLyrics from "./PlayerSongLyrics.vue";
 import PlayerLyricViewer from "./PlayerLyricViewer.vue";
+import PlayerTimeOverride from "./PlayerTimeOverride.vue";
 import PlayerLoading from "./PlayerLoading.vue";
 import globalEvent from "src/cores/global_events";
 import { AudioManager } from "src/cores/managers/audio_manager";
@@ -227,6 +234,7 @@ export default {
     KeyboardLabel,
     FpsCounter,
     PlayerLyricViewer,
+    PlayerTimeOverride,
     PlayerBackground,
     PlayerSongQueueBar,
     PlayerSongSelector,
@@ -277,6 +285,7 @@ export default {
       dismiss: () => void;
     } | null>(null);
     const showLyricViewer = ref<boolean>(false);
+    const showTimeOverride = ref<boolean>(false);
     const showJudgement = ref(false);
     const showJudgementCue = ref(false);
     const showCueIndicator = ref(false);
@@ -367,6 +376,7 @@ export default {
       if (active) {
         showSongFinder.value = false;
         showLyricViewer.value = false;
+        showTimeOverride.value = false;
         setJudgementVisible(false);
       }
     };
@@ -374,6 +384,7 @@ export default {
     const openSongFinder = () => {
       songSelectorRef.value?.dismiss();
       showLyricViewer.value = false;
+      showTimeOverride.value = false;
       setJudgementVisible(false);
       showSongFinder.value = true;
     };
@@ -407,12 +418,29 @@ export default {
       showLyricViewer.value = false;
     };
 
+    const closeTimeOverride = () => {
+      showTimeOverride.value = false;
+    };
+
+    const toggleTimeOverride = () => {
+      if (showTimeOverride.value) {
+        showTimeOverride.value = false;
+      } else if (Player.instance().getPlayingSong()) {
+        songSelectorRef.value?.dismiss();
+        showSongFinder.value = false;
+        showLyricViewer.value = false;
+        setJudgementVisible(false);
+        showTimeOverride.value = true;
+      }
+    };
+
     const toggleLyricViewer = () => {
       if (showLyricViewer.value) {
         showLyricViewer.value = false;
       } else {
         songSelectorRef.value?.dismiss();
         showSongFinder.value = false;
+        showTimeOverride.value = false;
         setJudgementVisible(false);
         showLyricViewer.value = true;
       }
@@ -425,6 +453,7 @@ export default {
         songSelectorRef.value?.dismiss();
         showSongFinder.value = false;
         showLyricViewer.value = false;
+        showTimeOverride.value = false;
         setJudgementVisible(true);
       }
     };
@@ -447,6 +476,11 @@ export default {
       interrupted: boolean;
     }) => {
       if (!interrupted) {
+        showSongFinder.value = false;
+        showLyricViewer.value = false;
+        showTimeOverride.value = false;
+        songSelectorRef.value?.dismiss();
+        setJudgementVisible(false);
         currentScore.value = Player.instance().getScore();
         showScoreView.value = true;
 
@@ -514,7 +548,9 @@ export default {
       } else if (key === "Escape") {
         e.preventDefault();
         if (!e.repeat) {
-          if (showLyricViewer.value) {
+          if (showTimeOverride.value) {
+            closeTimeOverride();
+          } else if (showLyricViewer.value) {
             closeLyricViewer();
           } else if (songSelectActive.value) {
             songSelectorRef.value?.dismiss();
@@ -522,6 +558,26 @@ export default {
             openExitDialog();
           }
         }
+      } else if (
+        showTimeOverride.value &&
+        (key === "ArrowLeft" || key === "ArrowRight")
+      ) {
+        e.preventDefault();
+        Player.instance().seekBy(
+          key === "ArrowLeft" ? -5 : 5,
+        );
+      } else if (e.key === "d" || e.key === "D") {
+        if (
+          e.repeat ||
+          e.ctrlKey ||
+          e.altKey ||
+          e.metaKey
+        ) {
+          return;
+        }
+
+        e.preventDefault();
+        toggleTimeOverride();
       } else if (e.key === "f" || e.key === "F") {
         if (
           e.repeat ||
@@ -633,6 +689,8 @@ export default {
             songSelectorRef.value?.dismiss();
           } else if (showSongFinder.value) {
             closeSongFinder();
+          } else if (showTimeOverride.value) {
+            closeTimeOverride();
           } else if (showLyricViewer.value) {
             closeLyricViewer();
           } else {
@@ -742,6 +800,7 @@ export default {
       songSelectorRef,
       handleSongSelectActiveChange,
       showLyricViewer,
+      showTimeOverride,
       showJudgementCue,
       showCueIndicator,
       showScoreView,
@@ -751,6 +810,7 @@ export default {
       translationPromptLanguages,
       handleTranslationSelect,
       closeLyricViewer,
+      closeTimeOverride,
       openExitDialog,
       closeExitDialog,
       closeSongFinder,

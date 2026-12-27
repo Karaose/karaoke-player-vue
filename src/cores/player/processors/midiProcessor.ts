@@ -279,6 +279,39 @@ export class KaraokePlayerMidiProcessor implements IKaraokePlayerProcessor {
     return this.totalTime;
   }
 
+  public seek(timeSeconds: number): void {
+    if (
+      !this.startTimestamp ||
+      !Number.isFinite(timeSeconds)
+    ) {
+      return;
+    }
+
+    const previousTime = this.getCurrentPlaybackTime();
+    const target = Math.max(
+      0,
+      Math.min(this.totalTime, timeSeconds),
+    );
+
+    this.sendAllNotesOff();
+
+    for (const event of this.events) {
+      event.available = event.time >= target;
+    }
+
+    const now = this.isPaused && this.pauseTimestamp
+      ? this.pauseTimestamp
+      : Date.now();
+    this.accumulatedPausedTime = 0;
+    this.startTimestamp =
+      now - (target * 1000) / this.speed;
+
+    globalEvent.emit("player_song_seeked", {
+      previousTime,
+      time: target,
+    });
+  }
+
   public cleanup() {
     this.stop();
     this.muted = false;

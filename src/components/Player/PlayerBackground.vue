@@ -207,6 +207,37 @@ const onSpeedChanged = ({ speed }: { speed: number }) => {
   syncPlaybackRate(speed);
 };
 
+const onSongSeeked = ({ time }: { time: number }) => {
+  if (
+    !alive ||
+    !isSongBackgroundActive ||
+    isImage.value ||
+    !video.value
+  ) {
+    return;
+  }
+
+  const el = video.value;
+  const duration =
+    Number.isFinite(el.duration) && el.duration > 0
+      ? el.duration
+      : 0;
+  const target =
+    duration > 0
+      ? el.loop
+        ? time % duration
+        : Math.min(duration, time)
+      : Math.max(0, time);
+
+  try {
+    el.currentTime = Math.max(0, target);
+  } catch {
+    // Ignore seek errors before metadata is loaded.
+  }
+
+  syncPlayback();
+};
+
 onMounted(() => {
   alive = true;
   globalEvent.on("player_song_played", onSongPlayed);
@@ -219,6 +250,7 @@ onMounted(() => {
     "player_song_speed_changed",
     onSpeedChanged,
   );
+  globalEvent.on("player_song_seeked", onSongSeeked);
   reloadBackground();
 });
 
@@ -235,6 +267,7 @@ onBeforeUnmount(() => {
     "player_song_speed_changed",
     onSpeedChanged,
   );
+  globalEvent.off("player_song_seeked", onSongSeeked);
   disposeVideoElement();
   if (video.value) {
     video.value.removeAttribute("src");

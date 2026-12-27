@@ -272,6 +272,7 @@ export default {
       speed: "Speed 1x / 3x",
       next_song: "Next song",
       lyrics: "View lyrics",
+      seek_override: "Seek time",
       judgement: "Pitch guide",
       piano_cue: "Piano cue (200%)",
       mute: "Mute music",
@@ -311,6 +312,12 @@ export default {
       unknown_lyricist: "Unknown lyricist",
     },
     cooldown: "Song is on cooldown, please wait.",
+    seek: {
+      title: "Time override",
+      close: "Close time override",
+      bar_label: "Seek song time",
+      hint: "← -5s  ·  → +5s  ·  Esc Close  ·  Backward descores, forward skips unactivated judgements",
+    },
     score_view: {
       score_result: "Score Result",
       rank_prefix: "Rank: ",
@@ -331,6 +338,9 @@ export default {
         C: "C",
         D: "D",
       },
+    },
+    time_override: {
+      label: "Time override",
     },
   },
   quit_dialog: {

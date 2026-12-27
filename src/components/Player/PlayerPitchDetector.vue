@@ -77,6 +77,7 @@ const visualMode = ref<JudgementVisual>(
 );
 const judgements = shallowRef<JudgementNode[]>([]);
 const lyricNodes = shallowRef<LyricNode[]>([]);
+const skippedJudgements = new Set<JudgementNode>();
 
 let loadVersion = 0;
 let alive = false;
@@ -128,6 +129,7 @@ const pitchDetector = new PitchDetectorCore(
     for (const node of judgements.value) {
       if (
         !node.hit &&
+        !skippedJudgements.has(node) &&
         matchesPitch(node.n) &&
         node.s <= time &&
         node.e >= Math.max(0, time - MIC_DELAY)
@@ -146,6 +148,7 @@ const pitchDetector = new PitchDetectorCore(
 
 function clearJudgements() {
   loadVersion++;
+  skippedJudgements.clear();
   judgements.value = [];
   lyricNodes.value = [];
   totalDuration.value = 0;
@@ -230,11 +233,51 @@ const onToggleCue = (event: { enabled: boolean }) => {
   cuePlayer.setEnabled(event.enabled);
 };
 
+const onSongSeeked = ({
+  previousTime,
+  time,
+}: {
+  previousTime: number;
+  time: number;
+}) => {
+  if (judgements.value.length === 0) {
+    return;
+  }
+
+  let changed = false;
+
+  if (time < previousTime) {
+    for (const node of judgements.value) {
+      if (node.e > time) {
+        if (node.hit) {
+          node.hit = false;
+          changed = true;
+        }
+
+        skippedJudgements.delete(node);
+      }
+    }
+  } else if (time > previousTime) {
+    for (const node of judgements.value) {
+      if (!node.hit && node.s < time) {
+        skippedJudgements.add(node);
+      }
+    }
+  }
+
+  if (changed) {
+    updateCompletion();
+  }
+
+  dataVersion.value++;
+};
+
 onMounted(() => {
   alive = true;
   globalEvent.on("player_song_played", onSongPlayed);
   globalEvent.on("player_song_stopped", clearJudgements);
   globalEvent.on("player_toggle_judgement", onToggle);
+  globalEvent.on("player_song_seeked", onSongSeeked);
   globalEvent.on(
     "player_toggle_judgement_cue",
     onToggleCue,
@@ -249,6 +292,7 @@ onBeforeUnmount(() => {
   globalEvent.off("player_song_played", onSongPlayed);
   globalEvent.off("player_song_stopped", clearJudgements);
   globalEvent.off("player_toggle_judgement", onToggle);
+  globalEvent.off("player_song_seeked", onSongSeeked);
   globalEvent.off(
     "player_toggle_judgement_cue",
     onToggleCue,

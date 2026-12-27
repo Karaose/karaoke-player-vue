@@ -1,0 +1,80 @@
+@use "src/scss/common" as theme;
+
+.player-time-override {
+  position: fixed;
+  top: calc(68px + var(--window-titlebar-height, 0px));
+  right: 3rem;
+  width: min(360px, calc(100vw - 340px - 6rem - 16px));
+  display: flex;
+  z-index: 1000;
+
+  .time-override-dialog {
+    width: 100%;
+    background-color: rgba(24, 25, 30, 0.92);
+    border-radius: 8px;
+    padding: 10px 14px;
+    box-shadow: 0 6px 20px rgba(theme.$black-color, 0.45);
+    color: theme.$white-color;
+    border: 1px solid rgba(theme.$white-color, 0.2);
+    pointer-events: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    .time-override-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+
+      .time-label {
+        font-size: 14px;
+        font-weight: 600;
+        color: #FFF;
+      }
+
+      .time-readout {
+        font-size: 13px;
+        color: #c5c7cd;
+        font-variant-numeric: tabular-nums;
+      }
+    }
+
+    .time-override-seek {
+      padding: 0 2px;
+    }
+
+    .time-override-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+
+      .seek-step-button {
+        padding: 3px 8px;
+        border: 1px solid rgba(theme.$white-color, 0.16);
+        border-radius: 6px;
+        background: rgba(theme.$black-color, 0.45);
+        color: theme.$white-color;
+        cursor: pointer;
+        transition:
+          box-shadow 0.14s ease,
+          border-color 0.14s ease,
+          background-color 0.14s ease;
+
+        &:hover {
+          border-color: rgba(theme.$primary-color, 0.65);
+          background: rgba(theme.$primary-color, 0.14);
+        }
+
+        &.is-active {
+          border-color: #d3f28a;
+          background: rgba(211, 242, 138, 0.22);
+          box-shadow:
+            0 0 12px rgba(211, 242, 138, 0.7),
+            inset 0 0 6px rgba(211, 242, 138, 0.35);
+        }
+      }
+    }
+  }
+}

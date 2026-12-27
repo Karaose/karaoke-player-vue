@@ -100,6 +100,21 @@ export class KaraokePlayerAudioProcessor implements IKaraokePlayerProcessor {
 
   getTotalTime(): number { return this.howl?.duration() ?? 0; }
 
+  seek(timeSeconds: number): void {
+    if (!this.howl || !Number.isFinite(timeSeconds)) {
+      return;
+    }
+
+    const previousTime = this.getCurrentPlaybackTime();
+    const total = this.getTotalTime();
+    const target = Math.max(0, Math.min(total, timeSeconds));
+    this.howl.seek(target);
+    globalEvent.emit("player_song_seeked", {
+      previousTime,
+      time: target,
+    });
+  }
+
   cleanup(): void {
     const reject = this.rejectLoad;
     this.rejectLoad = null;
