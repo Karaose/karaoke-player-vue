@@ -9,6 +9,8 @@ export interface ISong {
   songPath: string;
   bgPath?: string | undefined;
   lyricPath?: string | undefined;
+  messagePath?: string | undefined;
+  websocket?: boolean | undefined;
   translationPaths?: Record<string, string> | undefined;
   judgementPath?: string | undefined;
   fileBuffer?: ArrayBuffer | undefined;
@@ -43,6 +45,8 @@ export class Song implements ISong {
   private _songPath: string;
   private _bgPath?: string | undefined;
   private _lyricPath?: string | undefined;
+  private _messagePath?: string | undefined;
+  private _websocket?: boolean | undefined;
   private _translationPaths?:
     | Record<string, string>
     | undefined;
@@ -61,6 +65,8 @@ export class Song implements ISong {
     this._songPath = init?.songPath ?? "";
     this._bgPath = init?.bgPath ?? "";
     this._lyricPath = init?.lyricPath;
+    this._messagePath = init?.messagePath;
+    this._websocket = init?.websocket;
     this._translationPaths = init?.translationPaths;
     this._judgementPath = init?.judgementPath;
     this._fileBuffer = init?.fileBuffer;
@@ -148,6 +154,24 @@ export class Song implements ISong {
     return this;
   }
 
+  getMessagePath(): string | undefined {
+    return this._messagePath;
+  }
+
+  setMessagePath(value: string | undefined): this {
+    this._messagePath = value;
+    return this;
+  }
+
+  isWebsocketEnabled(): boolean {
+    return this._websocket !== false;
+  }
+
+  setWebsocketEnabled(value: boolean | undefined): this {
+    this._websocket = value;
+    return this;
+  }
+
   getTranslationPaths():
     | Record<string, string>
     | undefined {
@@ -200,6 +224,8 @@ export class Song implements ISong {
       lyricist: this._lyricist,
       songPath: this._songPath,
       lyricPath: this._lyricPath,
+      messagePath: this._messagePath,
+      websocket: this._websocket,
       translationPaths: this._translationPaths,
       judgementPath: this._judgementPath,
       songType: this._songType,

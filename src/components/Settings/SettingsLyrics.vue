@@ -36,6 +36,23 @@
       />
     </div>
 
+    <div class="setting-row">
+      <p class="label">
+        {{ t("settings.lyrics.translation_background") }}
+      </p>
+      <q-toggle
+        v-model="translationBackground"
+        dark
+        color="primary"
+        :aria-label="
+          t('settings.lyrics.translation_background')
+        "
+        @update:model-value="
+          handleChangeTranslationBackground
+        "
+      />
+    </div>
+
     <div class="color-selection-container">
       <SettingsColorPicker
         :model-value="outlinedColor"
@@ -55,6 +72,7 @@
 import SettingsColorPicker from "./SettingsColorPicker.vue";
 import SettingsSelect from "./SettingsSelect.vue";
 import { SettingsManager } from "src/cores/managers/settings_manager";
+import globalEvent from "src/cores/global_events";
 import { Store } from "src/cores/store";
 import { ref } from "vue";
 import { useI18n } from "vue-i18n";
@@ -82,6 +100,23 @@ export default {
       countdownMode.value = mode;
       SettingsManager.instance().setLyricCountdownMode(
         mode,
+      );
+    };
+
+    const translationBackground = ref(
+      SettingsManager.instance().getTranslationBackground(),
+    );
+
+    const handleChangeTranslationBackground = (
+      enabled: boolean,
+    ) => {
+      translationBackground.value = enabled;
+      SettingsManager.instance().setTranslationBackground(
+        enabled,
+      );
+      globalEvent.emit(
+        "player_translation_background_changed",
+        { enabled },
       );
     };
 
@@ -154,6 +189,8 @@ export default {
       handleChangeCountdown,
       countdownMode,
       countdownOptions,
+      translationBackground,
+      handleChangeTranslationBackground,
       selectedFont,
       fontOptions,
       outlinedColor,

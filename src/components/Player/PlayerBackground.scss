@@ -9,7 +9,8 @@
   z-index: 0;
   overflow: hidden;
 
-  video {
+  video,
+  img {
     object-fit: cover;
     width: 100%;
     height: 100%;

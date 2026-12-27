@@ -72,6 +72,12 @@
               :label="t('settings.directories.tab')"
               no-caps
             />
+            <q-tab
+              name="websocket"
+              icon="cable"
+              :label="t('settings.websocket.tab')"
+              no-caps
+            />
           </q-tabs>
 
           <q-separator
@@ -106,6 +112,10 @@
             <q-tab-panel name="online">
               <h6>{{ t("settings.online.tab") }}</h6>
               <SettingsOnline />
+            </q-tab-panel>
+            <q-tab-panel name="websocket">
+              <h6>{{ t("settings.websocket.tab") }}</h6>
+              <SettingsWebSocket />
             </q-tab-panel>
           </q-tab-panels>
         </div>
@@ -159,6 +169,7 @@ import SettingsLyrics from "./SettingsLyrics.vue";
 import SettingsGeneral from "./SettingsGeneral.vue";
 import SettingsSounds from "./SettingsSounds.vue";
 import SettingsOnline from "./SettingsOnline.vue";
+import SettingsWebSocket from "./SettingsWebSocket.vue";
 
 const props = defineProps<{ initialTab?: string }>();
 const open = defineModel<boolean>({ required: true });
@@ -179,6 +190,7 @@ watch(
         "lyrics",
         "directories",
         "online",
+        "websocket",
       ].includes(tab)
     ) {
       activeTab.value = tab;

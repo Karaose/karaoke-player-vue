@@ -1,6 +1,14 @@
 <template>
   <div class="player-background">
+    <img
+      v-if="isImage"
+      :src="source"
+      alt=""
+      aria-hidden="true"
+      @error="tryNextMedia"
+    />
     <video
+      v-else
       ref="video"
       :src="source"
       autoplay
@@ -10,13 +18,14 @@
       preload="auto"
       @loadeddata="syncPlayback"
       @play="guardPausedVideo"
-      @error="tryNextVideo"
+      @error="tryNextMedia"
     />
   </div>
 </template>
 
 <script setup lang="ts">
 import {
+  computed,
   nextTick,
   onMounted,
   onBeforeUnmount,
@@ -30,11 +39,28 @@ import globalEvent from "src/cores/global_events";
 const video = ref<HTMLVideoElement>();
 const source = ref(defaultBg);
 const player = Player.instance();
+const isImage = computed(() => {
+  const cleanUrl = source.value.split(/[?#]/)[0] ?? "";
+
+  return /\.(png|jpe?g|gif|webp|bmp|avif|svg)$/i.test(
+    cleanUrl,
+  );
+});
 let candidates: string[] = [defaultBg];
 let candidateIndex = 0;
 let generation = 0;
 let alive = false;
+let isSongBackgroundActive = false;
 const failedSources = new Set<string>();
+
+function disposeVideoElement() {
+  if (!video.value) {
+    return;
+  }
+
+  video.value.pause();
+  video.value.currentTime = 0;
+}
 
 function guardPausedVideo() {
   if (player.isPaused()) {
@@ -42,11 +68,27 @@ function guardPausedVideo() {
   }
 }
 
+function syncPlaybackRate(speed?: number) {
+  if (!alive || isImage.value || !video.value) {
+    return;
+  }
+
+  const rawRate =
+    speed ?? player.getProcessor()?.getSpeed() ?? 1;
+  const nextRate =
+    Number.isFinite(rawRate) && rawRate > 0 ? rawRate : 1;
+
+  if (video.value.playbackRate !== nextRate) {
+    video.value.playbackRate = nextRate;
+  }
+}
+
 function syncPlayback() {
-  if (!alive || !video.value) {
+  if (!alive || isImage.value || !video.value) {
     return;
   }
   video.value.muted = true;
+  syncPlaybackRate();
   if (player.isPaused()) {
     video.value.pause();
   } else {
@@ -60,22 +102,37 @@ function syncPlayback() {
   }
 }
 
-async function setSource(url: string, version: number) {
-  if (!alive || generation !== version) {
-    return;
-  }
-  if (source.value === url && !video.value?.error) {
-    syncPlayback();
-    return;
-  }
-  source.value = url;
-  await nextTick();
+async function setSource(
+  url: string,
+  version: number,
+  forceReset = false,
+) {
   if (!alive || generation !== version) {
     return;
   }
 
-  video.value?.load();
-  syncPlayback();
+  if (
+    !forceReset &&
+    source.value === url &&
+    (isImage.value || !video.value?.error)
+  ) {
+    syncPlayback();
+    return;
+  }
+
+  disposeVideoElement();
+  source.value = url;
+  await nextTick();
+
+  if (!alive || generation !== version) {
+    return;
+  }
+
+  if (!isImage.value && video.value) {
+    video.value.currentTime = 0;
+    video.value.load();
+    syncPlayback();
+  }
 }
 
 async function reloadBackground(songBackground = true) {
@@ -99,7 +156,7 @@ async function reloadBackground(songBackground = true) {
     return;
   }
 
-  candidates = [
+  const nextCandidates = [
     ...new Set(
       [songURL, ...projectURLs, defaultBg].filter(
         (url): url is string =>
@@ -107,17 +164,23 @@ async function reloadBackground(songBackground = true) {
       ),
     ),
   ];
+  const nextUrl = nextCandidates[0] ?? defaultBg;
+  const nextIsSongBg = Boolean(songURL && nextUrl === songURL);
+  const shouldForceReset =
+    isSongBackgroundActive || nextIsSongBg;
 
+  candidates = nextCandidates;
   candidateIndex = 0;
-  await setSource(candidates[0] ?? defaultBg, version);
+  isSongBackgroundActive = nextIsSongBg;
+  await setSource(nextUrl, version, shouldForceReset);
 }
 
-function tryNextVideo() {
+function tryNextMedia() {
   failedSources.add(source.value);
   console.error(
-    "Failed to load background video:",
+    "Failed to load background media:",
     source.value,
-    video.value?.error,
+    isImage.value ? "image load error" : video.value?.error,
   );
   const next = candidates[++candidateIndex];
   if (next) {
@@ -130,13 +193,19 @@ const onSongPlayed = () => {
 };
 
 const onSongStopped = () => {
-  // Keep the current background and its playback position between songs.
-  // The next song can select a different video once it actually starts.
-  generation++;
-  syncPlayback();
+  if (isSongBackgroundActive) {
+    disposeVideoElement();
+    void reloadBackground(false);
+  } else {
+    syncPlayback();
+  }
 };
 
 const onPauseChanged = () => syncPlayback();
+
+const onSpeedChanged = ({ speed }: { speed: number }) => {
+  syncPlaybackRate(speed);
+};
 
 onMounted(() => {
   alive = true;
@@ -145,6 +214,10 @@ onMounted(() => {
   globalEvent.on(
     "player_song_pause_changed",
     onPauseChanged,
+  );
+  globalEvent.on(
+    "player_song_speed_changed",
+    onSpeedChanged,
   );
   reloadBackground();
 });
@@ -158,6 +231,14 @@ onBeforeUnmount(() => {
     "player_song_pause_changed",
     onPauseChanged,
   );
-  video.value?.pause();
+  globalEvent.off(
+    "player_song_speed_changed",
+    onSpeedChanged,
+  );
+  disposeVideoElement();
+  if (video.value) {
+    video.value.removeAttribute("src");
+    video.value.load();
+  }
 });
 </script>

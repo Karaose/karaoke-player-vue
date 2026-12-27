@@ -1,0 +1,129 @@
+.settings-websocket {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  .setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 36px;
+  }
+
+  .ws-fields {
+    display: flex;
+    gap: 10px;
+
+    .ws-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+
+      label {
+        font-size: 12px;
+        color: #c5c7cd;
+      }
+
+      input {
+        padding: 8px 10px;
+        border: 1px solid #484a54;
+        border-radius: 6px;
+        background: #17181c;
+        color: #ffffff;
+        font-size: 13px;
+        outline: none;
+
+        &:focus {
+          border-color: var(--q-primary);
+        }
+
+      }
+
+    }
+
+    .ws-field--host {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .ws-field--port {
+      width: 120px;
+      flex-shrink: 0;
+    }
+
+  }
+
+  .ws-url-preview {
+    margin: 0;
+    font-size: 12px;
+    color: #b7b8be;
+
+    code {
+      color: #d3f28a;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+  }
+
+  .ws-error-text {
+    margin: 0;
+    font-size: 12px;
+    color: #ff6b6b;
+  }
+
+  .ws-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .ws-feedback {
+    margin: 0;
+    font-size: 12px;
+    color: #d3f28a;
+  }
+
+  .ws-hint {
+    margin: 0;
+    font-size: 12px;
+    color: #9da0aa;
+    line-height: 1.5;
+  }
+
+  .ws-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    background: #2b2d34;
+    color: #b7b8be;
+
+    .ws-status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    &.is-connected {
+      background: #1e3a28;
+      color: #69db7c;
+    }
+
+    &.is-connecting {
+      background: #3a331e;
+      color: #ffd43b;
+    }
+
+    &.is-error {
+      background: #3a1e24;
+      color: #ff6b6b;
+    }
+
+  }
+
+}

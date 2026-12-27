@@ -16,8 +16,17 @@ import {
 } from "../utils/util_platform";
 import { DirectoryManager } from "../managers/directory_manager";
 import { AudioManager } from "../managers/audio_manager";
-import { LyricParser } from "./parsers/lyricParser";
+import { LyricParser, type LyricNode } from "./parsers/lyricParser";
+import {
+  JudgementParser,
+  type JudgementNode,
+} from "./parsers/judgementParser";
+import {
+  MessageParser,
+  type MessageNode,
+} from "./parsers/messageParser";
 import { SettingsManager } from "../managers/settings_manager";
+import { WebSocketManager } from "../managers/websocket_manager";
 
 export class Player {
   private static _instance: Player;
@@ -37,6 +46,13 @@ export class Player {
     null;
   private score: number = 0;
   private lyricFrames: {} = [];
+  private wsLyricNodes: (LyricNode & { groupIndex: number })[] = [];
+  private wsJudgementNodes: JudgementNode[] = [];
+  private wsMessageNodes: MessageNode[] = [];
+  private firedLyricIndices = new Set<number>();
+  private firedJudgementIndices = new Set<number>();
+  private firedMessageIndices = new Set<number>();
+  private wsMonitorFrame: number | undefined;
   private totalSongs: number = 0;
   private loadingProgress = {
     songName: "",
@@ -48,9 +64,141 @@ export class Player {
   private constructor() {
     this.songs = [];
     this.queueSongs = [];
-    globalEvent.on("player_song_stopped", () =>
-      this.playSongInQueue(),
-    );
+    globalEvent.on("player_song_stopped", () => {
+      this.emitSongEndPacket();
+      this.stopWebsocketMonitor();
+      this.playSongInQueue();
+    });
+  }
+
+  private resetWebsocketTriggers() {
+    this.firedLyricIndices.clear();
+    this.firedJudgementIndices.clear();
+    this.firedMessageIndices.clear();
+  }
+
+  private stopWebsocketMonitor() {
+    if (this.wsMonitorFrame !== undefined) {
+      cancelAnimationFrame(this.wsMonitorFrame);
+      this.wsMonitorFrame = undefined;
+    }
+  }
+
+  private emitSongEndPacket() {
+    const song = this.playingSong;
+
+    if (!song || !song.isWebsocketEnabled()) {
+      return;
+    }
+
+    WebSocketManager.instance().send("song_end", {
+      title: song.getTitle(),
+      artist: song.getArtist(),
+      number: song.getNumber(),
+      time: this.getCurrentTime(),
+      duration: this.getDuration(),
+    });
+  }
+
+  private startWebsocketMonitor() {
+    this.stopWebsocketMonitor();
+
+    const step = () => {
+      const song = this.playingSong;
+
+      if (!song || !this.currentProcessor) {
+        this.wsMonitorFrame = undefined;
+
+        return;
+      }
+
+      if (
+        !this.isPaused() &&
+        song.isWebsocketEnabled() &&
+        WebSocketManager.instance().isConnected()
+      ) {
+        const time = this.getCurrentTime();
+        const ws = WebSocketManager.instance();
+
+        for (const [
+          index,
+          node,
+        ] of this.wsLyricNodes.entries()) {
+          if (
+            !this.firedLyricIndices.has(index) &&
+            time >= node.s &&
+            time <= node.e
+          ) {
+            this.firedLyricIndices.add(index);
+            ws.send("lyric_node", {
+              index,
+              node: {
+                t: node.t,
+                s: node.s,
+                e: node.e,
+                groupIndex: node.groupIndex,
+                ...(node.pf !== undefined
+                  ? { pf: node.pf }
+                  : {}),
+                ...(node.sf !== undefined
+                  ? { sf: node.sf }
+                  : {}),
+                ...(node.ru !== undefined
+                  ? { ru: node.ru }
+                  : {}),
+              },
+            });
+          }
+        }
+
+        for (const [
+          index,
+          node,
+        ] of this.wsJudgementNodes.entries()) {
+          if (
+            !this.firedJudgementIndices.has(index) &&
+            time >= node.s &&
+            time <= node.e
+          ) {
+            this.firedJudgementIndices.add(index);
+            ws.send("judgement_node", {
+              index,
+              node: {
+                n: node.n,
+                s: node.s,
+                e: node.e,
+              },
+            });
+          }
+        }
+
+        for (const [
+          index,
+          node,
+        ] of this.wsMessageNodes.entries()) {
+          if (
+            !this.firedMessageIndices.has(index) &&
+            time >= node.s &&
+            time <= node.e
+          ) {
+            this.firedMessageIndices.add(index);
+            ws.send("message_node", {
+              index,
+              message: node.m,
+              node: {
+                m: node.m,
+                s: node.s,
+                e: node.e,
+              },
+            });
+          }
+        }
+      }
+
+      this.wsMonitorFrame = requestAnimationFrame(step);
+    };
+
+    this.wsMonitorFrame = requestAnimationFrame(step);
   }
 
   public static instance(): Player {
@@ -93,6 +241,7 @@ export class Player {
       preparingAudio: false,
     });
     globalEvent.emit("player_load_end");
+    WebSocketManager.instance().connect();
     await AudioManager.instance().playWaitingMusic();
   }
 
@@ -179,6 +328,12 @@ export class Player {
             }
             song.setBgPath(songJson?.bg_path);
             song.setJudgementPath(songJson?.judgement_path);
+            song.setMessagePath(songJson?.message_path);
+            song.setWebsocketEnabled(
+              typeof songJson?.websocket === "boolean"
+                ? songJson.websocket
+                : undefined,
+            );
             song.setSongType(
               /\.(mid|kar)$/i.test(
                 songJson?.song_path ?? "",
@@ -286,6 +441,16 @@ export class Player {
     playIfEmpty: boolean = false,
   ) {
     this.queueSongs.push(song);
+
+    if (song.isWebsocketEnabled()) {
+      WebSocketManager.instance().send("song_queue", {
+        title: song.getTitle(),
+        artist: song.getArtist(),
+        number: song.getNumber(),
+        song_path: song.getSongPath(),
+      });
+    }
+
     globalEvent.emit("song_queue_added", {
       song,
       queueSongs: this.queueSongs,
@@ -421,6 +586,30 @@ export class Player {
           );
           return { lyricGroups: [], frames: [] };
         });
+      const parsedLyrics = this.lyricFrames as {
+        lyricGroups?: LyricNode[][];
+      };
+      this.wsLyricNodes = (
+        parsedLyrics.lyricGroups ?? []
+      ).flatMap((group, groupIndex) => {
+        return group
+          .filter((node) => node.t.trim().length > 0)
+          .map((node) => {
+            return { ...node, groupIndex };
+          });
+      });
+      const [judgements, messages] = await Promise.all([
+        JudgementParser.getJudgementsFromSong(song).catch(
+          () => [],
+        ),
+        MessageParser.getMessagesFromSong(song).catch(
+          () => [],
+        ),
+      ]);
+      this.wsJudgementNodes = judgements;
+      this.wsMessageNodes = messages;
+      this.resetWebsocketTriggers();
+
       this.currentProcessor?.cleanup();
       this.currentProcessor =
         song.getSongType() === SongType.MIDI
@@ -430,6 +619,18 @@ export class Player {
       await this.currentProcessor?.processSong(song);
       this.currentProcessor?.setMuted(this.muted);
       this.currentProcessor?.start();
+
+      if (song.isWebsocketEnabled()) {
+        WebSocketManager.instance().send("song_start", {
+          title: song.getTitle(),
+          artist: song.getArtist(),
+          number: song.getNumber(),
+          time: this.getCurrentTime(),
+          duration: this.getDuration(),
+        });
+      }
+
+      this.startWebsocketMonitor();
       globalEvent.emit("player_song_played", {
         song,
         queueSongs: this.queueSongs,
@@ -596,6 +797,11 @@ export class Player {
   }
 
   public cleanup() {
+    this.stopWebsocketMonitor();
+    this.resetWebsocketTriggers();
+    this.wsLyricNodes = [];
+    this.wsJudgementNodes = [];
+    this.wsMessageNodes = [];
     this.playRequestId++;
     this.resolvePendingTranslation(null);
     this.selectedTranslationLang = null;

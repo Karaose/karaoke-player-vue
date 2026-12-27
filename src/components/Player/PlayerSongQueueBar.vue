@@ -9,26 +9,6 @@
             : 'block',
       }"
     >
-      <div class="container">
-        <div class="queue-list">
-          <div
-            v-if="playingSong"
-            class="queue-item queue-play"
-          >
-            {{ playingSong.getNumber() }}
-          </div>
-
-          <div
-            v-for="(song, index) in songs"
-            :key="index"
-            class="queue-item"
-          >
-            <p :class="{ 'queue-next': index == 0 }">
-              {{ song.getNumber() }}
-            </p>
-          </div>
-        </div>
-      </div>
       <div class="meta-row">
         <div class="meta-container">
           <div class="current-song">
@@ -62,24 +42,13 @@
             </p>
             <p v-else>None</p>
           </div>
-          <p
-            v-if="speed > 1"
-            class="speed"
-          >
-            {{ speed }}x
-          </p>
-          <p
-            v-if="playingSong && muted"
-            class="muted-badge"
-            role="status"
-          >
-            <q-icon name="volume_off" />
-            {{ $t("player.muted") }}
-          </p>
         </div>
         <div
           v-if="currentTranslation"
           class="translation-container"
+          :class="{
+            'with-bg': showTranslationBackground,
+          }"
         >
           <span
             v-if="translationLang"
@@ -92,10 +61,53 @@
           </span>
         </div>
       </div>
-      <div
-        id="player-song-selection"
-        class="song-selection-slot"
-      ></div>
+      <div class="below-meta-row">
+        <div class="queue-window">
+          <div class="queue-window-header">
+            {{
+              $t("player.queue.in_queue", {
+                count: songs.length,
+              })
+            }}
+          </div>
+          <div class="queue-table-wrapper">
+            <table class="queue-table">
+              <thead>
+                <tr>
+                  <th class="col-number">
+                    {{ $t("player.queue.song_no") }}
+                  </th>
+                  <th class="col-name">
+                    {{ $t("player.queue.name") }}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="(song, index) in songs"
+                  :key="`${song.getNumber()}-${index}`"
+                  :class="{ 'queue-next': index === 0 }"
+                >
+                  <td class="col-number">
+                    {{ formatSongNumber(song.getNumber()) }}
+                  </td>
+                  <td class="col-name">
+                    {{ song.getTitle() }}
+                  </td>
+                </tr>
+                <tr v-if="songs.length === 0">
+                  <td
+                    colspan="2"
+                    class="queue-empty"
+                  >
+                    {{ $t("player.queue.empty") }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -108,6 +120,7 @@ import {
   onUnmounted,
 } from "vue";
 import { Player } from "src/cores/player/init";
+import { SettingsManager } from "src/cores/managers/settings_manager";
 import { TranslationParser } from "src/cores/player/parsers/translationParser";
 import "./PlayerSongQueueBar.scss";
 import globalEvent from "src/cores/global_events";
@@ -123,6 +136,9 @@ export default {
     const songs = ref([]);
     const translations = ref([]);
     const translationLang = ref("");
+    const showTranslationBackground = ref(
+      SettingsManager.instance().getTranslationBackground(),
+    );
     const currentTime = ref(0);
     const speed = ref(1);
     const muted = ref(false);
@@ -175,6 +191,20 @@ export default {
     };
 
     // Format seconds to MM:ss
+
+    const MAX_SONG_NUMBER_DIGITS = 10;
+
+    const formatSongNumber = (number) => {
+      const digits = String(number ?? "").trim();
+
+      if (/^\d+$/.test(digits)) {
+        return digits
+          .slice(-MAX_SONG_NUMBER_DIGITS)
+          .padStart(MAX_SONG_NUMBER_DIGITS, "0");
+      }
+
+      return digits;
+    };
 
     const formatTime = (seconds) => {
       const mins = Math.floor(seconds / 60);
@@ -230,6 +260,12 @@ export default {
       translationLang.value = "";
     };
 
+    const onTranslationBackgroundChanged = ({
+      enabled,
+    }) => {
+      showTranslationBackground.value = Boolean(enabled);
+    };
+
     onMounted(() => {
       globalEvent.on("player_song_played", onSongPlay);
       globalEvent.on("player_song_stopped", onSongStopped);
@@ -244,8 +280,14 @@ export default {
         "player_song_mute_changed",
         onMuteChanged,
       );
+      globalEvent.on(
+        "player_translation_background_changed",
+        onTranslationBackgroundChanged,
+      );
 
       muted.value = Boolean(midiPlayer?.isMuted());
+      showTranslationBackground.value =
+        SettingsManager.instance().getTranslationBackground();
 
       const currentSong = midiPlayer?.getPlayingSong();
       if (currentSong) {
@@ -271,6 +313,10 @@ export default {
         "player_song_mute_changed",
         onMuteChanged,
       );
+      globalEvent.off(
+        "player_translation_background_changed",
+        onTranslationBackgroundChanged,
+      );
 
       if (animationRef.value) {
         cancelAnimationFrame(animationRef.value);
@@ -288,9 +334,11 @@ export default {
       songs,
       currentTranslation,
       translationLang,
+      showTranslationBackground,
       currentTime,
       speed,
       muted,
+      formatSongNumber,
       formatTime,
       midiPlayer,
     };

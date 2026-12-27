@@ -308,6 +308,60 @@ export class SettingsManager {
     );
   }
 
+  public getWebSocketSettings(): {
+    enabled: boolean;
+    host: string;
+    port: number;
+  } {
+    const rawPort = Number(
+      this.getSetting("settings.websocket.port"),
+    );
+    const port =
+      Number.isFinite(rawPort) &&
+      rawPort >= 1 &&
+      rawPort <= 65535
+        ? Math.round(rawPort)
+        : 8765;
+
+    return {
+      enabled:
+        (this.getSetting(
+          "settings.websocket.enabled",
+        ) as boolean) || false,
+      host:
+        (
+          (this.getSetting(
+            "settings.websocket.host",
+          ) as string) || "127.0.0.1"
+        ).trim() || "127.0.0.1",
+      port,
+    };
+  }
+
+  public setWebSocketSettings(value: {
+    enabled: boolean;
+    host: string;
+    port: number;
+  }) {
+    const rawPort = Number(value.port);
+    const port =
+      Number.isFinite(rawPort) &&
+      rawPort >= 1 &&
+      rawPort <= 65535
+        ? Math.round(rawPort)
+        : 8765;
+
+    this.setSetting(
+      "settings.websocket.enabled",
+      Boolean(value.enabled),
+    );
+    this.setSetting(
+      "settings.websocket.host",
+      value.host.trim() || "127.0.0.1",
+    );
+    this.setSetting("settings.websocket.port", port);
+  }
+
   public setLyricOutlineColor(value: string) {
     this.setSetting("settings.lyrics.outlineColor", value);
   }
@@ -322,5 +376,24 @@ export class SettingsManager {
 
   public setLyricFilledColor(value: string) {
     this.setSetting("settings.lyrics.filledColor", value);
+  }
+
+  public getTranslationBackground(): boolean {
+    const value = this.getSetting(
+      "settings.lyrics.translationBackground",
+    );
+
+    if (value === null || value === undefined) {
+      return true;
+    }
+
+    return Boolean(value);
+  }
+
+  public setTranslationBackground(value: boolean) {
+    this.setSetting(
+      "settings.lyrics.translationBackground",
+      Boolean(value),
+    );
   }
 }

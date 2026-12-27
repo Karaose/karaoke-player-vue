@@ -12,6 +12,39 @@
     >
       <PlayerBackground />
       <div class="run-view">
+        <div
+          v-if="muted || speed > 1 || showJudgementCue"
+          class="player-top-status"
+          aria-live="polite"
+        >
+          <span
+            v-if="muted"
+            class="status-icon status-icon--muted"
+            role="status"
+            :title="$t('player.muted')"
+            :aria-label="$t('player.muted')"
+          >
+            <q-icon name="volume_off" />
+          </span>
+          <span
+            v-if="speed > 1"
+            class="status-icon status-icon--speed"
+            role="status"
+            :title="`${speed}x`"
+            :aria-label="`${speed}x`"
+          >
+            <q-icon name="fast_forward" />
+          </span>
+          <span
+            v-if="showJudgementCue"
+            class="status-icon status-icon--piano"
+            role="status"
+            :title="$t('player.shortcuts.piano_cue')"
+            :aria-label="$t('player.shortcuts.piano_cue')"
+          >
+            <q-icon name="piano" />
+          </span>
+        </div>
         <PlayerPitchDetector
           @microphone-change="microphoneActive = $event"
         />
@@ -25,13 +58,15 @@
           />
           <div>
             <PlayerSongSelector
+              ref="songSelectorRef"
               :disabled="
                 showExitDialog ||
                 showSongFinder ||
-                showLyricViewer ||
                 showScoreView ||
                 showTranslationDialog
               "
+              @numpad-change="showSongNumpad = $event"
+              @active-change="handleSongSelectActiveChange"
             />
           </div>
           <div>
@@ -56,6 +91,26 @@
       >
         <q-icon name="pause" /> {{ $t("player.paused") }}
       </div>
+      <div
+        v-if="showCueIndicator"
+        class="player-cue-indicator"
+        role="status"
+        aria-live="polite"
+      >
+        <q-icon
+          :name="showJudgementCue ? 'piano' : 'piano_off'"
+        />
+        <span>
+          {{ $t("player.shortcuts.piano_cue") }}:
+          {{
+            $t(
+              showJudgementCue
+                ? "settings.on"
+                : "settings.off",
+            )
+          }}
+        </span>
+      </div>
       <FpsCounter />
       <ConfirmExit
         v-if="showExitDialog"
@@ -75,7 +130,8 @@
           !showSongFinder &&
           !showLyricViewer &&
           !showScoreView &&
-          !showTranslationDialog
+          !showTranslationDialog &&
+          !showSongNumpad
         "
         class="player-keyboard-hints"
         :aria-label="$t('player.shortcuts.controls')"
@@ -187,6 +243,7 @@ export default {
     const router = useRouter();
     const paused = ref(false);
     const muted = ref(false);
+    const speed = ref(1);
 
     const onPauseChanged = (event: { paused: boolean }) => {
       paused.value = event.paused;
@@ -194,6 +251,10 @@ export default {
 
     const onMuteChanged = (event: { muted: boolean }) => {
       muted.value = event.muted;
+    };
+
+    const onSpeedChanged = (event: { speed: number }) => {
+      speed.value = event.speed;
     };
 
     const resetPause = () => {
@@ -209,9 +270,17 @@ export default {
     const showExitDialog = ref(false);
     const showLoading = ref(true);
     const showSongFinder = ref(false);
+    const showSongNumpad = ref(false);
+    const songSelectActive = ref(false);
+    const songSelectorRef = ref<{
+      closeNumpad: () => void;
+      dismiss: () => void;
+    } | null>(null);
     const showLyricViewer = ref<boolean>(false);
     const showJudgement = ref(false);
     const showJudgementCue = ref(false);
+    const showCueIndicator = ref(false);
+    let cueIndicatorTimeout: number | undefined;
     const showScoreView = ref(false);
     const currentScore = ref(0);
     const showTranslationDialog = ref(false);
@@ -279,12 +348,46 @@ export default {
       showExitDialog.value = false;
     };
 
+    const setJudgementVisible = (visible: boolean) => {
+      if (showJudgement.value === visible) {
+        return;
+      }
+
+      showJudgement.value = visible;
+      globalEvent.emit("player_toggle_judgement", {
+        show: visible,
+      });
+    };
+
+    const handleSongSelectActiveChange = (
+      active: boolean,
+    ) => {
+      songSelectActive.value = active;
+
+      if (active) {
+        showSongFinder.value = false;
+        showLyricViewer.value = false;
+        setJudgementVisible(false);
+      }
+    };
+
     const openSongFinder = () => {
+      songSelectorRef.value?.dismiss();
+      showLyricViewer.value = false;
+      setJudgementVisible(false);
       showSongFinder.value = true;
     };
 
     const closeSongFinder = () => {
       showSongFinder.value = false;
+    };
+
+    const toggleSongFinder = () => {
+      if (showSongFinder.value) {
+        closeSongFinder();
+      } else {
+        openSongFinder();
+      }
     };
 
     const handleConfirm = () => {
@@ -305,7 +408,35 @@ export default {
     };
 
     const toggleLyricViewer = () => {
-      showLyricViewer.value = !showLyricViewer.value;
+      if (showLyricViewer.value) {
+        showLyricViewer.value = false;
+      } else {
+        songSelectorRef.value?.dismiss();
+        showSongFinder.value = false;
+        setJudgementVisible(false);
+        showLyricViewer.value = true;
+      }
+    };
+
+    const toggleJudgement = () => {
+      if (showJudgement.value) {
+        setJudgementVisible(false);
+      } else {
+        songSelectorRef.value?.dismiss();
+        showSongFinder.value = false;
+        showLyricViewer.value = false;
+        setJudgementVisible(true);
+      }
+    };
+
+    const triggerCueIndicator = () => {
+      showCueIndicator.value = true;
+      window.clearTimeout(cueIndicatorTimeout);
+
+      cueIndicatorTimeout = window.setTimeout(() => {
+        showCueIndicator.value = false;
+        cueIndicatorTimeout = undefined;
+      }, 1400);
     };
 
     const handleSongStopped = ({
@@ -341,17 +472,24 @@ export default {
         return;
       }
       const key = remoteKey(e);
+      const target = e.target as HTMLElement | null;
+      const isTextInput = Boolean(
+        target?.closest(
+          'input, textarea, select, [contenteditable="true"]',
+        ),
+      );
       const mediaKey = [
         "MediaPlayPause",
         "MediaPause",
         "MediaPlay",
       ].includes(key);
+
       if (
         !mediaKey &&
         (showExitDialog.value ||
-          showSongFinder.value ||
-          showLyricViewer.value ||
-          showTranslationDialog.value)
+          showSongNumpad.value ||
+          showTranslationDialog.value ||
+          isTextInput)
       ) {
         return;
       }
@@ -376,26 +514,59 @@ export default {
       } else if (key === "Escape") {
         e.preventDefault();
         if (!e.repeat) {
-          openExitDialog();
+          if (showLyricViewer.value) {
+            closeLyricViewer();
+          } else if (songSelectActive.value) {
+            songSelectorRef.value?.dismiss();
+          } else {
+            openExitDialog();
+          }
         }
       } else if (e.key === "f" || e.key === "F") {
-        openSongFinder();
+        if (
+          e.repeat ||
+          e.ctrlKey ||
+          e.altKey ||
+          e.metaKey
+        ) {
+          return;
+        }
+
+        e.preventDefault();
+        toggleSongFinder();
       } else if (e.key === "x" || e.key === "X") {
-        const speed = Player.instance()
+        const currentSpeed = Player.instance()
           .getProcessor()
           ?.getSpeed();
         Player.instance()
           .getProcessor()
-          ?.setSpeed(speed == 1 ? 3 : 1);
+          ?.setSpeed(currentSpeed == 1 ? 3 : 1);
       } else if (e.key === "n" || e.key === "N") {
         Player.instance().nextSong(true);
       } else if (e.key === "l" || e.key === "L") {
+        if (
+          e.repeat ||
+          e.ctrlKey ||
+          e.altKey ||
+          e.metaKey
+        ) {
+          return;
+        }
+
+        e.preventDefault();
         toggleLyricViewer();
       } else if (e.key === "j" || e.key === "J") {
-        showJudgement.value = !showJudgement.value;
-        globalEvent.emit("player_toggle_judgement", {
-          show: showJudgement.value,
-        });
+        if (
+          e.repeat ||
+          e.ctrlKey ||
+          e.altKey ||
+          e.metaKey
+        ) {
+          return;
+        }
+
+        e.preventDefault();
+        toggleJudgement();
       } else if (e.key === "s" || e.key === "S") {
         if (
           e.repeat ||
@@ -410,6 +581,7 @@ export default {
         globalEvent.emit("player_toggle_judgement_cue", {
           enabled: showJudgementCue.value,
         });
+        triggerCueIndicator();
       } else if (e.key === "m" || e.key === "M") {
         if (
           e.repeat ||
@@ -433,7 +605,13 @@ export default {
         "player_song_mute_changed",
         onMuteChanged,
       );
+      globalEvent.on(
+        "player_song_speed_changed",
+        onSpeedChanged,
+      );
       muted.value = Player.instance().isMuted();
+      speed.value =
+        Player.instance().getProcessor()?.getSpeed() ?? 1;
       globalEvent.on("player_song_played", resetPause);
       globalEvent.on("player_song_stopped", resetPause);
       if (
@@ -449,6 +627,10 @@ export default {
             closeExitDialog();
           } else if (showTranslationDialog.value) {
             handleTranslationSelect(null);
+          } else if (showSongNumpad.value) {
+            songSelectorRef.value?.closeNumpad();
+          } else if (songSelectActive.value) {
+            songSelectorRef.value?.dismiss();
           } else if (showSongFinder.value) {
             closeSongFinder();
           } else if (showLyricViewer.value) {
@@ -512,6 +694,11 @@ export default {
         "player_song_mute_changed",
         onMuteChanged,
       );
+      globalEvent.off(
+        "player_song_speed_changed",
+        onSpeedChanged,
+      );
+      window.clearTimeout(cueIndicatorTimeout);
       globalEvent.off("player_song_played", resetPause);
       globalEvent.off("player_song_stopped", resetPause);
       alive = false;
@@ -544,12 +731,19 @@ export default {
     return {
       paused,
       muted,
+      speed,
       microphoneActive,
       showKeyboardHints,
       showLoading,
       showExitDialog,
       showSongFinder,
+      showSongNumpad,
+      songSelectActive,
+      songSelectorRef,
+      handleSongSelectActiveChange,
       showLyricViewer,
+      showJudgementCue,
+      showCueIndicator,
       showScoreView,
       currentScore,
       showTranslationDialog,

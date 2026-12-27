@@ -12,6 +12,9 @@ interface AppEvents {
 
   player_toggle_judgement: { show: boolean };
   player_toggle_judgement_cue: { enabled: boolean };
+  player_translation_background_changed: {
+    enabled: boolean;
+  };
 
   player_translation_select: {
     song: Song;

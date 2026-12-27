@@ -2,15 +2,10 @@
   <div class="player-song-finder">
     <div
       v-if="open"
-      class="song-finder-backdrop"
-      @click="handleClose"
-    ></div>
-    <div
-      v-if="open"
       ref="dialog"
       class="song-finder-dialog"
       role="dialog"
-      aria-modal="true"
+      aria-modal="false"
       :aria-label="t('player.shortcuts.find_song')"
     >
       <div class="dialog-content">

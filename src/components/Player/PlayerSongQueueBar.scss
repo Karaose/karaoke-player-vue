@@ -5,55 +5,134 @@
   padding: 0 3rem;
   box-sizing: border-box;
 
-  .song-selection-slot {
-    display: flex;
-    justify-content: flex-start;
-    align-items: center;
-    margin-top: 8px;
-  }
-
-  .container {
-    background: rgba(theme.$black-color, 0.6392);
-    padding: 10px 20px;
-    margin-top: calc(20px + var(--window-titlebar-height, 0px));
-    border-radius: 10px;
-    border-bottom-left-radius: 0px;
-    border: 2px solid theme.$black-color;
-  }
-
-  .queue-list {
-    display: flex;
-    gap: 15px;
-    align-items: center;
-  }
-
-  .queue-item {
-    font-size: 24px;
-    color: theme.$white-color;
-  }
-
-  .queue-play {
-    color: #68ff68;
-  }
-
-  .queue-next {
-    color: #fff200;
-  }
-
   .meta-row {
     display: flex;
     align-items: center;
     justify-content: flex-start;
     gap: 16px;
     width: 100%;
+    height: 40px;
+    margin-top: calc(
+      20px + var(--window-titlebar-height, 0px)
+    );
+  }
+
+  .below-meta-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 16px;
+    margin-top: 10px;
+  }
+
+  .queue-window {
+    width: 340px;
+    max-width: 42vw;
+    border-radius: 8px;
+    border: 1px solid rgba(theme.$white-color, 0.22);
+    background: rgba(theme.$black-color, 0.72);
+    box-shadow: 0 4px 14px rgba(theme.$black-color, 0.45);
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .queue-window-header {
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    color: theme.$white-color;
+    background: rgba(theme.$white-color, 0.08);
+    border-bottom: 1px solid rgba(theme.$white-color, 0.14);
+  }
+
+  .queue-table-wrapper {
+    max-height: 120px;
+    overflow: hidden;
+  }
+
+  .queue-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 13px;
+    color: theme.$text-table-color;
+
+    thead {
+      position: sticky;
+      top: 0;
+      background: rgba(20, 21, 26, 0.95);
+      z-index: 1;
+
+      th {
+        padding: 5px 10px;
+        text-align: left;
+        font-weight: 600;
+        font-size: 12px;
+        color: theme.$text-secondary-color;
+        border-bottom: 1px solid
+          rgba(theme.$white-color, 0.12);
+      }
+
+    }
+
+    tbody {
+
+      tr {
+        border-bottom: 1px solid
+          rgba(theme.$white-color, 0.08);
+
+        &:last-child {
+          border-bottom: none;
+        }
+
+        &.queue-next {
+          color: #fff200;
+        }
+
+      }
+
+      td {
+        padding: 5px 10px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .queue-empty {
+        text-align: center;
+        color: theme.$text-muted-color;
+        padding: 8px 10px;
+      }
+
+    }
+
+    .col-number {
+      width: 112px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .col-name {
+      width: auto;
+    }
+
   }
 
   .translation-container {
     display: flex;
     align-items: center;
     gap: 10px;
-    flex: 1;
+    flex: 0 1 auto;
     min-width: 0;
+    max-width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+
+    &.with-bg {
+      background-color: rgba(theme.$black-color, 0.55);
+      padding: 0 12px 0 6px;
+      border-radius: 8px;
+    }
+
   }
 
   .translation-badge {
@@ -83,36 +162,13 @@
     box-sizing: border-box;
     background-color: theme.$white-color;
     color: theme.$black-color;
-    padding: 2px 20px;
+    padding: 0 20px;
+    height: 100%;
     border-radius: 10px;
-    border-top-left-radius: 0px;
-    border-top-right-radius: 0px;
     display: inline-flex;
+    align-items: center;
     flex-shrink: 0;
     gap: 10px;
-
-    .speed {
-      color: theme.$white-color;
-      background-color: #0d9700;
-      padding: 0 10px;
-      border-radius: 10px;
-      font-size: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .muted-badge {
-      color: theme.$white-color;
-      background-color: theme.$negative-color;
-      padding: 0 10px;
-      border-radius: 10px;
-      font-size: 15px;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
 
     .current-song {
       font-size: 20px;

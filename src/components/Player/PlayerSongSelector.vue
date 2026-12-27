@@ -1,47 +1,110 @@
 <template>
-  <Teleport
-    to="#player-song-selection"
-    :disabled="!isPlaying"
+  <div
+    v-if="!isPlaying || hasInput || showNumpad"
+    class="player-song-selector"
+    :class="{
+      'player-song-selector--panel': isPlaying,
+    }"
+    aria-live="polite"
   >
+    <p class="label">{{ $t("player.select_song") }}:</p>
     <div
-      v-if="!isPlaying || hasInput"
-      class="player-song-selector"
-      :class="{
-        'player-song-selector--compact': isPlaying,
-      }"
-      aria-live="polite"
+      class="number"
+      role="text"
+      :aria-label="digits.join('')"
     >
-      <p class="label">{{ $t("player.select_song") }}:</p>
-      <p class="number">{{ digits.join("") }}</p>
-      <p
-        v-if="title"
-        class="title"
+      <span
+        v-for="(digit, index) in displayDigits"
+        :key="index"
+        class="digit-arrow"
       >
-        {{ title }}
-      </p>
+        <svg
+          class="digit-arrow-bg"
+          viewBox="0 0 64 72"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <polygon
+            class="digit-arrow-shape"
+            points="2,2 48,2 62,36 48,70 2,70 16,36"
+          />
+        </svg>
+        <span class="digit-arrow-value">{{ digit }}</span>
+      </span>
     </div>
-  </Teleport>
+    <p
+      v-if="title"
+      class="title"
+    >
+      {{ title }}
+    </p>
+    <PlayerSongNumpad
+      v-if="showNumpad && isPlaying"
+      :song-title="title"
+      :embedded="true"
+      @digit="appendDigit"
+      @delete="deleteDigit"
+      @confirm="handleNumpadConfirm"
+      @cancel="closeNumpad"
+    />
+  </div>
+  <PlayerSongNumpad
+    v-if="showNumpad && !isPlaying"
+    :song-title="title"
+    :embedded="false"
+    @digit="appendDigit"
+    @delete="deleteDigit"
+    @confirm="handleNumpadConfirm"
+    @cancel="closeNumpad"
+  />
 </template>
 
 <script setup lang="ts">
 import "./PlayerSongSelector.scss";
-import { computed, ref, onMounted, onUnmounted } from "vue";
+import {
+  computed,
+  onMounted,
+  onUnmounted,
+  ref,
+  watch,
+} from "vue";
 import { Player } from "src/cores/player/init";
 import globalEvent from "src/cores/global_events";
 import type { Song } from "src/cores/player/obj/song";
+import { remoteKey } from "src/cores/utils/remote_key";
+import PlayerSongNumpad from "./PlayerSongNumpad.vue";
 
 const MAX_SONG_NUMBER_DIGITS = 10;
+const ENTER_HOLD_MS = 450;
+const DIGIT_COUNT_STEP_MS = 28;
 
 const props = withDefaults(
   defineProps<{ disabled?: boolean }>(),
   { disabled: false },
 );
+
+const emit = defineEmits<{
+  "numpad-change": [open: boolean];
+  "active-change": [active: boolean];
+}>();
+
 const player = Player.instance();
 const digits = ref<string[]>(
   Array(MAX_SONG_NUMBER_DIGITS).fill("0"),
 );
+const displayDigits = ref<string[]>(
+  Array(MAX_SONG_NUMBER_DIGITS).fill("0"),
+);
 const hasInput = ref(false);
 const isPlaying = ref(player.getPlayingSong() !== null);
+const showNumpad = ref(false);
+
+const isPanelActive = computed(() => {
+  return (
+    isPlaying.value && (hasInput.value || showNumpad.value)
+  );
+});
 
 const title = computed(() => {
   return (
@@ -52,17 +115,47 @@ const title = computed(() => {
 });
 
 let inactivityTimeout: number | undefined;
+let digitCountInterval: number | undefined;
+let enterHoldTimeout: number | undefined;
+let enterHoldActive = false;
+let enterHoldTriggered = false;
+
+const stopDigitCountAnimation = () => {
+  if (digitCountInterval !== undefined) {
+    window.clearInterval(digitCountInterval);
+    digitCountInterval = undefined;
+  }
+};
+
+const clearEnterHold = () => {
+  if (enterHoldTimeout !== undefined) {
+    window.clearTimeout(enterHoldTimeout);
+    enterHoldTimeout = undefined;
+  }
+
+  enterHoldActive = false;
+  enterHoldTriggered = false;
+};
 
 const resetSelection = () => {
   window.clearTimeout(inactivityTimeout);
   inactivityTimeout = undefined;
+  stopDigitCountAnimation();
   digits.value = Array(MAX_SONG_NUMBER_DIGITS).fill("0");
+  displayDigits.value = Array(MAX_SONG_NUMBER_DIGITS).fill(
+    "0",
+  );
   hasInput.value = false;
 };
 
 const refreshInactivity = () => {
   window.clearTimeout(inactivityTimeout);
-  if (isPlaying.value && hasInput.value) {
+
+  if (
+    isPlaying.value &&
+    hasInput.value &&
+    !showNumpad.value
+  ) {
     inactivityTimeout = window.setTimeout(
       resetSelection,
       10000,
@@ -70,10 +163,124 @@ const refreshInactivity = () => {
   }
 };
 
+const appendDigit = (digitChar: string) => {
+  if (!/^[0-9]$/.test(digitChar)) {
+    return;
+  }
+
+  stopDigitCountAnimation();
+  hasInput.value = true;
+
+  const nextDigits = [...digits.value.slice(1), digitChar];
+  digits.value = nextDigits;
+
+  const targetDigit = Number(digitChar);
+  const settledPrefix = nextDigits.slice(0, -1);
+
+  displayDigits.value = [...settledPrefix, "0"];
+
+  if (targetDigit > 0) {
+    let current = 0;
+
+    digitCountInterval = window.setInterval(() => {
+      current += 1;
+      displayDigits.value = [
+        ...settledPrefix,
+        String(current),
+      ];
+
+      if (current >= targetDigit) {
+        stopDigitCountAnimation();
+      }
+    }, DIGIT_COUNT_STEP_MS);
+  }
+
+  refreshInactivity();
+};
+
+const deleteDigit = () => {
+  if (!hasInput.value) {
+    return;
+  }
+
+  stopDigitCountAnimation();
+
+  const nextDigits = ["0", ...digits.value.slice(0, -1)];
+  digits.value = nextDigits;
+  displayDigits.value = [...nextDigits];
+
+  if (nextDigits.every((digit) => digit === "0")) {
+    hasInput.value = false;
+  }
+
+  refreshInactivity();
+};
+
+const submitSongNumber = (): boolean => {
+  if (!hasInput.value) {
+    return false;
+  }
+
+  const number = digits.value.join("");
+
+  if (
+    !/^\d{1,10}$/.test(number) ||
+    !player.getSongByNumber(number)
+  ) {
+    return false;
+  }
+
+  // addSongByNumber already starts playback when adding to an idle queue.
+  player.addSongByNumber(number);
+  resetSelection();
+  return true;
+};
+
+const openNumpad = () => {
+  clearEnterHold();
+
+  if (props.disabled || showNumpad.value) {
+    return;
+  }
+
+  window.clearTimeout(inactivityTimeout);
+  inactivityTimeout = undefined;
+  showNumpad.value = true;
+  emit("numpad-change", true);
+};
+
+const closeNumpad = () => {
+  clearEnterHold();
+
+  if (!showNumpad.value) {
+    return;
+  }
+
+  showNumpad.value = false;
+  emit("numpad-change", false);
+  refreshInactivity();
+};
+
+const dismiss = () => {
+  closeNumpad();
+
+  if (isPlaying.value && hasInput.value) {
+    resetSelection();
+  }
+};
+
+const handleNumpadConfirm = () => {
+  if (submitSongNumber()) {
+    closeNumpad();
+  }
+};
+
 const handleKeyDown = (event: KeyboardEvent) => {
   const target = event.target as HTMLElement | null;
+
   if (
     props.disabled ||
+    showNumpad.value ||
     event.defaultPrevented ||
     event.ctrlKey ||
     event.altKey ||
@@ -85,40 +292,56 @@ const handleKeyDown = (event: KeyboardEvent) => {
     return;
   }
 
+  const key = remoteKey(event);
+
   refreshInactivity();
 
   if (/^[0-9]$/.test(event.key)) {
-    hasInput.value = true;
-    digits.value = [...digits.value.slice(1), event.key];
-    refreshInactivity();
-  } else if (event.key === "Backspace" && hasInput.value) {
+    appendDigit(event.key);
+  } else if (key === "Backspace" && hasInput.value) {
     event.preventDefault();
-    digits.value = ["0", ...digits.value.slice(0, -1)];
+    deleteDigit();
+  } else if (key === "Enter") {
+    event.preventDefault();
 
-    if (digits.value.every((digit) => digit === "0")) {
-      hasInput.value = false;
-    }
-
-    refreshInactivity();
-  } else if (
-    event.key === "Enter" &&
-    hasInput.value &&
-    !event.repeat
-  ) {
-    const number = digits.value.join("");
-
-    if (
-      !/^\d{1,10}$/.test(number) ||
-      !player.getSongByNumber(number)
-    ) {
+    if (event.repeat || enterHoldActive) {
       return;
     }
 
-    event.preventDefault();
-    // addSongByNumber already starts playback when adding to an idle queue.
-    player.addSongByNumber(number);
-    resetSelection();
+    enterHoldActive = true;
+    enterHoldTriggered = false;
+
+    enterHoldTimeout = window.setTimeout(() => {
+      enterHoldTimeout = undefined;
+      enterHoldTriggered = true;
+      openNumpad();
+    }, ENTER_HOLD_MS);
   }
+};
+
+const handleKeyUp = (event: KeyboardEvent) => {
+  if (!enterHoldActive) {
+    return;
+  }
+
+  const key = remoteKey(event);
+
+  if (key !== "Enter") {
+    return;
+  }
+
+  event.preventDefault();
+
+  const wasHoldTriggered = enterHoldTriggered;
+  clearEnterHold();
+
+  if (!wasHoldTriggered && !props.disabled) {
+    submitSongNumber();
+  }
+};
+
+const handleWindowBlur = () => {
+  clearEnterHold();
 };
 
 const onSongPlayed = (event: { song: Song | null }) => {
@@ -132,15 +355,40 @@ const onSongStopped = () => {
   inactivityTimeout = undefined;
 };
 
+watch(isPanelActive, (active) => {
+  emit("active-change", active);
+});
+
+watch(
+  () => props.disabled,
+  (disabled) => {
+    if (disabled) {
+      clearEnterHold();
+      closeNumpad();
+    }
+  },
+);
+
+defineExpose({
+  closeNumpad,
+  dismiss,
+});
+
 onMounted(() => {
   window.addEventListener("keydown", handleKeyDown);
+  window.addEventListener("keyup", handleKeyUp);
+  window.addEventListener("blur", handleWindowBlur);
   globalEvent.on("player_song_played", onSongPlayed);
   globalEvent.on("player_song_stopped", onSongStopped);
 });
 
 onUnmounted(() => {
   window.clearTimeout(inactivityTimeout);
+  stopDigitCountAnimation();
+  clearEnterHold();
   window.removeEventListener("keydown", handleKeyDown);
+  window.removeEventListener("keyup", handleKeyUp);
+  window.removeEventListener("blur", handleWindowBlur);
   globalEvent.off("player_song_played", onSongPlayed);
   globalEvent.off("player_song_stopped", onSongStopped);
 });

@@ -3,16 +3,19 @@
 .player-pitch-detector {
   --pitch-white: #{theme.$white-color};
   --pitch-black: #{theme.$black-color};
-  --pitch-background: #{rgba(theme.$black-color, 0.7)};
+  --pitch-background: #{rgba(theme.$black-color, 0.72)};
   --pitch-grid: #{rgba(theme.$white-color, 0.08)};
   --pitch-target: #{theme.$pitch-target-color};
   --pitch-scan: #{theme.$text-secondary-color};
   --pitch-active: #{theme.$primary-color};
   position: fixed;
-  top: 20vh;
-  left: 0;
-  right: 0;
+  top: calc(68px + var(--window-titlebar-height, 0px));
+  left: calc(3rem + 340px + 16px);
+  right: 3rem;
   height: auto;
+  border-radius: 8px;
+  border: 1px solid rgba(theme.$white-color, 0.22);
+  overflow: hidden;
   z-index: 100;
   pointer-events: none;
 }
