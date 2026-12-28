@@ -159,6 +159,9 @@ export default {
       show_fps: "Show FPS counter",
       show_fps_hint:
         "Displays the real-time frames-per-second counter overlay.",
+      song_title_delay: "Title time before countdown",
+      song_title_delay_hint:
+        "Seconds shown for the title before the 3s countdown starts (total minimum lead time before first lyric = setting + 3s).",
     },
     sounds: {
       tab: "Sounds",

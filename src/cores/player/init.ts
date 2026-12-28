@@ -53,6 +53,9 @@ export class Player {
   private firedJudgementIndices = new Set<number>();
   private firedMessageIndices = new Set<number>();
   private wsMonitorFrame: number | undefined;
+  private introTimer: number | undefined;
+  private introResolve: (() => void) | null = null;
+  private preRollEndTime: number | null = null;
   private totalSongs: number = 0;
   private loadingProgress = {
     songName: "",
@@ -75,6 +78,44 @@ export class Player {
     this.firedLyricIndices.clear();
     this.firedJudgementIndices.clear();
     this.firedMessageIndices.clear();
+  }
+
+  private clearIntroTimer() {
+    this.preRollEndTime = null;
+
+    if (this.introTimer !== undefined) {
+      window.clearTimeout(this.introTimer);
+      this.introTimer = undefined;
+    }
+
+    if (this.introResolve) {
+      const resolve = this.introResolve;
+      this.introResolve = null;
+      resolve();
+    }
+  }
+
+  private waitForIntro(
+    durationSeconds: number,
+  ): Promise<void> {
+    this.clearIntroTimer();
+
+    if (durationSeconds <= 0) {
+      return Promise.resolve();
+    }
+
+    this.preRollEndTime =
+      performance.now() + durationSeconds * 1000;
+
+    return new Promise<void>((resolve) => {
+      this.introResolve = resolve;
+      this.introTimer = window.setTimeout(() => {
+        this.preRollEndTime = null;
+        this.introTimer = undefined;
+        this.introResolve = null;
+        resolve();
+      }, durationSeconds * 1000);
+    });
   }
 
   private stopWebsocketMonitor() {
@@ -576,16 +617,27 @@ export class Player {
             .buffer;
 
       this.playingSong.setFileBuffer(songBuffer);
-      this.lyricFrames =
+      const minIntro =
+        SettingsManager.instance().getSongTitleDelay();
+      const parsedLyricsData =
         await LyricParser.parseLyricFramesFromSong(
           song,
+          minIntro,
         ).catch((error) => {
           console.error(
             "Could not load song lyrics:",
             error,
           );
-          return { lyricGroups: [], frames: [] };
+          return {
+            lyricGroups: [],
+            frames: [],
+            firstLyricStart: 0,
+            preRollSeconds: 0,
+          };
         });
+      this.lyricFrames = parsedLyricsData;
+      const preRollSeconds =
+        parsedLyricsData.preRollSeconds ?? 0;
       const parsedLyrics = this.lyricFrames as {
         lyricGroups?: LyricNode[][];
       };
@@ -617,8 +669,30 @@ export class Player {
           : new KaraokePlayerAudioProcessor();
 
       await this.currentProcessor?.processSong(song);
+
+      if (requestId !== this.playRequestId) {
+        return;
+      }
+
+      if (preRollSeconds > 0) {
+        this.preRollEndTime =
+          performance.now() + preRollSeconds * 1000;
+        globalEvent.emit("player_song_played", {
+          song,
+          queueSongs: this.queueSongs,
+        });
+        await this.waitForIntro(preRollSeconds);
+
+        if (requestId !== this.playRequestId) {
+          return;
+        }
+      }
+
       this.currentProcessor?.setMuted(this.muted);
       this.currentProcessor?.start();
+      globalEvent.emit("player_song_audio_started", {
+        song,
+      });
 
       if (song.isWebsocketEnabled()) {
         WebSocketManager.instance().send("song_start", {
@@ -631,10 +705,13 @@ export class Player {
       }
 
       this.startWebsocketMonitor();
-      globalEvent.emit("player_song_played", {
-        song,
-        queueSongs: this.queueSongs,
-      });
+
+      if (preRollSeconds <= 0) {
+        globalEvent.emit("player_song_played", {
+          song,
+          queueSongs: this.queueSongs,
+        });
+      }
     } catch (error) {
       console.error("Error playing song:", error);
       this.currentProcessor?.cleanup();
@@ -702,6 +779,17 @@ export class Player {
       this.currentProcessor?.getCurrentPlaybackTime() || 0
     );
   }
+
+  public getEffectiveTime(): number {
+    if (this.preRollEndTime !== null) {
+      return -Math.max(
+        0,
+        (this.preRollEndTime - performance.now()) / 1000,
+      );
+    }
+
+    return this.getCurrentTime();
+  }
   public getPlayingSong(): Song | null {
     return this.playingSong;
   }
@@ -763,6 +851,10 @@ export class Player {
 
   public isPaused(): boolean {
     return this.currentProcessor?.isPausedState() ?? false;
+  }
+
+  public isInPreRoll(): boolean {
+    return this.preRollEndTime !== null;
   }
 
   public setPaused(paused: boolean): void {
@@ -835,6 +927,7 @@ export class Player {
   }
 
   public nextSong(interrupted: boolean = false) {
+    this.clearIntroTimer();
     this.currentProcessor?.stop(interrupted);
     this.lyricFrames = [];
     if (!interrupted) {
@@ -843,6 +936,7 @@ export class Player {
   }
 
   public cleanup() {
+    this.clearIntroTimer();
     this.stopWebsocketMonitor();
     this.resetWebsocketTriggers();
     this.wsLyricNodes = [];

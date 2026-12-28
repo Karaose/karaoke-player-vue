@@ -419,9 +419,7 @@ function animate() {
   if (!mounted || !song) {
     return;
   }
-  renderTime(
-    player.getProcessor()?.getCurrentPlaybackTime() ?? 0,
-  );
+  renderTime(player.getEffectiveTime());
   animationFrame = requestAnimationFrame(animate);
 }
 

@@ -62,8 +62,15 @@ function disposeVideoElement() {
   video.value.currentTime = 0;
 }
 
+function shouldPauseBackground(): boolean {
+  return (
+    player.isPaused() ||
+    (isSongBackgroundActive && player.isInPreRoll())
+  );
+}
+
 function guardPausedVideo() {
-  if (player.isPaused()) {
+  if (shouldPauseBackground()) {
     video.value?.pause();
   }
 }
@@ -89,7 +96,7 @@ function syncPlayback() {
   }
   video.value.muted = true;
   syncPlaybackRate();
-  if (player.isPaused()) {
+  if (shouldPauseBackground()) {
     video.value.pause();
   } else {
 
@@ -192,6 +199,25 @@ const onSongPlayed = () => {
   reloadBackground();
 };
 
+const onSongAudioStarted = () => {
+  if (
+    !alive ||
+    !isSongBackgroundActive ||
+    isImage.value ||
+    !video.value
+  ) {
+    return;
+  }
+
+  try {
+    video.value.currentTime = 0;
+  } catch {
+    // Ignore seek errors before metadata is loaded.
+  }
+
+  syncPlayback();
+};
+
 const onSongStopped = () => {
   if (isSongBackgroundActive) {
     disposeVideoElement();
@@ -245,6 +271,10 @@ const onSongSeeked = ({ time }: { time: number }) => {
 onMounted(() => {
   alive = true;
   globalEvent.on("player_song_played", onSongPlayed);
+  globalEvent.on(
+    "player_song_audio_started",
+    onSongAudioStarted,
+  );
   globalEvent.on("player_song_stopped", onSongStopped);
   globalEvent.on(
     "player_song_pause_changed",
@@ -262,6 +292,10 @@ onBeforeUnmount(() => {
   alive = false;
   generation++;
   globalEvent.off("player_song_played", onSongPlayed);
+  globalEvent.off(
+    "player_song_audio_started",
+    onSongAudioStarted,
+  );
   globalEvent.off("player_song_stopped", onSongStopped);
   globalEvent.off(
     "player_song_pause_changed",

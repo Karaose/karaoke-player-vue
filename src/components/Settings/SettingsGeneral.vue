@@ -46,6 +46,22 @@
     <p class="setting-hint">
       {{ t("settings.general.show_fps_hint") }}
     </p>
+    <div class="setting-row">
+      <label class="label">{{
+        t("settings.general.song_title_delay")
+      }}</label>
+      <SettingsNumber
+        v-model="songTitleDelay"
+        :label="t('settings.general.song_title_delay')"
+        :min="0"
+        :max="15"
+        suffix="s"
+        @update:model-value="updateSongTitleDelay"
+      />
+    </div>
+    <p class="setting-hint">
+      {{ t("settings.general.song_title_delay_hint") }}
+    </p>
   </div>
 </template>
 
@@ -59,6 +75,7 @@ import {
 import globalEvent from "src/cores/global_events";
 import SettingsSelect from "./SettingsSelect.vue";
 import SettingsOnOff from "./SettingsOnOff.vue";
+import SettingsNumber from "./SettingsNumber.vue";
 
 const { t } = useI18n();
 const settings = SettingsManager.instance();
@@ -69,6 +86,9 @@ const hideEmptyQueue = ref<boolean>(
   settings.getHideEmptyQueue(),
 );
 const showFps = ref<boolean>(settings.getShowFps());
+const songTitleDelay = ref<number>(
+  settings.getSongTitleDelay(),
+);
 
 const visualOptions = computed(() => {
   return [
@@ -103,6 +123,10 @@ function updateShowFps(value: boolean) {
   globalEvent.emit("player_show_fps_changed", {
     enabled: Boolean(value),
   });
+}
+
+function updateSongTitleDelay(value: number) {
+  settings.setSongTitleDelay(value);
 }
 </script>
 

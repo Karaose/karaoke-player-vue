@@ -107,6 +107,36 @@ export class SettingsManager {
     );
   }
 
+  public getSongTitleDelay(): number {
+    const raw = this.getSetting(
+      "settings.general.songTitleDelay",
+    );
+
+    if (raw === null || raw === undefined) {
+      return 2;
+    }
+
+    const num = Number(raw);
+
+    if (!Number.isFinite(num)) {
+      return 2;
+    }
+
+    return Math.max(0, Math.min(15, Math.round(num)));
+  }
+
+  public setSongTitleDelay(value: number) {
+    const num = Number(value);
+    const clamped = Number.isFinite(num)
+      ? Math.max(0, Math.min(15, Math.round(num)))
+      : 2;
+
+    this.setSetting(
+      "settings.general.songTitleDelay",
+      clamped,
+    );
+  }
+
   public setSettingsHomeMusicVolume(value: number) {
     this.setSetting(
       "settings.general.homeMusicVolume",

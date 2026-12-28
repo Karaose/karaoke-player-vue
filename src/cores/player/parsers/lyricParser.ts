@@ -43,9 +43,12 @@ export interface LyricFrame {
 export class LyricParser {
   public static async parseLyricFramesFromSong(
     song: Song,
+    minIntroSeconds = 0,
   ): Promise<{
     lyricGroups: LyricNodeGroup[];
     frames: LyricFrame[];
+    firstLyricStart: number;
+    preRollSeconds: number;
   }> {
     let fileContent: string | null = null;
     if (isPlatformPhone()) {
@@ -69,27 +72,56 @@ export class LyricParser {
     }
 
     if (!fileContent) {
-      return { lyricGroups: [], frames: [] };
+      return {
+        lyricGroups: [],
+        frames: [],
+        firstLyricStart: 0,
+        preRollSeconds: 0,
+      };
     }
 
     try {
       const lyricGroups: LyricNodeGroup[] =
         JSON.parse(fileContent);
+      const firstLyricStart =
+        lyricGroups[0]?.[0]?.s ?? 0;
+      const COUNTDOWN_SECONDS = 3;
+      const requiredLeadSeconds =
+        Math.max(0, minIntroSeconds) + COUNTDOWN_SECONDS;
+      const preRollSeconds =
+        lyricGroups.length > 0
+          ? Math.max(
+              0,
+              requiredLeadSeconds - firstLyricStart,
+            )
+          : 0;
       const frames = this.createLyricFrames(
         song,
         lyricGroups,
+        preRollSeconds,
       );
 
-      return { lyricGroups, frames };
+      return {
+        lyricGroups,
+        frames,
+        firstLyricStart,
+        preRollSeconds,
+      };
     } catch (e) {
       console.error("Failed to parse lyrics:", e);
-      return { lyricGroups: [], frames: [] };
+      return {
+        lyricGroups: [],
+        frames: [],
+        firstLyricStart: 0,
+        preRollSeconds: 0,
+      };
     }
   }
 
   private static createLyricFrames(
     song: Song,
     groups: LyricNodeGroup[],
+    preRollSeconds = 0,
   ): LyricFrame[] {
     const frames: LyricFrame[] = [];
 
@@ -97,12 +129,14 @@ export class LyricParser {
 
     const firstGroup = groups[0];
     const firstGroupStartTime = firstGroup?.[0]?.s || 0;
+    const effectiveStart = -preRollSeconds;
+    const totalLead = firstGroupStartTime + preRollSeconds;
 
     // Title frames
-    if (firstGroupStartTime >= 3) {
+    if (totalLead >= 3 || preRollSeconds > 0) {
       frames.push({
         type: "title_show",
-        time: 0,
+        time: effectiveStart,
         metadata: {
           title: song.getTitle() || "Unknown title",
           artist: song.getArtist() || "Unknown artist",
@@ -113,9 +147,13 @@ export class LyricParser {
         available: true,
       });
 
+      const titleHideTime = Math.max(
+        effectiveStart,
+        firstGroupStartTime - Math.min(3, totalLead),
+      );
       frames.push({
         type: "title_hide",
-        time: firstGroupStartTime - 3,
+        time: titleHideTime,
         available: true,
       });
     }
@@ -139,9 +177,13 @@ export class LyricParser {
       i += 1
     ) {
       for (let j = 3; j >= 0; j -= 1) {
+        const t = countdownableGroups[i] - j;
+        if (i === 0 && t < effectiveStart) {
+          continue;
+        }
         frames.push({
           type: "countdown",
-          time: countdownableGroups[i] - j,
+          time: t,
           countdownFrom: j,
           available: true,
         });
@@ -149,10 +191,14 @@ export class LyricParser {
     }
 
     // Initial lyric frames
+    const initialLyricTime =
+      totalLead >= 3 || preRollSeconds > 0
+        ? Math.max(effectiveStart, firstGroupStartTime - 3)
+        : effectiveStart;
     if (groups.length >= 1 && groups[0]) {
       frames.push({
         type: "lyric_top",
-        time: firstGroupStartTime - 3,
+        time: initialLyricTime,
         lineIndex: 0,
         available: true,
       });
@@ -161,7 +207,7 @@ export class LyricParser {
     if (groups.length >= 2 && groups[1]) {
       frames.push({
         type: "lyric_bottom",
-        time: firstGroupStartTime - 3,
+        time: initialLyricTime,
         lineIndex: 1,
         available: true,
       });

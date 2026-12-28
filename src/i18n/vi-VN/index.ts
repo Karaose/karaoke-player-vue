@@ -161,6 +161,9 @@ export default {
       show_fps: "Hiện bộ đếm FPS",
       show_fps_hint:
         "Hiển thị số khung hình mỗi giây (FPS) theo thời gian thực.",
+      song_title_delay: "Thời gian tiêu đề trước đếm ngược",
+      song_title_delay_hint:
+        "Số giây hiện tiêu đề trước khi bắt đầu đếm ngược 3 giây (tổng thời gian tối thiểu trước lời đầu = cài đặt + 3 giây).",
     },
     sounds: {
       tab: "Âm thanh",
