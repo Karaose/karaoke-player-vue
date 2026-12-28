@@ -57,8 +57,8 @@ const emit = defineEmits<{
   "microphone-change": [active: boolean];
 }>();
 
-const MIN_NOTE = 40; // E2
-const MAX_NOTE = 95; // B6
+const MIN_NOTE = 0;
+const MAX_NOTE = 127;
 const MIC_DELAY = 1;
 
 const player = Player.instance();
@@ -229,7 +229,9 @@ const onToggle = (event: { show: boolean }) => {
 };
 
 const onToggleCue = (event: { enabled: boolean }) => {
-  cuePlayer.setVolume(200);
+  const volume =
+    SettingsManager.instance().getPianoCueVolume();
+  cuePlayer.setVolume(volume);
   cuePlayer.setEnabled(event.enabled);
 };
 

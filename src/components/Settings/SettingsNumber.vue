@@ -8,15 +8,15 @@
     :aria-valuemin="min"
     :aria-valuemax="max"
     :aria-valuenow="modelValue"
-    @keydown.left.stop.prevent="change(-1)"
-    @keydown.right.stop.prevent="change(1)"
+    @keydown.left.stop.prevent="change(-step)"
+    @keydown.right.stop.prevent="change(step)"
   >
     <button
       type="button"
       tabindex="-1"
       :aria-label="`${label}: −`"
       :aria-disabled="modelValue <= min"
-      @click="change(-1)"
+      @click="change(-step)"
     >
       <q-icon name="chevron_left" />
     </button>
@@ -26,7 +26,7 @@
       tabindex="-1"
       :aria-label="`${label}: +`"
       :aria-disabled="modelValue >= max"
-      @click="change(1)"
+      @click="change(step)"
     >
       <q-icon name="chevron_right" />
     </button>
@@ -40,9 +40,10 @@ const props = withDefaults(
     label: string;
     min?: number;
     max?: number;
+    step?: number;
     suffix?: string;
   }>(),
-  { min: 0, max: 100, suffix: "" },
+  { min: 0, max: 100, step: 1, suffix: "" },
 );
 const emit = defineEmits<{
   "update:modelValue": [value: number];

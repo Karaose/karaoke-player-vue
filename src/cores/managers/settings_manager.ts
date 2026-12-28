@@ -191,6 +191,36 @@ export class SettingsManager {
     );
   }
 
+  public getPianoCueVolume(): number {
+    const raw = this.getSetting(
+      "settings.sounds.pianoCueVolume",
+    );
+
+    if (raw === null || raw === undefined) {
+      return 200;
+    }
+
+    const num = Number(raw);
+
+    if (!Number.isFinite(num)) {
+      return 200;
+    }
+
+    return Math.max(0, Math.min(600, Math.round(num)));
+  }
+
+  public setPianoCueVolume(value: number) {
+    const num = Number(value);
+    const clamped = Number.isFinite(num)
+      ? Math.max(0, Math.min(600, Math.round(num)))
+      : 200;
+
+    this.setSetting(
+      "settings.sounds.pianoCueVolume",
+      clamped,
+    );
+  }
+
   public getLyricOutlineColor(): string {
     return (
       (this.getSetting(

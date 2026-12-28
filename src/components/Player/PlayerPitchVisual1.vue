@@ -33,8 +33,8 @@ const { t, locale } = useI18n();
 const canvasHost = ref<HTMLDivElement>();
 const player = Player.instance();
 
-const MIN_NOTE = 40;
-const MAX_NOTE = 95;
+const MIN_MIDI = 0;
+const MAX_MIDI = 127;
 const KEY_WIDTH = 38;
 const TARGET_RAILS_HEIGHT = 180;
 const LYRIC_AREA_HEIGHT = 28;
@@ -60,8 +60,8 @@ function computeRange() {
     minNote = 60;
     maxNote = 74;
   } else {
-    let min = MAX_NOTE;
-    let max = MIN_NOTE;
+    let min = MAX_MIDI;
+    let max = MIN_MIDI;
 
     for (const node of props.judgements) {
       if (node.n < min) {
@@ -73,8 +73,8 @@ function computeRange() {
       }
     }
 
-    min = Math.max(MIN_NOTE, min - 1);
-    max = Math.min(MAX_NOTE, max + 1);
+    min = Math.max(MIN_MIDI, min - 1);
+    max = Math.min(MAX_MIDI, max + 1);
 
     const minSpan = 14;
 
@@ -82,8 +82,8 @@ function computeRange() {
       const extra = minSpan - (max - min);
       const padBottom = Math.floor(extra / 2);
       const padTop = extra - padBottom;
-      min = Math.max(MIN_NOTE, min - padBottom);
-      max = Math.min(MAX_NOTE, max + padTop);
+      min = Math.max(MIN_MIDI, min - padBottom);
+      max = Math.min(MAX_MIDI, max + padTop);
     }
 
     minNote = min;
@@ -92,8 +92,8 @@ function computeRange() {
 
   const count = maxNote - minNote + 1;
   railHeight = Math.max(
-    6,
-    Math.min(14, Math.floor(TARGET_RAILS_HEIGHT / count)),
+    4,
+    Math.min(16, Math.floor(TARGET_RAILS_HEIGHT / count)),
   );
   railsHeight = count * railHeight;
 }
@@ -416,31 +416,9 @@ function rebuildCanvas() {
             continue;
           }
 
-          const progress =
-            time <= lyric.s
-              ? 0
-              : time >= lyric.e
-                ? 1
-                : (time - lyric.s) /
-                  Math.max(0.01, lyric.e - lyric.s);
-
-          context.fillStyle = "#b7b8be";
+          context.fillStyle =
+            time >= lyric.s ? "#d3f28a" : "#b7b8be";
           context.fillText(word, drawX, lyricCenterY);
-
-          if (progress > 0) {
-            context.save();
-            context.beginPath();
-            context.rect(
-              drawX,
-              railsHeight,
-              wordWidth * progress,
-              LYRIC_AREA_HEIGHT,
-            );
-            context.clip();
-            context.fillStyle = "#d3f28a";
-            context.fillText(word, drawX, lyricCenterY);
-            context.restore();
-          }
         }
 
         context.restore();

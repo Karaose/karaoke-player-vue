@@ -17,6 +17,11 @@
         v-for="(digit, index) in displayDigits"
         :key="index"
         class="digit-arrow"
+        :class="{
+          'is-active':
+            firstActiveDigitIndex !== -1 &&
+            index >= firstActiveDigitIndex,
+        }"
       >
         <svg
           class="digit-arrow-bg"
@@ -104,6 +109,10 @@ const isPanelActive = computed(() => {
   return (
     isPlaying.value && (hasInput.value || showNumpad.value)
   );
+});
+
+const firstActiveDigitIndex = computed(() => {
+  return digits.value.findIndex((digit) => digit !== "0");
 });
 
 const title = computed(() => {

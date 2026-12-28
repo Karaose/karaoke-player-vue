@@ -1,7 +1,8 @@
 import type { JudgementNode } from "./parsers/judgementParser";
 
 const BASE_CUE_GAIN = 0.12;
-const DEFAULT_CUE_VOLUME = 200; // 200% volume
+export const DEFAULT_CUE_VOLUME = 200; // 200% volume
+export const MAX_CUE_VOLUME = 600; // 600% max volume
 
 interface ActiveVoice {
   oscillators: OscillatorNode[];
@@ -53,7 +54,7 @@ export class JudgementCuePlayer {
   public setVolume(volumePercent: number): void {
     this.volumePercent = Math.max(
       0,
-      Math.min(300, volumePercent),
+      Math.min(MAX_CUE_VOLUME, volumePercent),
     );
 
     if (this.context && this.masterGain) {

@@ -69,6 +69,19 @@
       text-shadow: 0 1px 3px rgba(theme.$black-color, 0.85);
     }
 
+    &.is-active {
+      .digit-arrow-shape {
+        fill: theme.$white-color;
+        stroke: rgba(theme.$black-color, 0.35);
+      }
+
+      .digit-arrow-value {
+        color: theme.$black-color;
+        text-shadow: none;
+      }
+
+    }
+
   }
 
   .title {

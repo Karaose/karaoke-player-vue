@@ -46,6 +46,21 @@
 
     <div class="setting-section setting-row">
       <p class="label">
+        {{ $t("settings.sounds.pianoCueVolume") }}
+      </p>
+      <SettingsNumber
+        :model-value="pianoCueVolume"
+        :label="t('settings.sounds.pianoCueVolume')"
+        :min="0"
+        :max="600"
+        :step="10"
+        suffix="%"
+        @update:model-value="handlePianoCueVolumeChange"
+      />
+    </div>
+
+    <div class="setting-section setting-row">
+      <p class="label">
         {{ $t("settings.sounds.soundfont") }}
       </p>
       <SettingsSelect
@@ -99,6 +114,9 @@ export default {
     const waitingMusicVolume = ref(
       SettingsManager.instance().getSettingsWaitingMusicVolume() ??
         0.5,
+    );
+    const pianoCueVolume = ref(
+      SettingsManager.instance().getPianoCueVolume(),
     );
 
     const soundfontOptions = ref<{ name: string }[]>([
@@ -160,6 +178,11 @@ export default {
       );
     };
 
+    const handlePianoCueVolumeChange = (volume: number) => {
+      pianoCueVolume.value = volume;
+      SettingsManager.instance().setPianoCueVolume(volume);
+    };
+
     const handleChangeSoundfont = (
       newSoundfont: { name: string } | null,
     ) => {
@@ -186,12 +209,14 @@ export default {
       waitingMusicEnabled,
       homeMusicVolume,
       waitingMusicVolume,
+      pianoCueVolume,
       soundfontOptions,
       selectedSoundfont,
       handleToggleHomeMusic,
       handleToggleWaitingMusic,
       handleHomeVolumeChange,
       handleWaitingVolumeChange,
+      handlePianoCueVolumeChange,
       handleChangeSoundfont,
       t,
     };
