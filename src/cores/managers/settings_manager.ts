@@ -3,6 +3,7 @@ import {
   normalizeCountdownMode,
   type CountdownMode,
 } from "../player/countdown";
+import { restorePianoInstrument } from "../player/pianoInstruments";
 
 export type DirectoryKind =
   | "songs"
@@ -191,6 +192,36 @@ export class SettingsManager {
     );
   }
 
+  public getSongVolume(): number {
+    const raw = this.getSetting(
+      "settings.sounds.songVolume",
+    );
+
+    if (raw === null || raw === undefined) {
+      return 100;
+    }
+
+    const num = Number(raw);
+
+    if (!Number.isFinite(num)) {
+      return 100;
+    }
+
+    return Math.max(0, Math.min(100, Math.round(num)));
+  }
+
+  public setSongVolume(value: number) {
+    const num = Number(value);
+    const clamped = Number.isFinite(num)
+      ? Math.max(0, Math.min(100, Math.round(num)))
+      : 100;
+
+    this.setSetting(
+      "settings.sounds.songVolume",
+      clamped,
+    );
+  }
+
   public getPianoCueVolume(): number {
     const raw = this.getSetting(
       "settings.sounds.pianoCueVolume",
@@ -206,18 +237,31 @@ export class SettingsManager {
       return 200;
     }
 
-    return Math.max(0, Math.min(600, Math.round(num)));
+    return Math.max(0, Math.min(1000, Math.round(num)));
   }
 
   public setPianoCueVolume(value: number) {
     const num = Number(value);
     const clamped = Number.isFinite(num)
-      ? Math.max(0, Math.min(600, Math.round(num)))
+      ? Math.max(0, Math.min(1000, Math.round(num)))
       : 200;
 
     this.setSetting(
       "settings.sounds.pianoCueVolume",
       clamped,
+    );
+  }
+
+  public getPianoCueInstrument(): string {
+    return restorePianoInstrument(
+      this.getSetting("settings.sounds.pianoCueInstrument"),
+    );
+  }
+
+  public setPianoCueInstrument(value: string) {
+    this.setSetting(
+      "settings.sounds.pianoCueInstrument",
+      restorePianoInstrument(value),
     );
   }
 
@@ -351,8 +395,14 @@ export class SettingsManager {
     provider: "youtube" | "json";
     apiKey: string;
     endpoint: string;
+    backendUrl: string;
     ignoreSsl: boolean;
+    karaokeOnly: boolean;
   } {
+    const rawKaraokeOnly = this.getSetting(
+      "settings.online.karaokeOnly",
+    );
+
     return {
       provider:
         this.getSetting("settings.online.provider") ===
@@ -367,10 +417,18 @@ export class SettingsManager {
         (this.getSetting(
           "settings.online.endpoint",
         ) as string) || "",
+      backendUrl:
+        (this.getSetting(
+          "settings.online.backendUrl",
+        ) as string) || "",
       ignoreSsl:
         (this.getSetting(
           "settings.online.ignoreSsl",
         ) as boolean) || false,
+      karaokeOnly:
+        typeof rawKaraokeOnly === "boolean"
+          ? rawKaraokeOnly
+          : true,
     };
   }
 
@@ -378,7 +436,9 @@ export class SettingsManager {
     provider: "youtube" | "json";
     apiKey: string;
     endpoint: string;
+    backendUrl?: string;
     ignoreSsl?: boolean;
+    karaokeOnly?: boolean;
   }) {
     this.setSetting(
       "settings.online.provider",
@@ -392,9 +452,19 @@ export class SettingsManager {
       "settings.online.endpoint",
       value.endpoint.trim() || null,
     );
+    if (value.backendUrl !== undefined) {
+      this.setSetting(
+        "settings.online.backendUrl",
+        value.backendUrl.trim() || null,
+      );
+    }
     this.setSetting(
       "settings.online.ignoreSsl",
       Boolean(value.ignoreSsl),
+    );
+    this.setSetting(
+      "settings.online.karaokeOnly",
+      value.karaokeOnly !== false,
     );
   }
 

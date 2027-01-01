@@ -12,6 +12,20 @@ export default {
   online_karaoke: {
     title: "Online Karaoke",
     menu: "Back to menu",
+    create_karaoke: "Create karaoke from this",
+    creating_karaoke: "Creating karaoke...",
+    create_karaoke_done:
+      "Downloaded {file} ({judgements} judgements, {moods} moods, {bpm} BPM)",
+    create_karaoke_failed: "Failed to create karaoke",
+    create_karaoke_ready: "Karaoke ready",
+    downloading_ytdlp: "Downloading yt-dlp...",
+    step_download: "Download audio from YouTube (yt-dlp)",
+    step_analyze: "Analyze mood (librosa) & pitch (basic-pitch)",
+    step_package: "Package Karaose song ZIP",
+    retry: "Retry",
+    download_ytdlp: "Download latest yt-dlp",
+    ytdlp_downloaded: "Downloaded yt-dlp ({version}). Click Retry to generate!",
+    close: "Close",
     search_label: "Search songs or artists on YouTube",
     search_placeholder: "Song title or artist...",
     edit_search:
@@ -61,6 +75,28 @@ export default {
     message:
       "No songs were found in your songs folder. Open Settings > Directories and select a folder containing your karaoke songs to get started.",
     ok: "OK",
+  },
+  missing_numbers_dialog: {
+    title: "Songs missing numbers",
+    summary:
+      "Found {total} song(s) needing attention. Assign numbers directly for songs missing only a number ({valid} editable).",
+    category_missing_number: "Missing song number",
+    category_corrupt: "Corrupt or invalid config",
+    placeholder: "----------",
+    invalid_number: "Digits only (1-10)",
+    must_be_positive: "Must be greater than 0",
+    number_in_use: "Already used",
+    duplicate_number: "Duplicate",
+    assign_and_play: "Save ({count}) & Play",
+    play_anyway: "Play anyway",
+    cancel: "Cancel",
+    reasons: {
+      invalid_json: "Invalid JSON",
+      invalid_config: "Invalid config",
+      missing_title: "Missing title",
+      missing_song_path: "Missing audio",
+      range_full: "Number range full",
+    },
   },
   get_more_songs: {
     title: "Get more songs",
@@ -116,6 +152,12 @@ export default {
       provider: "Search provider",
       youtube: "YouTube Data API",
       json: "Custom JSON endpoint",
+      karaoke_only: "Karaoke-only search",
+      karaoke_only_hint:
+        "When enabled, appends \"karaoke\" to YouTube searches. Turn off for full YouTube search.",
+      backend_url: "Backend URL (Create Karaoke)",
+      backend_url_hint:
+        "Base URL of your karaose-be server (e.g. http://localhost:3000) used by \"Create karaoke from this\".",
       api_key: "YouTube API key",
       key_hint:
         "Enable YouTube Data API v3 for this key. It is stored on this device and sent only to Google's API when searching.",
@@ -168,7 +210,9 @@ export default {
       empty: "No settings available at the moment",
       homeMusic: "Enable home music",
       waitingMusic: "Enable waiting music",
+      songVolume: "Song volume",
       pianoCueVolume: "Piano cue volume",
+      pianoCueInstrument: "Piano cue instrument",
       soundfont: "Soundfont",
     },
     locales: "Language",
@@ -326,7 +370,7 @@ export default {
       title: "Time override",
       close: "Close time override",
       bar_label: "Seek song time",
-      hint: "← -5s  ·  → +5s  ·  Esc Close  ·  Backward descores, forward skips unactivated judgements",
+      hint: "← -5s or → +5s. Esc to close. Backward descores, forward skips unactivated judgements",
     },
     score_view: {
       score_result: "Score Result",

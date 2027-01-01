@@ -25,6 +25,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
   readTextFile: (filePath: string) => {
     return ipcRenderer.invoke('read-text-file', filePath);
   },
+  writeTextFile: (filePath: string, content: string) => {
+    return ipcRenderer.invoke('write-text-file', filePath, content);
+  },
   getFileURL: (filePath: string) => {
     return ipcRenderer.invoke('get-file-url', filePath);
   },

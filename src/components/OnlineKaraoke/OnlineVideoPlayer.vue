@@ -100,8 +100,143 @@
             @input="onVolumeInput"
           />
         </div>
+        <button
+          type="button"
+          class="playback-create-button"
+          :disabled="creatingKaraoke"
+          @click="handleCreateKaraoke"
+        >
+          <q-spinner
+            v-if="creatingKaraoke"
+            size="16px"
+          />
+          <q-icon
+            v-else
+            name="auto_fix_high"
+            size="18px"
+          />
+          <span>{{
+            creatingKaraoke
+              ? t("online_karaoke.creating_karaoke")
+              : t("online_karaoke.create_karaoke")
+          }}</span>
+        </button>
       </div>
     </div>
+    <q-dialog
+      v-model="showCreateDialog"
+      :persistent="creatingKaraoke || downloadingYtDlp"
+      :no-esc-dismiss="creatingKaraoke || downloadingYtDlp"
+      :no-backdrop-dismiss="creatingKaraoke || downloadingYtDlp"
+    >
+      <q-card class="create-karaoke-error-dialog">
+        <q-card-section class="create-karaoke-error-heading">
+          <q-spinner
+            v-if="creatingKaraoke || downloadingYtDlp"
+            size="20px"
+            color="primary"
+          />
+          <q-icon
+            v-else-if="createErrorMessage"
+            name="error_outline"
+            color="negative"
+            size="22px"
+          />
+          <q-icon
+            v-else
+            name="check_circle_outline"
+            color="primary"
+            size="22px"
+          />
+          <h6>{{ createDialogTitle }}</h6>
+        </q-card-section>
+
+        <q-card-section class="create-karaoke-error-body">
+          <ul
+            v-if="createSteps.length"
+            class="create-karaoke-steps"
+          >
+            <li
+              v-for="item in createSteps"
+              :key="item.id"
+              :class="`is-${item.state}`"
+            >
+              <q-spinner
+                v-if="item.state === 'active'"
+                size="14px"
+                color="primary"
+              />
+              <q-icon
+                v-else-if="item.state === 'done'"
+                name="check_circle"
+                color="primary"
+                size="16px"
+              />
+              <q-icon
+                v-else-if="item.state === 'error'"
+                name="error"
+                color="negative"
+                size="16px"
+              />
+              <q-icon
+                v-else
+                name="radio_button_unchecked"
+                size="16px"
+              />
+              <span>{{ item.label }}</span>
+            </li>
+          </ul>
+
+          <p
+            v-if="createCurrentMessage && creatingKaraoke"
+            class="create-karaoke-note"
+          >
+            {{ createCurrentMessage }}
+          </p>
+          <p
+            v-else-if="createErrorMessage"
+            class="create-karaoke-error-text"
+          >
+            {{ createErrorMessage }}
+          </p>
+          <p
+            v-else-if="createDoneMessage"
+            class="create-karaoke-done-text"
+          >
+            {{ createDoneMessage }}
+          </p>
+        </q-card-section>
+
+        <q-card-actions
+          v-if="!creatingKaraoke && !downloadingYtDlp"
+          align="right"
+        >
+          <q-btn
+            v-if="createErrorMessage && isYtDlpMissing"
+            color="primary"
+            text-color="black"
+            no-caps
+            :label="t('online_karaoke.download_ytdlp')"
+            @click="handleDownloadYtDlp"
+          />
+          <q-btn
+            v-if="ytDlpJustInstalled"
+            color="primary"
+            text-color="black"
+            no-caps
+            :label="t('online_karaoke.retry')"
+            @click="handleCreateKaraoke"
+          />
+          <q-btn
+            v-close-popup
+            flat
+            no-caps
+            color="grey-4"
+            :label="t('online_karaoke.close')"
+          />
+        </q-card-actions>
+      </q-card>
+    </q-dialog>
     <div
       class="playback-hints-panel"
       :class="{ 'is-open': hintsVisible }"
@@ -158,6 +293,11 @@ import {
 import { useI18n } from "vue-i18n";
 import KeyboardLabel from "src/commons/KeyboardLabel.vue";
 import { remoteKey } from "src/cores/utils/remote_key.js";
+import {
+  createKaraokeFromVideo,
+  downloadLatestYtDlp,
+  type CreateKaraokeStepId,
+} from "src/cores/online_karaoke/create_karaoke";
 
 const props = defineProps<{
   videoId: string;
@@ -177,7 +317,160 @@ const isSeeking = ref(false);
 const seekValue = ref(0);
 const volume = ref(1);
 const isMuted = ref(false);
+interface CreateStepRow {
+  id: CreateKaraokeStepId;
+  label: string;
+  state: "pending" | "active" | "done" | "error";
+}
+
+const creatingKaraoke = ref(false);
+const showCreateDialog = ref(false);
+const createSteps = ref<CreateStepRow[]>([]);
+const createCurrentMessage = ref("");
+const createDoneMessage = ref("");
+const createErrorMessage = ref("");
+const downloadingYtDlp = ref(false);
+const ytDlpJustInstalled = ref(false);
 let hideHintsTimer: number | undefined;
+
+const createDialogTitle = computed(() => {
+  if (downloadingYtDlp.value) {
+    return t("online_karaoke.downloading_ytdlp");
+  }
+
+  if (creatingKaraoke.value) {
+    return t("online_karaoke.creating_karaoke");
+  }
+
+  if (createErrorMessage.value) {
+    return t("online_karaoke.create_karaoke_failed");
+  }
+
+  return t("online_karaoke.create_karaoke_ready");
+});
+
+const isYtDlpMissing = computed(() => {
+  const lower = createErrorMessage.value.toLowerCase();
+
+  return (
+    lower.includes("yt-dlp") ||
+    lower.includes("yt_dlp")
+  );
+});
+
+function initCreateSteps() {
+  createSteps.value = [
+    {
+      id: "download",
+      label: t("online_karaoke.step_download"),
+      state: "active",
+    },
+    {
+      id: "analyze",
+      label: t("online_karaoke.step_analyze"),
+      state: "pending",
+    },
+    {
+      id: "package",
+      label: t("online_karaoke.step_package"),
+      state: "pending",
+    },
+  ];
+}
+
+function updateCreateStep(
+  stepId: CreateKaraokeStepId,
+  state: "active" | "done" | "error",
+) {
+  createSteps.value = createSteps.value.map((item) => {
+    if (item.id === stepId) {
+      return { ...item, state };
+    }
+
+    return item;
+  });
+}
+
+async function handleDownloadYtDlp() {
+  if (downloadingYtDlp.value) {
+    return;
+  }
+
+  downloadingYtDlp.value = true;
+  createErrorMessage.value = "";
+  createDoneMessage.value = "";
+  ytDlpJustInstalled.value = false;
+
+  try {
+    const installed = await downloadLatestYtDlp();
+    createSteps.value = [];
+    createDoneMessage.value = t(
+      "online_karaoke.ytdlp_downloaded",
+      { version: installed.version },
+    );
+    ytDlpJustInstalled.value = true;
+  } catch (reason) {
+    createErrorMessage.value =
+      reason instanceof Error
+        ? reason.message
+        : String(reason);
+  } finally {
+    downloadingYtDlp.value = false;
+  }
+}
+
+async function handleCreateKaraoke() {
+  if (creatingKaraoke.value) {
+    return;
+  }
+
+  creatingKaraoke.value = true;
+  showCreateDialog.value = true;
+  ytDlpJustInstalled.value = false;
+  createCurrentMessage.value = "";
+  createDoneMessage.value = "";
+  createErrorMessage.value = "";
+  initCreateSteps();
+
+  try {
+    const result = await createKaraokeFromVideo(
+      {
+        videoId: props.videoId,
+        title: props.title,
+        artist: props.channel,
+      },
+      (event) => {
+        updateCreateStep(event.step, event.status);
+        createCurrentMessage.value = event.message;
+      },
+    );
+
+    createDoneMessage.value = t(
+      "online_karaoke.create_karaoke_done",
+      {
+        file: result.fileName,
+        judgements: result.judgementCount,
+        moods: result.moodCount,
+        bpm: result.bpm,
+      },
+    );
+  } catch (reason) {
+    const active = createSteps.value.find(
+      (item) => item.state === "active",
+    );
+
+    if (active) {
+      updateCreateStep(active.id, "error");
+    }
+
+    createErrorMessage.value =
+      reason instanceof Error
+        ? reason.message
+        : String(reason);
+  } finally {
+    creatingKaraoke.value = false;
+  }
+}
 
 const displayedTime = computed(() =>
   isSeeking.value ? seekValue.value : currentTime.value,

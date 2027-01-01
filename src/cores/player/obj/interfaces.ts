@@ -16,4 +16,5 @@ export interface IKaraokePlayerProcessor {
   isPausedState(): boolean;
   isMuted(): boolean;
   setMuted(muted: boolean): void;
+  setVolume?(volumePercent: number): void;
 }

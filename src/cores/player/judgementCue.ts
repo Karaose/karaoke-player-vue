@@ -1,8 +1,18 @@
+import { Synthetizer } from "spessasynth_lib";
+import { DirectoryManager } from "../managers/directory_manager";
+import { SettingsManager } from "../managers/settings_manager";
 import type { JudgementNode } from "./parsers/judgementParser";
+import {
+  parsePianoInstrument,
+  restorePianoInstrument,
+} from "./pianoInstruments";
 
-const BASE_CUE_GAIN = 0.12;
+const BASE_OSCILLATOR_GAIN = 0.12;
+const BASE_SYNTH_GAIN = 0.5;
+const CUE_CHANNEL = 0;
+
 export const DEFAULT_CUE_VOLUME = 200; // 200% volume
-export const MAX_CUE_VOLUME = 600; // 600% max volume
+export const MAX_CUE_VOLUME = 1000; // 1000% max volume
 
 interface ActiveVoice {
   oscillators: OscillatorNode[];
@@ -13,10 +23,17 @@ export class JudgementCuePlayer {
 
   private context: AudioContext | null = null;
   private masterGain: GainNode | null = null;
+  private synth: Synthetizer | null = null;
+  private synthReady = false;
+  private synthLoadId = 0;
+  private loadedSoundfontName: string | null | undefined = undefined;
+  private instrument = { bank: 0, program: 0 };
   private notes: JudgementNode[] = [];
+  private activeSynthNotes = new Set<JudgementNode>();
   private activeVoices = new Map<JudgementNode, ActiveVoice>();
   private timer: number | null = null;
   private enabled = false;
+  private disposed = false;
   private volumePercent = DEFAULT_CUE_VOLUME;
   private getTime: () => number;
   private isPaused: () => boolean;
@@ -27,6 +44,27 @@ export class JudgementCuePlayer {
   ) {
     this.getTime = getTime;
     this.isPaused = isPaused;
+    this.instrument = parsePianoInstrument(
+      SettingsManager.instance().getPianoCueInstrument(),
+    );
+  }
+
+  private getGainValue(): number {
+    const base = this.synthReady ? BASE_SYNTH_GAIN : BASE_OSCILLATOR_GAIN;
+
+    return (this.volumePercent / 100) * base;
+  }
+
+  private updateMasterGain(): void {
+    if (!this.context || !this.masterGain) {
+      return;
+    }
+
+    this.masterGain.gain.setTargetAtTime(
+      this.getGainValue(),
+      this.context.currentTime,
+      0.015,
+    );
   }
 
   private ensureContext(): boolean {
@@ -39,8 +77,7 @@ export class JudgementCuePlayer {
 
       this.context = new AudioCtx();
       this.masterGain = this.context.createGain();
-      this.masterGain.gain.value =
-        (this.volumePercent / 100) * BASE_CUE_GAIN;
+      this.masterGain.gain.value = this.getGainValue();
       this.masterGain.connect(this.context.destination);
     }
 
@@ -51,19 +88,118 @@ export class JudgementCuePlayer {
     return true;
   }
 
+  private async ensureSynth(): Promise<void> {
+    if (this.disposed || !this.ensureContext() || !this.context || !this.masterGain) {
+      return;
+    }
+
+    const soundfontName =
+      SettingsManager.instance().getSettingsSoundfontFile();
+
+    if (this.synth && this.loadedSoundfontName === soundfontName) {
+      return;
+    }
+
+    const loadId = ++this.synthLoadId;
+    this.loadedSoundfontName = soundfontName;
+    this.synthReady = false;
+    this.synth = null;
+
+    try {
+      let sfontBuffer: ArrayBuffer | null = null;
+
+      if (soundfontName) {
+        sfontBuffer =
+          await DirectoryManager.instance().readSoundfont(
+            soundfontName,
+          );
+      }
+
+      if (!sfontBuffer) {
+        sfontBuffer = await (
+          await fetch("SGM.sf3")
+        ).arrayBuffer();
+      }
+
+      if (this.disposed || loadId !== this.synthLoadId || !this.context || !this.masterGain) {
+        return;
+      }
+
+      await this.context.audioWorklet.addModule(
+        "worklet_processor.min.js",
+      );
+
+      if (this.disposed || loadId !== this.synthLoadId || !this.context || !this.masterGain) {
+        return;
+      }
+
+      const synth = new Synthetizer(
+        this.masterGain as unknown as AudioDestinationNode,
+        sfontBuffer,
+      );
+      await synth.isReady;
+
+      if (this.disposed || loadId !== this.synthLoadId) {
+        return;
+      }
+
+      this.silenceAll();
+      this.synth = synth;
+      this.synthReady = true;
+      this.applyInstrument();
+      this.updateMasterGain();
+    } catch (error) {
+      if (loadId === this.synthLoadId) {
+        console.warn(
+          "Could not load soundfont for piano cue; using oscillator fallback:",
+          error,
+        );
+        this.synth = null;
+        this.synthReady = false;
+        this.updateMasterGain();
+      }
+    }
+  }
+
+  private applyInstrument(): void {
+    if (!this.synth || !this.synthReady) {
+      return;
+    }
+
+    this.synth.controllerChange(
+      CUE_CHANNEL,
+      0,
+      this.instrument.bank,
+      true,
+    );
+    this.synth.programChange(
+      CUE_CHANNEL,
+      this.instrument.program,
+    );
+  }
+
+  public setInstrument(patch: string): void {
+    this.instrument = parsePianoInstrument(
+      restorePianoInstrument(patch),
+    );
+    this.applyInstrument();
+  }
+
+  public reloadSoundfont(): void {
+    this.loadedSoundfontName = undefined;
+
+    if (this.enabled) {
+      void this.ensureSynth();
+    }
+  }
+
   public setVolume(volumePercent: number): void {
     this.volumePercent = Math.max(
       0,
       Math.min(MAX_CUE_VOLUME, volumePercent),
     );
 
-    if (this.context && this.masterGain) {
-      this.masterGain.gain.setTargetAtTime(
-        (this.volumePercent / 100) * BASE_CUE_GAIN,
-        this.context.currentTime,
-        0.015,
-      );
-    }
+    this.updateMasterGain();
   }
 
   public setNotes(notes: JudgementNode[]): void {
@@ -84,6 +220,8 @@ export class JudgementCuePlayer {
       if (!this.ensureContext()) {
         return;
       }
+
+      void this.ensureSynth();
 
       if (this.notes.length > 0) {
         this.startLoop();
@@ -133,6 +271,24 @@ export class JudgementCuePlayer {
         (note) => note.s <= time && time < note.e,
       ),
     );
+
+    if (this.synth && this.synthReady) {
+      for (const note of this.activeSynthNotes) {
+        if (!activeNotes.has(note)) {
+          this.synth.noteOff(CUE_CHANNEL, note.n);
+        }
+      }
+
+      for (const note of activeNotes) {
+        if (!this.activeSynthNotes.has(note)) {
+          this.applyInstrument();
+          this.synth.noteOn(CUE_CHANNEL, note.n, 96);
+        }
+      }
+
+      this.activeSynthNotes = activeNotes;
+      return;
+    }
 
     for (const [note, voice] of this.activeVoices) {
       if (!activeNotes.has(note)) {
@@ -239,6 +395,12 @@ export class JudgementCuePlayer {
   }
 
   private silenceAll(): void {
+    if (this.synth) {
+      this.synth.stopAll(true);
+    }
+
+    this.activeSynthNotes.clear();
+
     for (const voice of this.activeVoices.values()) {
       this.stopVoice(voice);
     }
@@ -247,9 +409,12 @@ export class JudgementCuePlayer {
   }
 
   public dispose(): void {
+    this.disposed = true;
     this.enabled = false;
     this.stopLoop();
     this.notes = [];
+    this.synth = null;
+    this.synthReady = false;
     this.masterGain?.disconnect();
     this.masterGain = null;
 

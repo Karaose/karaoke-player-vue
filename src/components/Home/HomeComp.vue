@@ -135,6 +135,14 @@
         </q-card-actions>
       </q-card>
     </q-dialog>
+    <MissingNumbersDialog
+      v-model="showMissingNumbers"
+      :valid-songs="missingValidSongs"
+      :invalid-songs="missingInvalidSongs"
+      :existing-numbers="missingExistingNumbers"
+      @proceed="proceedToPlayer"
+      @closed="focusButton"
+    />
     <FpsCounter />
   </div>
 </template>
@@ -158,6 +166,11 @@ import SettingsComp from "../Settings/SettingsComp.vue";
 import KeyboardLabel from "src/commons/KeyboardLabel.vue";
 import FpsCounter from "src/commons/FpsCounter.vue";
 import { remoteKey } from "src/cores/utils/remote_key";
+import MissingNumbersDialog from "./MissingNumbersDialog.vue";
+import {
+  scanMissingNumberSongs,
+  type MissingNumberSong,
+} from "src/cores/player/missingNumbers";
 import type { QBtn } from "quasar";
 
 export default defineComponent({
@@ -167,6 +180,7 @@ export default defineComponent({
     FpsCounter,
     SettingsComp,
     PlayerPitchDetector,
+    MissingNumbersDialog,
   },
 
   setup() {
@@ -205,6 +219,22 @@ export default defineComponent({
       }
     };
 
+    const showMissingNumbers = ref(false);
+    const missingValidSongs = ref<MissingNumberSong[]>([]);
+    const missingInvalidSongs = ref<MissingNumberSong[]>([]);
+    const missingExistingNumbers = ref<number[]>([]);
+
+    const proceedToPlayer = async () => {
+      isOpeningPlayer.value = true;
+      selectedIndex.value = 0;
+
+      try {
+        await router.push("/player");
+      } catch {
+        isOpeningPlayer.value = false;
+      }
+    };
+
     const openPlayer = async () => {
       if (isOpeningPlayer.value) {
         return;
@@ -214,10 +244,25 @@ export default defineComponent({
       selectedIndex.value = 0;
 
       try {
-        await router.push("/player");
+        const scan = await scanMissingNumberSongs();
+
+        if (
+          scan.validMissing.length > 0 ||
+          scan.invalidMissing.length > 0
+        ) {
+          missingValidSongs.value = scan.validMissing;
+          missingInvalidSongs.value = scan.invalidMissing;
+          missingExistingNumbers.value = scan.existingNumbers;
+          isOpeningPlayer.value = false;
+          showMissingNumbers.value = true;
+
+          return;
+        }
       } catch {
-        isOpeningPlayer.value = false;
+        /* If scanning fails, proceed normally so Play is never blocked. */
       }
+
+      await proceedToPlayer();
     };
 
     watch(
@@ -350,7 +395,11 @@ export default defineComponent({
         return;
       }
 
-      if (showSettings.value || showEditSongs.value) {
+      if (
+        showSettings.value ||
+        showEditSongs.value ||
+        showMissingNumbers.value
+      ) {
         return;
       }
 
@@ -446,7 +495,8 @@ export default defineComponent({
         isOpeningPlayer.value ||
         showSettings.value ||
         showEditSongs.value ||
-        showNoSongs.value
+        showNoSongs.value ||
+        showMissingNumbers.value
       ) {
         return;
       }
@@ -521,6 +571,11 @@ export default defineComponent({
       showEditSongs,
       closeEditSongs,
       showNoSongs,
+      showMissingNumbers,
+      missingValidSongs,
+      missingInvalidSongs,
+      missingExistingNumbers,
+      proceedToPlayer,
       closeNoSongs,
       isOpeningPlayer,
       focusButton,

@@ -1,0 +1,189 @@
+@use "src/scss/common" as theme;
+
+.missing-numbers-dialog {
+  width: 580px;
+  max-width: 92vw;
+  border-radius: 0;
+  background: #1d1e24;
+  color: theme.$white-color;
+  border: 1px solid rgba(theme.$white-color, 0.2);
+
+  .missing-numbers-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 8px;
+  }
+
+  .missing-numbers-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 0;
+  }
+
+  .missing-numbers-summary {
+    margin: 0;
+    font-size: 13px;
+    color: #c8cad4;
+  }
+
+  .missing-numbers-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 300px;
+    overflow-y: auto;
+    border-radius: 0;
+  }
+
+  .missing-numbers-category {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 8px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: theme.$primary-color;
+    background: rgba(theme.$primary-color, 0.1);
+    border-radius: 0;
+
+    &.is-corrupt {
+      margin-top: 6px;
+      color: #ffb0b8;
+      background: rgba(theme.$negative-color, 0.12);
+      border-left-color: theme.$negative-color;
+    }
+
+  }
+
+  .category-count {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .missing-numbers-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 12px;
+    border-radius: 0;
+    border: 1px solid transparent;
+    background: rgba(theme.$white-color, 0.04);
+    cursor: pointer;
+
+    &.is-invalid {
+      opacity: 0.78;
+    }
+
+    &.is-focused {
+      border-color: theme.$primary-color;
+      background: rgba(theme.$primary-color, 0.14);
+    }
+
+    &.has-error {
+      border-color: theme.$negative-color;
+    }
+
+  }
+
+  .row-input-wrap {
+    flex-shrink: 0;
+  }
+
+  .row-number-input {
+    width: 120px;
+    padding: 5px 8px;
+    border-radius: 0;
+    border: 1px solid rgba(theme.$white-color, 0.25);
+    background: rgba(theme.$black-color, 0.55);
+    color: theme.$white-color;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    outline: none;
+
+    &:focus {
+      border-color: theme.$primary-color;
+      box-shadow: 0 0 0 2px rgba(theme.$primary-color, 0.25);
+    }
+
+  }
+
+  .row-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 2px;
+  }
+
+  .row-title {
+    font-size: 14px;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .row-meta {
+    font-size: 12px;
+    color: #a0a3b0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .row-badge {
+    flex-shrink: 0;
+    padding: 2px 8px;
+    border-radius: 0;
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+
+    &.is-skip {
+      background: rgba(theme.$negative-color, 0.22);
+      color: #ffb0b8;
+      border: 1px solid rgba(theme.$negative-color, 0.4);
+    }
+
+  }
+
+  .missing-numbers-error {
+    margin: 0;
+    padding: 8px 10px;
+    border-radius: 0;
+    background: rgba(theme.$negative-color, 0.18);
+    color: #ffb0b8;
+    font-size: 12px;
+  }
+
+  .missing-numbers-actions {
+    gap: 8px;
+    padding: 10px 16px 14px;
+
+    .missing-numbers-action-btn {
+      border-radius: 0;
+      background: theme.$black-color;
+      color: theme.$white-color;
+      border: 1px solid rgba(theme.$white-color, 0.3);
+      outline: none;
+
+      &.is-remote-focused,
+      &:focus,
+      &:focus-visible {
+        background: theme.$primary-color;
+        color: theme.$black-color;
+        border-color: theme.$primary-color;
+      }
+
+      &:disabled {
+        opacity: 0.45;
+      }
+
+    }
+
+  }
+
+}

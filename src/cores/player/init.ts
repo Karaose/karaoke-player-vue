@@ -27,6 +27,10 @@ import {
 } from "./parsers/messageParser";
 import { SettingsManager } from "../managers/settings_manager";
 import { WebSocketManager } from "../managers/websocket_manager";
+import {
+  buildPresetOptions,
+  type PianoInstrumentOption,
+} from "./pianoInstruments";
 
 export class Player {
   private static _instance: Player;
@@ -71,6 +75,9 @@ export class Player {
       this.emitSongEndPacket();
       this.stopWebsocketMonitor();
       this.playSongInQueue();
+    });
+    globalEvent.on("player_song_volume_changed", ({ volume }) => {
+      this.applySongVolume(volume);
     });
   }
 
@@ -462,7 +469,8 @@ export class Player {
         "worklet_processor.min.js",
       );
       this.synthGain = this.audioContext.createGain();
-      this.synthGain.gain.value = this.muted ? 0 : 1;
+      const volume = SettingsManager.instance().getSongVolume() / 100;
+      this.synthGain.gain.value = this.muted ? 0 : volume;
       this.synthGain.connect(this.audioContext.destination);
       this.synth = new Synthetizer(
         this.synthGain as unknown as AudioDestinationNode,
@@ -475,6 +483,14 @@ export class Player {
 
   public getLoadedSongs() {
     return this.songs;
+  }
+
+  public getPianoCueInstruments(): PianoInstrumentOption[] {
+    if (!this.synth?.presetList?.length) {
+      return [];
+    }
+
+    return buildPresetOptions(this.synth.presetList);
   }
 
   public addSongToQueue(
@@ -689,6 +705,9 @@ export class Player {
       }
 
       this.currentProcessor?.setMuted(this.muted);
+      this.currentProcessor?.setVolume?.(
+        SettingsManager.instance().getSongVolume(),
+      );
       this.currentProcessor?.start();
       globalEvent.emit("player_song_audio_started", {
         song,
@@ -879,10 +898,24 @@ export class Player {
     return this.muted;
   }
 
+  private applySongVolume(volumePercent: number): void {
+    const clamped = Math.max(0, Math.min(100, volumePercent));
+    this.currentProcessor?.setVolume?.(clamped);
+
+    if (this.audioContext && this.synthGain && !this.muted) {
+      this.synthGain.gain.setTargetAtTime(
+        clamped / 100,
+        this.audioContext.currentTime,
+        0.015,
+      );
+    }
+  }
+
   public setSynthMuted(muted: boolean): void {
     if (this.audioContext && this.synthGain) {
+      const volume = SettingsManager.instance().getSongVolume() / 100;
       this.synthGain.gain.setTargetAtTime(
-        muted ? 0 : 1,
+        muted ? 0 : volume,
         this.audioContext.currentTime,
         0.015,
       );

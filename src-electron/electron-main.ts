@@ -374,6 +374,18 @@ ipcMain.handle("read-text-file", async (event, filePath) => {
   }
 });
 
+ipcMain.handle(
+  "write-text-file",
+  async (_event, filePath: string, content: string) => {
+    if (!filePath || typeof content !== "string") {
+      throw new Error("Invalid file path or content");
+    }
+
+    await fs.promises.writeFile(filePath, content, "utf-8");
+    return { path: filePath };
+  },
+);
+
 ipcMain.handle("get-file-url", async (event, filePath) => {
   try {
     if (!filePath || !fs.existsSync(filePath)) {

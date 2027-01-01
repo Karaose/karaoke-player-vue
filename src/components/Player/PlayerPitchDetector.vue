@@ -231,8 +231,21 @@ const onToggle = (event: { show: boolean }) => {
 const onToggleCue = (event: { enabled: boolean }) => {
   const volume =
     SettingsManager.instance().getPianoCueVolume();
+  const instrument =
+    SettingsManager.instance().getPianoCueInstrument();
   cuePlayer.setVolume(volume);
+  cuePlayer.setInstrument(instrument);
   cuePlayer.setEnabled(event.enabled);
+};
+
+const onPianoCueInstrumentChanged = (event: {
+  instrument: string;
+}) => {
+  cuePlayer.setInstrument(event.instrument);
+};
+
+const onSoundfontChanged = () => {
+  cuePlayer.reloadSoundfont();
 };
 
 const onSongSeeked = ({
@@ -284,6 +297,14 @@ onMounted(() => {
     "player_toggle_judgement_cue",
     onToggleCue,
   );
+  globalEvent.on(
+    "player_piano_cue_instrument_changed",
+    onPianoCueInstrumentChanged,
+  );
+  globalEvent.on(
+    "player_soundfont_changed",
+    onSoundfontChanged,
+  );
   void loadJudgements(player.getPlayingSong());
 });
 
@@ -298,6 +319,14 @@ onBeforeUnmount(() => {
   globalEvent.off(
     "player_toggle_judgement_cue",
     onToggleCue,
+  );
+  globalEvent.off(
+    "player_piano_cue_instrument_changed",
+    onPianoCueInstrumentChanged,
+  );
+  globalEvent.off(
+    "player_soundfont_changed",
+    onSoundfontChanged,
   );
 });
 </script>

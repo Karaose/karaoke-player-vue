@@ -13,6 +13,20 @@ export default {
   online_karaoke: {
     title: "Karaoke trực tuyến",
     menu: "Về menu",
+    create_karaoke: "Tạo karaoke từ video này",
+    creating_karaoke: "Đang tạo karaoke...",
+    create_karaoke_done:
+      "Đã tải {file} ({judgements} nốt chấm, {moods} tâm trạng, {bpm} BPM)",
+    create_karaoke_failed: "Không thể tạo karaoke",
+    create_karaoke_ready: "Đã sẵn sàng",
+    downloading_ytdlp: "Đang tải yt-dlp...",
+    step_download: "Tải âm thanh từ YouTube (yt-dlp)",
+    step_analyze: "Phân tích tâm trạng (librosa) & cao độ (basic-pitch)",
+    step_package: "Đóng gói tệp ZIP Karaose",
+    retry: "Thử lại",
+    download_ytdlp: "Tải yt-dlp mới nhất",
+    ytdlp_downloaded: "Đã tải yt-dlp ({version}). Nhấn Thử lại để tạo!",
+    close: "Đóng",
     search_label: "Tìm bài hát hoặc ca sĩ trên YouTube",
     search_placeholder: "Tên bài hát hoặc ca sĩ...",
     edit_search:
@@ -63,6 +77,28 @@ export default {
     message:
       "Không tìm thấy bài hát nào trong thư mục bài hát. Hãy mở Cài đặt > Thư mục và chọn thư mục chứa các bài hát karaoke của bạn để bắt đầu.",
     ok: "OK",
+  },
+  missing_numbers_dialog: {
+    title: "Bài hát chưa có mã số",
+    summary:
+      "Tìm thấy {total} bài hát cần kiểm tra. Nhập mã số trực tiếp cho các bài chỉ thiếu mã số ({valid} bài có thể sửa).",
+    category_missing_number: "Chỉ thiếu mã số (có thể nhập)",
+    category_corrupt: "Cấu hình bị lỗi / không hợp lệ",
+    placeholder: "----------",
+    invalid_number: "Chỉ nhập số (1-10)",
+    must_be_positive: "Phải lớn hơn 0",
+    number_in_use: "Đã tồn tại",
+    duplicate_number: "Trùng số",
+    assign_and_play: "Lưu ({count}) & Chơi",
+    play_anyway: "Vẫn chơi",
+    cancel: "Hủy",
+    reasons: {
+      invalid_json: "JSON lỗi",
+      invalid_config: "Cấu hình lỗi",
+      missing_title: "Thiếu tên bài",
+      missing_song_path: "Thiếu âm thanh",
+      range_full: "Hết dải số",
+    },
   },
   get_more_songs: {
     title: "Tải thêm bài hát",
@@ -118,6 +154,12 @@ export default {
       provider: "Nguồn tìm kiếm",
       youtube: "YouTube Data API",
       json: "Địa chỉ JSON tùy chỉnh",
+      karaoke_only: "Chỉ tìm video karaoke",
+      karaoke_only_hint:
+        "Khi bật, tự động thêm \"karaoke\" vào từ khóa tìm kiếm YouTube. Tắt để tìm toàn bộ video YouTube.",
+      backend_url: "URL máy chủ (Tạo karaoke)",
+      backend_url_hint:
+        "Địa chỉ máy chủ karaose-be (vd: http://localhost:3000) dùng cho nút \"Tạo karaoke từ video này\".",
       api_key: "Khóa YouTube API",
       key_hint:
         "Kích hoạt YouTube Data API v3 cho khóa này. Khóa được lưu trên thiết bị và chỉ gửi đến API của Google khi tìm kiếm.",
@@ -169,7 +211,9 @@ export default {
       tab: "Âm thanh",
       homeMusic: "Kích hoạt nhạc trên trang chủ",
       waitingMusic: "Kích hoạt nhạc khi chờ",
+      songVolume: "Âm lượng bài hát",
       pianoCueVolume: "Âm lượng nhắc nốt piano",
+      pianoCueInstrument: "Nhạc cụ nhắc nốt piano",
       soundfont: "Soundfont",
     },
     locales: "Ngôn ngữ",
@@ -321,12 +365,12 @@ export default {
       unknown_charter: "Không có",
       unknown_lyricist: "Không có",
     },
-    cooldown: "Bài hát đang chờ",
+    cooldown: "Bài hát đang chờ",
     seek: {
       title: "Điều chỉnh thời gian",
       close: "Đóng điều chỉnh thời gian",
       bar_label: "Thanh tua thời gian",
-      hint: "← -5s  ·  → +5s  ·  Esc Đóng  ·  Tua lùi trừ điểm, tua tới bỏ qua nốt chưa đạt",
+      hint: "← -5s hoặc → +5s. Esc để đóng. Tua lùi trừ điểm, tua tới bỏ qua nốt chưa đạt",
     },
     score_view: {
       score_result: "Kết Quả Điểm",

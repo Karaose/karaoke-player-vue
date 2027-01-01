@@ -9,6 +9,23 @@
             : 'block',
       }"
     >
+      <div
+        v-if="currentTranslation"
+        class="translation-container"
+        :class="{
+          'with-bg': showTranslationBackground,
+        }"
+      >
+        <span
+          v-if="translationLang"
+          class="translation-badge"
+        >
+          {{ translationLang }}
+        </span>
+        <span class="translation-text">
+          {{ currentTranslation }}
+        </span>
+      </div>
       <div class="meta-row">
         <div class="meta-container">
           <div class="current-song">
@@ -42,23 +59,6 @@
             </p>
             <p v-else>None</p>
           </div>
-        </div>
-        <div
-          v-if="currentTranslation"
-          class="translation-container"
-          :class="{
-            'with-bg': showTranslationBackground,
-          }"
-        >
-          <span
-            v-if="translationLang"
-            class="translation-badge"
-          >
-            {{ translationLang }}
-          </span>
-          <span class="translation-text">
-            {{ currentTranslation }}
-          </span>
         </div>
       </div>
       <div

@@ -12,6 +12,8 @@ interface AppEvents {
 
   player_toggle_judgement: { show: boolean };
   player_toggle_judgement_cue: { enabled: boolean };
+  player_piano_cue_instrument_changed: { instrument: string };
+  player_soundfont_changed: { soundfont: string | null };
   player_translation_background_changed: {
     enabled: boolean;
   };
@@ -31,6 +33,7 @@ interface AppEvents {
     queueSongs: Song[];
   };
   player_song_speed_changed: { speed: number };
+  player_song_volume_changed: { volume: number };
   player_song_pause_changed: { paused: boolean };
   player_song_mute_changed: { muted: boolean };
 

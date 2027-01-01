@@ -11,7 +11,7 @@
     <div
       class="number"
       role="text"
-      :aria-label="digits.join('')"
+      :aria-label="enteredDigits || '----------'"
     >
       <span
         v-for="(digit, index) in displayDigits"
@@ -96,10 +96,10 @@ const emit = defineEmits<{
 
 const player = Player.instance();
 const digits = ref<string[]>(
-  Array(MAX_SONG_NUMBER_DIGITS).fill("0"),
+  Array(MAX_SONG_NUMBER_DIGITS).fill("-"),
 );
 const displayDigits = ref<string[]>(
-  Array(MAX_SONG_NUMBER_DIGITS).fill("0"),
+  Array(MAX_SONG_NUMBER_DIGITS).fill("-"),
 );
 const hasInput = ref(false);
 const isPlaying = ref(player.getPlayingSong() !== null);
@@ -112,13 +112,23 @@ const isPanelActive = computed(() => {
 });
 
 const firstActiveDigitIndex = computed(() => {
-  return digits.value.findIndex((digit) => digit !== "0");
+  return digits.value.findIndex((digit) => digit !== "-");
+});
+
+const enteredDigits = computed(() => {
+  return digits.value
+    .filter((digit) => digit !== "-")
+    .join("");
 });
 
 const title = computed(() => {
+  if (!enteredDigits.value) {
+    return "";
+  }
+
   return (
     player
-      .getSongByNumber(digits.value.join(""))
+      .getSongByNumber(enteredDigits.value)
       ?.getTitle() ?? ""
   );
 });
@@ -150,9 +160,9 @@ const resetSelection = () => {
   window.clearTimeout(inactivityTimeout);
   inactivityTimeout = undefined;
   stopDigitCountAnimation();
-  digits.value = Array(MAX_SONG_NUMBER_DIGITS).fill("0");
+  digits.value = Array(MAX_SONG_NUMBER_DIGITS).fill("-");
   displayDigits.value = Array(MAX_SONG_NUMBER_DIGITS).fill(
-    "0",
+    "-",
   );
   hasInput.value = false;
 };
@@ -214,11 +224,11 @@ const deleteDigit = () => {
 
   stopDigitCountAnimation();
 
-  const nextDigits = ["0", ...digits.value.slice(0, -1)];
+  const nextDigits = ["-", ...digits.value.slice(0, -1)];
   digits.value = nextDigits;
   displayDigits.value = [...nextDigits];
 
-  if (nextDigits.every((digit) => digit === "0")) {
+  if (nextDigits.every((digit) => digit === "-")) {
     hasInput.value = false;
   }
 
@@ -230,7 +240,7 @@ const submitSongNumber = (): boolean => {
     return false;
   }
 
-  const number = digits.value.join("");
+  const number = enteredDigits.value;
 
   if (
     !/^\d{1,10}$/.test(number) ||

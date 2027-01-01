@@ -20,6 +20,31 @@
         @update:model-value="status = ''"
       />
     </div>
+    <div class="setting-row">
+      <label class="label">{{
+        t("settings.online.karaoke_only")
+      }}</label>
+      <SettingsOnOff
+        v-model="karaokeOnly"
+        :label="t('settings.online.karaoke_only')"
+        @update:model-value="status = ''"
+      />
+    </div>
+    <p>{{ t("settings.online.karaoke_only_hint") }}</p>
+    <label for="online-backend-url">{{
+      t("settings.online.backend_url")
+    }}</label>
+    <input
+      id="online-backend-url"
+      v-model="backendUrl"
+      data-settings-text
+      type="text"
+      spellcheck="false"
+      autocapitalize="none"
+      :placeholder="backendUrlExample"
+      @input="status = ''"
+    />
+    <p>{{ t("settings.online.backend_url_hint") }}</p>
     <template v-if="provider === 'youtube'">
       <label for="youtube-api-key">{{
         t("settings.online.api_key")
@@ -119,7 +144,9 @@ const provider = ref(saved.provider);
 const apiKey = ref(saved.apiKey);
 const showApiKey = ref(false);
 const endpoint = ref(saved.endpoint);
+const backendUrl = ref(saved.backendUrl);
 const ignoreSsl = ref(saved.ignoreSsl);
+const karaokeOnly = ref(saved.karaokeOnly);
 const status = ref("");
 const failed = ref(false);
 
@@ -130,6 +157,7 @@ const providers = computed(() => [
 
 const endpointExample =
   "https://example.com/search?q={{query}}";
+const backendUrlExample = "http://localhost:3000";
 const queryPlaceholder = "{{query}}";
 const formatExample = JSON.stringify(
   [
@@ -153,7 +181,9 @@ function save() {
       provider: provider.value,
       apiKey: apiKey.value,
       endpoint: endpoint.value,
+      backendUrl: backendUrl.value,
       ignoreSsl: ignoreSsl.value,
+      karaokeOnly: karaokeOnly.value,
     };
     validateSearchSettings(value);
     settings.setOnlineSearchSettings(value);

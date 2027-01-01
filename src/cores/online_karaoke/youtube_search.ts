@@ -3,6 +3,7 @@ export interface OnlineSearchSettings {
   apiKey?: string;
   endpoint?: string;
   ignoreSsl?: boolean;
+  karaokeOnly?: boolean;
 }
 type SearchConfig = { provider: "youtube"; apiKey: string } | { provider: "json"; endpoint: string };
 export interface OnlineVideo {
@@ -220,19 +221,37 @@ export function buildSearchRequest(settings: OnlineSearchSettings, term: string)
   )
     throw new Error("INVALID_QUERY");
   const query = term.trim().replace(/\s+/g, " ");
+  const karaokeOnly = settings.karaokeOnly !== false;
   if (config.provider === "json") {
+    let url = config.endpoint.replaceAll(
+      queryPlaceholder,
+      encodeURIComponent(query),
+    );
+    try {
+      const parsed = new URL(url);
+      if (
+        parsed.pathname.includes("/youtube/video") &&
+        !parsed.searchParams.has("karaokeOnly")
+      ) {
+        parsed.searchParams.set(
+          "karaokeOnly",
+          String(karaokeOnly),
+        );
+        url = parsed.href;
+      }
+    } catch {
+      /* Leave custom URL untouched if parsing fails. */
+    }
     return {
       provider: "json",
       query,
-      url: config.endpoint.replaceAll(
-        queryPlaceholder,
-        encodeURIComponent(query),
-      ),
+      url,
     };
   }
-  const karaokeQuery = /\bkaraoke\b/i.test(query)
-    ? query
-    : `${query} karaoke`;
+  const searchQuery =
+    karaokeOnly && !/\bkaraoke\b/i.test(query)
+      ? `${query} karaoke`
+      : query;
   const url = new URL(
     "https://www.googleapis.com/youtube/v3/search",
   );
@@ -240,14 +259,14 @@ export function buildSearchRequest(settings: OnlineSearchSettings, term: string)
     part: "snippet",
     type: "video",
     maxResults: "20",
-    q: karaokeQuery,
+    q: searchQuery,
     videoEmbeddable: "true",
     videoSyndicated: "true",
     key: config.apiKey,
   }).toString();
   return {
     provider: "youtube",
-    query: karaokeQuery,
+    query: searchQuery,
     url: url.href,
   };
 }
